@@ -65,6 +65,9 @@ pip install "https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhy
 python -c "import smoldyn"    # must succeed
 ```
 
+With uv, `uv sync` installs this same wheel on Linux x86_64 under CPython 3.12:
+`[tool.uv.sources]` in `pyproject.toml` names it, and `uv.lock` pins its sha256.
+
 On macOS arm64, use a CPython 3.14 venv (`uv venv --python 3.14 .venv`), where
 `pip install smoldyn` from PyPI imports. Other platforms: build Smoldyn from
 source (<https://www.smoldyn.org/download.html>, Python bindings from
@@ -91,8 +94,9 @@ pip install -e ".[dev]"
   pip install "viva-simularium @ git+https://github.com/vivarium-collective/viva-simularium.git@525f1ca73470817f43cfe416408447534cc63277"
   ```
 
-  With uv, `uv sync` installs it from the same pin (`[dependency-groups]
-  simularium` in `pyproject.toml`).
+  It is not a uv dependency group: uv cannot resolve this commit, whose own
+  `[tool.uv.sources]` takes viva-superpowers from git main (which requires
+  `viva-discovery-engine>=0.7,<0.8`) while it requires `viva-discovery-engine>=0.1,<0.2`.
 
 ## Quick start
 

@@ -28,18 +28,17 @@ dependencies = [
 dashboard = ["viva-superpowers"]
 dev = ["pytest", "bigraph-viz"]
 
-[dependency-groups]
-# Simularium export (SimulariumAnalysis). Not on PyPI, so it is pinned to a
-# commit via [tool.uv.sources] for uv. pip users install it explicitly, see
-# README "Installation". It pulls in viva-superpowers, so it is not part of the
-# default install.
-simularium = ["viva-simularium"]
-
-[tool.uv]
-default-groups = ["dev", "simularium"]
+# Simularium export (SimulariumAnalysis) needs viva-simularium, which is not on PyPI: install it with pip, see README
+# "Installation". It is not a uv dependency group: uv cannot resolve viva-simularium 525f1ca7, whose own
+# [tool.uv.sources] takes viva-superpowers from git main (viva-discovery-engine>=0.7,<0.8) while it requires
+# viva-discovery-engine>=0.1,<0.2.
 
 [tool.uv.sources]
-viva-simularium = { git = "https://github.com/vivarium-collective/viva-simularium.git", rev = "525f1ca73470817f43cfe416408447534cc63277" }
+# On Linux x86-64 under CPython 3.12, uv installs Smoldyn from the virtualcell fork's release build, the wheel README
+# "Installation" gives pip users (uv.lock records its sha256): PyPI's smoldyn 2.76 Linux wheel has only a CPython 3.10
+# extension. The compose image (docker/compose.Dockerfile, python:3.12 on Debian trixie) installs it this way. Other
+# platforms and Python versions get smoldyn from PyPI.
+smoldyn = { url = "https://github.com/virtualcell/Smoldyn/releases/download/vcell-pyhybrid-e86d552/smoldyn-2.76.dev0%2Bvcell.e86d552-cp312-cp312-linux_x86_64.whl", marker = "sys_platform == 'linux' and platform_machine == 'x86_64' and python_version == '3.12'" }
 
 [tool.setuptools.packages.find]
 include = ["viva_smoldyn*"]
