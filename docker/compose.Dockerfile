@@ -8,8 +8,8 @@
 #
 #   docker build --platform linux/amd64 -f docker/compose.Dockerfile --build-arg REVISION="$(git rev-parse HEAD)" .
 #
-# The image holds what the package needs to run its processes, not the dashboard: `uv sync --no-default-groups` installs
-# none of pyproject.toml's extras (dashboard, dev). The package is installed as a wheel, not editable, because
+# The image holds what the package needs to run its processes, not the dashboard: `uv sync` installs no extras
+# (dashboard, dev), and there are no dependency groups. The package is installed as a wheel, not editable, because
 # process-bigraph's discovery (allocate_core, which the runner uses) skips editable installs. With a committed uv.lock
 # the build installs exactly it (--locked fails when it is out of date with pyproject.toml).
 #
@@ -44,9 +44,12 @@ LABEL org.opencontainers.image.revision="${REVISION}" \
 # import them) links libexpat.so.1 without bundling it, and the slim image has none.
 RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /opt/venv /opt/venv
-# viva-smoldyn: the package imports smoldyn only when a process starts, so the image check (check_core.py) would not
-# see a Smoldyn that cannot load. Load its extension here, in the image as it ships, or fail the build.
-RUN /opt/venv/bin/python -B -c "import smoldyn, smoldyn._smoldyn as m; print('smoldyn', smoldyn.__version__, m.__file__)"
+# viva-smoldyn: the package imports smoldyn only when a process starts, so the image check (check_core.py) would pass
+# with a Smoldyn that cannot load or lacks the fork's hybrid API. docker/check_smoldyn.py runs both processes here, in
+# the image as it ships, or fails the build; it is mounted for this step only, and /tmp (Smoldyn's model files) is a
+# tmpfs, so neither stays in the image.
+RUN --mount=type=bind,source=docker/check_smoldyn.py,target=/opt/check_smoldyn.py --mount=type=tmpfs,target=/tmp \
+    /opt/venv/bin/python -B /opt/check_smoldyn.py
 COPY docker/runner.py /opt/runner.py
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
