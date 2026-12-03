@@ -8,7 +8,7 @@ import pytest
 from bigraph_schema import allocate_core
 from process_bigraph import Composite, gather_emitter_results
 
-# Simularium is the optional `simularium` dependency group (git-pinned); skip
+# viva-simularium is optional and installed by hand (README "Installation"); skip
 # where it is not installed, e.g. the composed environment.
 SimulariumAnalysis = pytest.importorskip("viva_simularium").SimulariumAnalysis
 
