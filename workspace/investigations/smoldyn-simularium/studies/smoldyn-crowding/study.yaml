@@ -51,6 +51,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:00.398635+00:00'
+      inputs_hash: 2f7dd36e9fe00e20
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -58,10 +63,31 @@ runs:
         source: resolved
     params_captured_at: '2026-09-01'
     params_source: dashboard-runner
+- name: viva_smoldyn.composites.three-species-crowding__1796962498__0e841d
+  status: completed
+  timestamp: 1796962500.3121018
+  emitter:
+    kind: unknown
+  env_id: 39522681e0dd14e3
+  variant: three-species-crowding
+  params: '{}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:00.399210+00:00'
+      inputs_hash: b2b05e94834d0fbd
+      store: resolved
+  provenance:
+    params:
+      n_steps:
+        value: 60
+        source: resolved
+    params_captured_at: '2026-12-10'
+    params_source: dashboard-runner
 simulation_set:
 - name: three-species-crowding
   kind: single
-  base_model: null
+  base_model:
   status: ran
 pipeline_gate:
   gate_evaluator:
