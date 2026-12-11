@@ -37,6 +37,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.622643+00:00'
+      inputs_hash: 2942136b7166e39c
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -53,6 +58,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.623265+00:00'
+      inputs_hash: df98539da1f8581a
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274793__3284ba
   status: failed
   timestamp: 1788274796.410357
@@ -62,6 +72,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.623928+00:00'
+      inputs_hash: c2b7da9c7a392ec4
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274739__b01ae8
   status: failed
   timestamp: 1788274741.4596071
@@ -71,6 +86,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.624415+00:00'
+      inputs_hash: 0cfd1b9190512817
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274732__da33a1
   status: failed
   timestamp: 1788274733.965342
@@ -80,6 +100,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.624910+00:00'
+      inputs_hash: f59abc9cd5d84d94
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274691__d99ba8
   status: failed
   timestamp: 1788274692.9388711
@@ -89,6 +114,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.625501+00:00'
+      inputs_hash: c69e00499a803367
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274610__c73c53
   status: failed
   timestamp: 1788274610.89781
@@ -98,6 +128,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.625932+00:00'
+      inputs_hash: f68b498576aed61c
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274602__c233c8
   status: failed
   timestamp: 1788274603.5071812
@@ -107,6 +142,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.626381+00:00'
+      inputs_hash: 4b884b63022876b3
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274595__a82835
   status: failed
   timestamp: 1788274596.4888809
@@ -116,6 +156,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.626872+00:00'
+      inputs_hash: adceaf4ed7cbfaac
+      store: unresolved
 - name: viva_smoldyn.composites.reversible-dimerization__1788274886__c01658
   status: completed
   timestamp: 1788274887.931925
@@ -125,6 +170,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.627357+00:00'
+      inputs_hash: a1c901266dab38de
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -141,6 +191,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.627812+00:00'
+      inputs_hash: ecc8a37867e1df16
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -157,6 +212,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.628310+00:00'
+      inputs_hash: 21bf71af224a5ad4
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -173,6 +233,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.628753+00:00'
+      inputs_hash: 47b8c9c6f23a5b06
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -189,6 +254,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.629178+00:00'
+      inputs_hash: 70d2079308d07bcf
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -205,6 +275,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.629709+00:00'
+      inputs_hash: 44ba83b6600fe94c
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -221,6 +296,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.630157+00:00'
+      inputs_hash: 216bacdd14d30770
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -237,6 +317,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.630606+00:00'
+      inputs_hash: d3d59f73c6a95dbc
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -253,6 +338,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.631055+00:00'
+      inputs_hash: 8f3aaaf311d0e948
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -269,12 +359,38 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.631531+00:00'
+      inputs_hash: 0819870d422d6eb7
+      store: unresolved
   provenance:
     params:
       n_steps:
         value: 30
         source: resolved
     params_captured_at: '2026-09-01'
+    params_source: dashboard-runner
+- name: viva_smoldyn.composites.reversible-dimerization__1796962500__3b9a4b
+  status: completed
+  timestamp: 1796962502.5000582
+  emitter:
+    kind: unknown
+  env_id: 6aebfad9f6bf53b9
+  variant: reversible-dimerization
+  params: '{}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:02.631986+00:00'
+      inputs_hash: 37707318df38e6d8
+      store: resolved
+  provenance:
+    params:
+      n_steps:
+        value: 60
+        source: resolved
+    params_captured_at: '2026-12-10'
     params_source: dashboard-runner
 pipeline_gate:
   gate_evaluator:
@@ -296,6 +412,6 @@ topic: ''
 simulation_set:
 - name: reversible-dimerization
   kind: single
-  base_model: null
+  base_model:
   status: ran
 investigation: smoldyn-simularium

@@ -54,6 +54,11 @@ runs:
   params: '{}'
   computed_outcomes:
     _status: store_unresolved
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:04.766348+00:00'
+      inputs_hash: 4c5785e4fe51a250
+      store: unresolved
   provenance:
     params:
       n_steps:
@@ -61,10 +66,31 @@ runs:
         source: resolved
     params_captured_at: '2026-09-01'
     params_source: dashboard-runner
+- name: viva_smoldyn.composites.enzyme-kinetics__1796962502__67399d
+  status: completed
+  timestamp: 1796962504.684971
+  emitter:
+    kind: unknown
+  env_id: 6aebfad9f6bf53b9
+  variant: enzyme-kinetics
+  params: '{}'
+  computed_outcomes:
+    _grader:
+      version: 3-freshness
+      graded_at: '2026-12-11T04:15:04.766994+00:00'
+      inputs_hash: 938f8a937d9654a1
+      store: resolved
+  provenance:
+    params:
+      n_steps:
+        value: 60
+        source: resolved
+    params_captured_at: '2026-12-10'
+    params_source: dashboard-runner
 simulation_set:
 - name: enzyme-kinetics
   kind: single
-  base_model: null
+  base_model:
   status: ran
 pipeline_gate:
   gate_evaluator:

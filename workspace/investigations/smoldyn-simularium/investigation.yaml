@@ -5,8 +5,7 @@ created: '2026-09-01'
 status: planning
 runtime:
   default_emitter: sqlite
-description: 'Smoldyn particle simulations rendered as Simularium trajectories: reversible
-  dimerization, differential diffusion, and enzyme kinetics.
+description: 'Smoldyn particle simulations rendered as Simularium trajectories: reversible dimerization, differential diffusion, and enzyme kinetics.
 
   '
 studies:
@@ -15,3 +14,9 @@ studies:
 - smoldyn-enzyme-kinetics
 expert_docs: []
 acceptance_criteria: []
+executive:
+  computed_verdict_status: in-progress
+  computed_acceptance:
+    criteria: []
+    unmet: []
+    diverges_from_authored: false
