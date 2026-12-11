@@ -14,11 +14,22 @@
          : "steps";
   }
   function _stepsHint(d) {
+    var pt = d && d.preferred_time;
     return d && d.run_kind === "temporal"
-      ? "Number of simulated timesteps to run (each step ≈ one time unit)."
+      ? ("Number of simulated timesteps to run (each step ≈ one time unit)." +
+         (pt ? " This composite's preferred run timescale is " + pt + "." : ""))
       : d && d.run_kind === "workflow"
         ? "This is a one-shot pipeline — one run computes its full result. The count is not a simulated duration."
         : "How many steps to run.";
+  }
+  // The composite's own run timescale (unit-bearing preferred_time, e.g. "500
+  // years") — typically coarser than its internal processes' intervals. Shown
+  // next to the steps box so the step count reads as a real simulated duration.
+  function _preferredTimeHtml(d) {
+    var pt = d && d.preferred_time;
+    if (!pt) return "";
+    return ' <span class="cfg-pref-time muted" title="This composite\'s preferred run timescale (its internal processes may step faster)" ' +
+           'style="margin-left:6px;font-size:0.9em;white-space:nowrap">≈ ' + esc(String(pt)) + '</span>';
   }
   function _runKindNote(d) {
     var k = d && d.run_kind;
@@ -83,7 +94,7 @@
   var ctxState = {};
   function mount(el, ctx) {
     ctxState = ctx || {};
-    el.innerHTML = '<div class="cfg-run"><div class="cfg-loading">Loading composite…</div></div>';
+    el.innerHTML = '<div class="cfg-run">' + (window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading composite…') : '<div class="cfg-loading">Loading composite…</div>') + '</div>';
     var id = ctxState.composite;
     if (!id) { el.querySelector(".cfg-run").innerHTML = '<p class="muted">Pick a composite to configure.</p>'; return; }
     // Read-only (published) bundle has no live backend — resolve the composite's
@@ -108,7 +119,7 @@
           _runKindNote(d) +
           '<form class="cfg-form">' + _buildConfigForm(d.parameters) + '</form>' +
           '<label class="cfg-row"><span class="cfg-name">' + _stepsLabel(d) + '</span>' +
-          '<input type="number" class="cfg-steps" title="' + esc(_stepsHint(d)) + '" value="' + esc(d.default_n_steps != null ? d.default_n_steps : 5) + '"></label>' +
+          '<input type="number" class="cfg-steps" title="' + esc(_stepsHint(d)) + '" value="' + esc(d.default_n_steps != null ? d.default_n_steps : 5) + '">' + _preferredTimeHtml(d) + '</label>' +
           (isSnapshot
             ? '<div class="cfg-actions"><button type="button" class="btn-mini" disabled title="Run on a live dashboard">▶ Run</button>' +
               ' <span class="muted">read-only preview — open this composite on a live dashboard to configure &amp; run</span></div>'
@@ -132,7 +143,7 @@
 
   // Prefix a root-absolute /api path with the dashboard base path (e.g. /workbench)
   // so composite-explore run/resolve/status calls reach the workbench under the
-  // co-tenant ALB instead of misrouting to sms-api → 404. No-op at root.
+  // co-tenant ALB instead of misrouting to the backend → 404. No-op at root.
   function _api(p) {
     return (window.DataSource && window.DataSource.apiUrl) ? window.DataSource.apiUrl(p) : p;
   }
@@ -222,7 +233,7 @@
     };
   }
 
-  // item 20a: mirrors study-detail.js's _dispatchRemotePinned — before a
+  // item 20a: mirrors _dispatchRemotePinned in the launch plugin script — before a
   // remote-pinned deployment dispatches to AWS Batch, fetch the server-
   // resolved repo/branch/commit/simulator_id and require explicit
   // confirmation, so a workspace-identity mismatch is caught here, before
@@ -259,6 +270,14 @@
     // (Local pipeline runs sync; reload the Runs tab on done.)
     function _reenableBtn() { var b = el.querySelector(".cfg-run-btn"); if (b) b.disabled = false; }
     _post("/api/study-run-baseline", { study: ctxState.study, overrides: overrides, steps: steps }).then(function (res) {
+      if (res.status === 202 && res.body && res.body.run_id) {
+        // Dispatched to the named backend: the run is tracked (and landed) from the Runs tab.
+        var warning = [res.body.warning, res.body.manifest_warning].filter(Boolean).join(' ');
+        _status(el, '<strong>✓ Dispatched</strong> remote run ' + esc(res.body.run_id) + ' — track it in the Runs tab.'
+          + (warning ? ' <span class="inv-run-err">' + esc(warning) + '</span>' : ''));
+        _reenableBtn();
+        return;
+      }
       if (res.status !== 200) { _status(el, '<span class="inv-run-err">' + esc((res.body && res.body.error) || res.status) + '</span>'); _reenableBtn(); return; }
       _status(el, '<strong>✓ Run complete</strong> — refresh the Runs tab.');
     }).catch(function (e) { _status(el, '<span class="inv-run-err">' + esc(String(e)) + '</span>'); _reenableBtn(); });

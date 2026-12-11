@@ -17,7 +17,7 @@ main{padding:20px;margin:0 auto}
 #page-composite-explore, .viv-content > #page-composite-explore
   {max-width:none;width:auto}
 .viv-content:has(> #page-investigations.active){
-  padding:8px 24px !important;   /* 24px horizontal = same left inset as Registry/Modules */
+  padding:8px 14px !important;   /* tighter side margins around the investigation content */
   width:100% !important;
   max-width:none !important;
 }
@@ -28,6 +28,27 @@ main{padding:20px;margin:0 auto}
   box-sizing:border-box;
 }
 #investigation-dag-shell{ width: 100% !important; }
+/* Expand (snap-to-top) mode: grow the graph pane to nearly the full viewport so the
+   whole graph is easy to read, without going browser-fullscreen. Overrides the
+   inline height; the workbench rail/tabs stay available above/around it. */
+#investigation-dag-shell.aig-expanded{
+  height: 90vh !important; max-height: 90vh !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28); scroll-margin-top: 8px;
+}
+/* Browser-fullscreen (⛶): the wrapper (toolbar + shell) fills the screen so the
+   graph controls stay available. The shell flexes to fill the space below the
+   toolbar (its inline/auto-fit height is overridden with !important). */
+#investigation-dag-fs:fullscreen,
+#investigation-dag-fs:-webkit-full-screen{
+  background:#fff; box-sizing:border-box; padding:10px 16px 14px;
+  width:100vw; height:100vh; display:flex; flex-direction:column; overflow:hidden;
+}
+#investigation-dag-fs:fullscreen .aig-toolbar,
+#investigation-dag-fs:-webkit-full-screen .aig-toolbar{ flex:0 0 auto; }
+#investigation-dag-fs:fullscreen #investigation-dag-shell,
+#investigation-dag-fs:-webkit-full-screen #investigation-dag-shell{
+  flex:1 1 auto; height:auto !important; max-height:none !important; resize:none;
+}
 #investigation-study-embed-panel{
   width: 100% !important; max-width: none !important;
   margin-top: 16px !important;
@@ -43,10 +64,15 @@ main{padding:20px;margin:0 auto}
 }
 #investigation-study-embed-frame{
   width: 100% !important;
-  height: 85vh !important;
-  min-height: 600px !important;
+  /* Height is set by _fitEmbedToContent (auto-grow to the study's content height,
+     floored at the viewport height) so the embedded study flows into the page's
+     SINGLE scrollbar. Do NOT force a fixed viewport height (e.g. 85vh !important)
+     here — that overrides the JS height and re-introduces the iframe's own inner
+     scrollbar (the double-scrollbar the user saw). */
+  display: block;
+  min-height: 600px;
 }
-main.study-page{max-width:none;padding:12px 16px;width:100%;box-sizing:border-box}
+main.study-page{max-width:none;padding:10px 12px;width:100%;box-sizing:border-box}
 
 /* ─────────────────────────────────────────────────────────────────────
  * Studies-tab fullscreen layout.
@@ -734,7 +760,8 @@ body.focus-mode.focus-composite-explore .page.active{
 
 /* Left rail ----------------------------------------------------------------- */
 .viv-rail{
-  width:var(--rail-w, 240px); flex:0 0 var(--rail-w, 240px);
+  width:var(--rail-w, 190px); flex:0 0 var(--rail-w, 190px);
+  max-width: 320px;   /* = _RAIL_MAX (walkthrough.js). Default is 190 (_RAIL_NORMAL); dragging the handle can widen up to this (for long plugin/study names) or narrow toward collapse. */
   display:flex; flex-direction:column;
   background:#fafafa; border-right:1px solid #e5e7eb;
   padding:16px 0 8px;
@@ -745,8 +772,9 @@ body.focus-mode.focus-composite-explore .page.active{
 /* While actively dragging the resize handle, kill the width transition so the
    rail tracks the pointer 1:1 instead of lagging behind. */
 .viv-rail.viv-rail-resizing{ transition:none; }
-/* Right-edge drag handle: widen the rail to see full study names/details.
-   Snaps to normal width; dragging narrower snaps to the collapsed bar. */
+/* Right-edge drag handle: drag the rail narrower to reclaim space; pulled all the
+   way in it collapses to the icon bar. The default is the max width, so the drag
+   only narrows toward collapse — it cannot widen, and there are no snap points. */
 .viv-rail-resize-handle{
   position:absolute; top:0; right:0; bottom:0; width:6px;
   cursor:col-resize; z-index:6; background:transparent;
@@ -755,6 +783,11 @@ body.focus-mode.focus-composite-explore .page.active{
 .viv-rail-resize-handle:hover,
 .viv-rail.viv-rail-resizing .viv-rail-resize-handle{ background:#c7d2fe; }
 body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
+/* During a rail drag, isolate the (potentially large) study list's layout so each
+   width change reflows it as an independent subtree rather than rippling through the
+   page — paired with the rAF-coalesced width writes in walkthrough.js. Scoped to the
+   drag only, so there is no steady-state behavior change. */
+body.viv-rail-resizing-active #viv-rail-studies-section{ contain:layout; }
 .viv-rail-header{
   display:flex; align-items:center; gap:10px;
   /* Left inset 19px = the nav-link icon inset (16px padding + 3px accent border),
@@ -808,6 +841,39 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
   font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .viv-workspace-switcher .viv-ws-caret{ color:#9ca3af; font-size:0.78em }
+
+/* ── Workspace identity chip: avatar (profile pic or name monogram) + name link ─ */
+.viv-wsp-trigger{ display:flex; align-items:center; gap:9px; width:100%; min-width:0; cursor:pointer; position:relative; }
+.viv-ws-avatar{
+  position:relative; flex:0 0 28px; width:28px; height:28px; border-radius:7px;
+  display:flex; align-items:center; justify-content:center; background:#eef2ff;
+}
+.viv-ws-avatar-img{ width:28px; height:28px; border-radius:7px; object-fit:cover; display:block; }
+.viv-ws-avatar .viv-ws-mono{ display:none; }
+.viv-ws-avatar-mono .viv-ws-avatar-img{ display:none; }
+.viv-ws-avatar-mono .viv-ws-mono{
+  display:flex; align-items:center; justify-content:center; width:28px; height:28px;
+  border-radius:7px; font-size:12px; font-weight:700; color:#fff; letter-spacing:0.02em;
+  background:#6366f1;   /* per-workspace hue set in the inline init from the name */
+}
+/* Status dot as a small corner badge on the avatar (white ring so it reads on any art). */
+.viv-wsp-dot{
+  position:absolute; right:-3px; bottom:-3px; font-size:11px; line-height:1; color:#22c55e;
+  filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff);
+}
+.viv-wsp-dot.viv-wsp-remote{ color:#f59e0b; }
+.viv-wsp-trigger-current{ min-width:0; flex:1 1 auto; display:flex; }
+.viv-wsp-trigger-names{ min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.viv-wsp-trigger-names strong{ font-size:0.9em; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.viv-ws-home-link{ color:#111827; text-decoration:none; }
+.viv-ws-home-link:hover{ color:#4f46e5; text-decoration:underline; }
+.viv-wsp-trigger-branch{ font-size:0.74em; color:#6b7280; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.viv-ws-remote-tag{ font-size:0.7em; color:#b45309; background:#fef3c7; border-radius:4px; padding:0 4px; }
+.viv-wsp-trigger-caret{ flex:0 0 auto; color:#9ca3af; font-size:0.72em; }
+.viv-ws-flyout{ display:none; }
+:root[data-theme="dark"] .viv-ws-avatar{ background:#1e293b; }
+:root[data-theme="dark"] .viv-ws-home-link{ color:#e5e7eb; }
+:root[data-theme="dark"] .viv-wsp-trigger-names strong{ color:#e5e7eb; }
 
 /* The single scroll region: everything from the Workspace nav down lives here
    and scrolls as one, so a long study list pushes the nav up off the top rather
@@ -871,7 +937,7 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 .viv-rail-studies-txt{ flex:1 1 auto; font-size:1em; font-weight:400; letter-spacing:0; text-transform:none; }
 .viv-rail-link{
   display:flex; align-items:center; gap:12px;
-  padding:8px 16px;
+  padding:5px 16px;
   text-decoration:none; color:#374151;
   font-size:0.92em;
   border-left:3px solid transparent;
@@ -892,6 +958,13 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 .viv-rail-link-svg{
   width:18px; height:18px;
   display:block;
+}
+/* Plugin-supplied icons that aren't our inline SVGs: an image asset or a text/emoji
+   glyph. Sized to match .viv-rail-link-svg so a plugin icon lines up with core ones. */
+.viv-rail-link-img{ width:18px; height:18px; display:block; object-fit:contain; }
+.viv-rail-link-glyph{
+  width:18px; height:18px; display:flex; align-items:center; justify-content:center;
+  font-size:15px; line-height:1;
 }
 .viv-rail-link-label{
   flex:1 1 auto; min-width:0;
@@ -968,7 +1041,79 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 
 /* Study-row pin toggle + Pinned strip + flat Ungrouped list -------------- */
 .viv-rail-sublink { position: relative; }
+/* Windowing-lite: skip layout/paint for off-screen study rows (the browser still
+   reserves ~their height via contain-intrinsic-size, so the scrollbar is stable).
+   Keeps a long study list cheap to lay out on large workspaces. */
+.viv-rail-sublink { content-visibility: auto; contain-intrinsic-size: 0 30px; }
 .viv-rail-sublink:hover { background:#f3f4f6; }
+
+/* The study currently open in the porthole: a clear accent so you always know
+   where you are while stepping through the list. */
+.viv-rail-sublink.rail-study-active {
+  background: #e0e7ff;
+  font-weight: 600;
+  color: #3730a3 !important;
+  box-shadow: inset 3px 0 0 #4f46e5;
+}
+.viv-rail-sublink.rail-study-active:hover { background: #dbe1fe; }
+:root[data-theme="dark"] .viv-rail-sublink.rail-study-active {
+  background: #312e81; color: #c7d2fe !important; box-shadow: inset 3px 0 0 #818cf8;
+}
+
+/* Prev/next study stepper — a full-width opaque band that STAYS PINNED at the
+   top of the Studies rail (position:sticky) so the study list scrolls beneath it
+   and you can't scroll past the stepper. The bordered card sits inside the band. */
+#viv-rail-study-stepper {
+  position: sticky; top: 0; z-index: 6;
+  padding: 1px 8px 3px; background: #fafafa; box-shadow: 0 1px 0 #ececec;
+}
+.viv-rail-step-card {
+  /* A tight pill that hugs its contents and sits LEFT, kept as small as possible
+     so the search field gets the rest of the bar. */
+  display: inline-flex; align-items: center; gap: 1px; padding: 1px 2px;
+  border: 1px solid #e5e7eb; border-radius: 6px; background: #f8fafc;
+}
+#viv-rail-study-stepper button {
+  flex: none; width: 16px; height: 15px; line-height: 1; padding: 0;
+  border: 1px solid #d1d5db; border-radius: 4px; background: #fff;
+  color: #4f46e5; font-size: 0.56em; cursor: pointer;
+}
+#viv-rail-study-stepper button:hover:not(:disabled) { background: #eef2ff; border-color: #a5b4fc; }
+#viv-rail-study-stepper button:disabled { color: #cbd5e1; cursor: default; }
+#viv-rail-study-stepper #viv-rail-step-pos {
+  flex: none; min-width: 22px; padding: 0 2px; text-align: center;
+  font-size: 0.68em; color: #64748b; font-variant-numeric: tabular-nums;
+}
+:root[data-theme="dark"] #viv-rail-study-stepper { background: var(--rail); box-shadow: 0 1px 0 var(--border-faint); }
+:root[data-theme="dark"] .viv-rail-step-card { background: #1e293b; border-color: #334155; }
+:root[data-theme="dark"] #viv-rail-study-stepper button { background: #0f172a; border-color: #334155; color: #a5b4fc; }
+
+/* Opening a study docks its detail view in #ws-study-panel. A one-shot flash
+   (indigo ring + fade) cues that the study just opened; _wsOpenStudyTab also
+   nudges the panel up only when it's crammed at the very bottom (otherwise the
+   scroll position is left untouched). */
+#ws-study-panel.ws-study-panel-flash {
+  animation: wsStudyPanelFlash 1.3s ease-out 1;
+}
+@keyframes wsStudyPanelFlash {
+  0%   { box-shadow: 0 0 0 3px rgba(99,102,241,0.55), 0 10px 28px rgba(79,70,229,0.28); }
+  60%  { box-shadow: 0 0 0 3px rgba(99,102,241,0.30), 0 10px 28px rgba(79,70,229,0.14); }
+  100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); }
+}
+:root[data-theme="dark"] #ws-study-panel.ws-study-panel-flash {
+  animation: wsStudyPanelFlashDark 1.3s ease-out 1;
+}
+@keyframes wsStudyPanelFlashDark {
+  0%   { box-shadow: 0 0 0 3px rgba(129,140,248,0.65), 0 10px 28px rgba(79,70,229,0.4); }
+  60%  { box-shadow: 0 0 0 3px rgba(129,140,248,0.35), 0 10px 28px rgba(79,70,229,0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(129,140,248,0); }
+}
+/* Live study-search filters by showing/hiding rows (walkthrough.js
+   _applyRailStudyFilter) instead of rebuilding the list. */
+.viv-rail-hidden { display: none !important; }
+/* Reordering a filtered list is confusing, so hide the drag grips while searching. */
+.viv-rail-searching .viv-rail-grip-study,
+.viv-rail-searching .viv-rail-grip-inv { display: none !important; }
 .viv-rail-pin {
   flex: none;
   font-size: 0.82em;
@@ -984,6 +1129,27 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 .viv-rail-pin.pinned { filter: none; opacity: 1; }
 .viv-rail-sublink:hover .viv-rail-pin.pinned { opacity: 1; }
 
+/* ── Rail drag-to-reorder grips (replace pinning) ─────────────────────────
+   A subtle 6-dot handle revealed on row / group-header hover; drag it to
+   reorder investigations, or studies within an investigation. */
+.viv-rail-grip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  color: #cbd5e1;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity .12s ease, color .12s ease;
+}
+.viv-rail-grip:active { cursor: grabbing; }
+.viv-rail-grip:hover { color: #94a3b8; }
+.viv-rail-sublink:hover .viv-rail-grip-study,
+.viv-rail-investigations-group-header:hover .viv-rail-grip-inv { opacity: 1; }
+/* The item being dragged fades; a dragged group also shows a dashed outline. */
+.viv-rail-dragging { opacity: 0.45; }
+.viv-rail-investigations-group.viv-rail-dragging { outline: 1px dashed #94a3b8; outline-offset: -1px; }
 .viv-rail-section-subheader {
   font-size: 0.68em;
   text-transform: uppercase;
@@ -1071,21 +1237,12 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
   display:block;
   transition:transform 0.2s;
 }
-/* Collapsed: the toggle overlays the whole header, hidden until the header is
-   hovered — so the Vivarium logo shows by default and the expand icon appears
-   only on mouse-over (logo dims behind it). Click it to expand. */
-.viv-rail.viv-rail-collapsed .viv-rail-toggle{
-  top:0; left:0; right:0; bottom:0; transform:none;
-  width:auto; height:auto;
-  border-radius:8px;
-  opacity:0; transition:opacity 0.12s;
-  z-index:3;
-}
-.viv-rail.viv-rail-collapsed .viv-rail-header:hover .viv-rail-toggle{
-  opacity:1; background:rgba(249,250,251,0.94);
-  border-color:#e5e7eb; color:#1f2937;
-}
-.viv-rail.viv-rail-collapsed .viv-rail-header:hover .viv-rail-logo{ opacity:0.12 }
+/* Collapsed: the Vivarium logo shows clean by default and is NOT covered; the
+   collapse/expand toggle is hidden and REVEALS on hover over the header (or when
+   keyboard-focused). On hover the logo dims so the expand icon reads over it. */
+/* The collapse/expand toggle button was removed — the rail is resized/collapsed
+   by dragging its right edge. The Vivarium logo stays fully visible. */
+.viv-rail.viv-rail-collapsed .viv-rail-logo{ opacity:1 }
 
 /* Collapsed-rail state ----------------------------------------------------- */
 .viv-rail.viv-rail-collapsed{
@@ -1097,12 +1254,30 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 }
 .viv-rail.viv-rail-collapsed .viv-rail-logo{ transition:opacity 0.12s }
 .viv-rail.viv-rail-collapsed .viv-rail-brand{ display:none }
-/* A short stand-in for the workspace-name chip: just the status dot, centered.
-   Still opens the Branch page on click. */
-.viv-rail.viv-rail-collapsed .viv-workspace-switcher{ display:flex; justify-content:center; margin:10px 0 2px; }
-.viv-rail.viv-rail-collapsed .viv-workspace-name{ padding:0; justify-content:center; }
-.viv-rail.viv-rail-collapsed .viv-ws-text{ display:none }
-.viv-rail.viv-rail-collapsed .viv-workspace-name .viv-workspace-switcher-glyph{ font-size:12px; margin-top:0; }
+/* Collapsed: the workspace identity is the AVATAR (profile pic or name monogram),
+   centered — so you always know which workspace you're in. Name/branch/caret are
+   hidden; hovering the avatar reveals a flyout naming the workspace (name links to
+   its home). */
+.viv-rail.viv-rail-collapsed .viv-workspace-switcher{ display:flex; justify-content:center; margin:12px 0 4px; position:relative; overflow:visible; }
+.viv-rail.viv-rail-collapsed .viv-wsp-trigger{ justify-content:center; gap:0; }
+.viv-rail.viv-rail-collapsed .viv-wsp-trigger-current,
+.viv-rail.viv-rail-collapsed .viv-wsp-trigger-caret{ display:none; }
+.viv-rail.viv-rail-collapsed .viv-ws-avatar{ flex-basis:30px; width:30px; height:30px; }
+.viv-rail.viv-rail-collapsed .viv-ws-avatar-img,
+.viv-rail.viv-rail-collapsed .viv-ws-avatar-mono .viv-ws-mono{ width:30px; height:30px; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout{
+  display:none; position:absolute; left:calc(100% + 8px); top:50%; transform:translateY(-50%);
+  z-index:80; background:#111827; color:#fff; border-radius:8px; padding:8px 12px;
+  white-space:nowrap; box-shadow:0 6px 20px rgba(0,0,0,0.22);
+  flex-direction:column; gap:2px; align-items:flex-start;
+}
+.viv-rail.viv-rail-collapsed .viv-wsp-trigger:hover .viv-ws-flyout,
+.viv-rail.viv-rail-collapsed .viv-wsp-trigger:focus-within .viv-ws-flyout{ display:flex; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout strong{ font-size:0.9em; font-weight:600; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout .viv-ws-home-link{ color:#fff; text-decoration:none; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout .viv-ws-home-link:hover{ text-decoration:underline; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout-branch{ font-size:0.76em; color:#cbd5e1; }
+.viv-rail.viv-rail-collapsed .viv-ws-flyout-hint{ font-size:0.7em; color:#94a3b8; }
 .viv-rail.viv-rail-collapsed .viv-rail-section-label{ display:none }
 .viv-rail.viv-rail-collapsed .viv-rail-link{
   /* Keep the SAME left padding + accent border as expanded so each icon sits at
@@ -1111,6 +1286,42 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 }
 .viv-rail.viv-rail-collapsed .viv-rail-link-label{ display:none }
 .viv-rail.viv-rail-collapsed .viv-rail-link-badge{ display:none }
+
+/* Collapsed rail: on hover, reveal each tab's name as a clickable button-like
+   flyout to the right of its icon (and keep it there until the pointer leaves).
+   The flyout is a child of the <a>, so hovering/clicking it still targets the
+   tab.
+
+   The nav icons SCROLL (overflow-y:auto) so a short viewport can never squeeze
+   the fixed-height icons into an overlapping, un-clickable stack — the previous
+   `overflow:visible` assumed "icon-only, so always short", which fails once the
+   icon list is taller than the window. Because overflow-y:auto forces overflow-x
+   to clip too, the flyout can no longer escape the scroller as an absolutely-
+   positioned child, so it is `position:fixed` instead (viewport-anchored, clipped
+   by nothing) and placed beside its icon via the --viv-fly-x/y vars that
+   _vivInitRailFlyoutPositioning() sets on hover/focus in walkthrough.js. */
+.viv-rail.viv-rail-collapsed{ overflow:visible; }
+.viv-rail.viv-rail-collapsed .viv-rail-scroll{ overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:#cbd5e1 transparent; }
+/* Slim the webkit scrollbar so it doesn't eat the 56px-wide collapsed rail. */
+.viv-rail.viv-rail-collapsed .viv-rail-scroll::-webkit-scrollbar{ width:6px; }
+.viv-rail.viv-rail-collapsed .viv-rail-scroll::-webkit-scrollbar-thumb{ background:#cbd5e1; border-radius:3px; }
+.viv-rail.viv-rail-collapsed .viv-rail-scroll::-webkit-scrollbar-track{ background:transparent; }
+.viv-rail.viv-rail-collapsed .viv-rail-link{ position:relative; }
+.viv-rail.viv-rail-collapsed .viv-rail-link:hover > .viv-rail-link-label,
+.viv-rail.viv-rail-collapsed .viv-rail-link:focus-visible > .viv-rail-link-label{
+  display:block; position:fixed; left:var(--viv-fly-x, 100%); top:var(--viv-fly-y, 50%); transform:translateY(-50%);
+  white-space:nowrap; overflow:visible; text-overflow:clip; z-index:70;
+  /* Abuts the icon (no gap) so moving the pointer onto it keeps the tab hovered;
+     the left padding gives the text visual breathing room. */
+  padding:6px 12px 6px 14px; border-radius:0 8px 8px 0; border-left:none;
+  background:#fff; color:#1e293b; font-size:0.84rem; font-weight:500; line-height:1;
+  border:1px solid #d9d8d4; box-shadow:0 6px 18px rgba(15,23,42,0.16);
+  pointer-events:auto; cursor:pointer;
+}
+:root[data-theme="dark"] .viv-rail.viv-rail-collapsed .viv-rail-link:hover > .viv-rail-link-label,
+:root[data-theme="dark"] .viv-rail.viv-rail-collapsed .viv-rail-link:focus-visible > .viv-rail-link-label{
+  background:#1e293b; color:#e2e8f0; border-color:#334155; box-shadow:0 6px 18px rgba(0,0,0,0.45);
+}
 .viv-rail.viv-rail-collapsed .viv-rail-investigations-group-header{
   justify-content:center; padding:6px 0;
 }
@@ -1250,7 +1461,7 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
   /* Always reserve the scrollbar gutter so switching between a short tab and a
      long one (e.g. Registry Modules -> Discovered) doesn't shift the content. */
   scrollbar-gutter: stable;
-  padding:24px;
+  padding:16px 14px;
   background:var(--bg);
 }
 /* Pages fill the full content width (up to the scrollbar) instead of a centered
@@ -1295,10 +1506,17 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 
 /* Study detail — cleaner tab strip + summary header (UX polish pass) -------- */
 .investigation-detail-tabs{
-  display:flex; gap:24px; align-items:center;
+  display:flex; gap:clamp(12px,2.2vw,24px); align-items:center; flex-wrap:wrap; row-gap:2px;
   border-bottom:1px solid #e5e7eb;
   margin:20px 0 16px;
 }
+/* The investigation title shares the header row with the tab menu; let it scale
+   and wrap so it never pushes the right-hand tabs off-screen on a narrow window. */
+#investigation-detail-title{
+  font-size:clamp(1.05rem, 2.2vw, 1.55rem); line-height:1.22;
+  min-width:0; overflow-wrap:anywhere;
+}
+.investigation-detail-header{ flex-wrap:wrap; }
 .investigation-detail-tab{
   background:transparent; border:0;
   display:inline-flex; align-items:center; gap:8px;
@@ -1323,6 +1541,28 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
   font-size:0.78em; font-weight:600;
   margin-left:4px;
 }
+
+/* Resources tab — segmented category nav + search. Reuses the detail-tab look
+   (.investigation-detail-tabs/-tab/.tab-count-badge) so it matches the study +
+   investigation sub-tabs; the controls row owns the underline and seats the
+   search box to the right. */
+.res-controls{
+  display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  border-bottom:1px solid #e5e7eb; margin:4px 0 16px;
+}
+.res-controls .res-tabs{
+  border-bottom:0; margin:0; flex:1 1 auto; flex-wrap:wrap; gap:20px;
+}
+.res-search{
+  flex:0 0 auto; width:220px; max-width:100%;
+  padding:6px 10px; margin-bottom:8px;
+  border:1px solid #d1d5db; border-radius:6px;
+  font:inherit; font-size:0.9em; color:#1f2937; background:#fff;
+}
+.res-search:focus{
+  outline:none; border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,0.15);
+}
+@media (max-width:640px){ .res-search{ width:100%; } }
 
 /* Study Detail page shell — gives breathing room around the content
    in both the standalone /studies/<name> view and inside the
@@ -1443,6 +1683,9 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 .proc-kind-temporal{  background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
 .proc-kind-step{      background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
 .proc-kind-composite{ background:#f5f3ff; color:#6d28d9; border:1px solid #ddd6fe; }
+/* Face process-count badge — neutral/informative (not a kind marker). */
+.pcard-proc-count{ background:#eef2f7; color:#475569; border:1px solid #e2e8f0; font-weight:600; }
+:root[data-theme="dark"] .pcard-proc-count{ background:rgba(148,163,184,0.18); color:#cbd5e1; border-color:rgba(148,163,184,0.35); }
 .proc-kind-other{ background:#f1f5f9; color:#475569; border:1px solid #e2e8f0; }
 :root[data-theme="dark"] .proc-kind-other{ background:var(--surface-3); color:var(--text-muted); border-color:var(--border); }
 /* static contract rows (non-runnable kinds): name·type only, single column */
@@ -1476,6 +1719,8 @@ body.viv-rail-resizing-active{ cursor:col-resize !important; user-select:none; }
 /* shared info popup (composites / studies / config·ports) */
 .reg-infopop{
   position:absolute; z-index:70; max-width:340px; min-width:200px;
+  max-height:min(72vh,560px); overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain;
   background:#fff; border:1px solid #e2e8f0; border-radius:10px;
   box-shadow:0 12px 30px -8px rgba(15,23,42,0.28); padding:12px 14px; font-size:0.85em;
 }
@@ -1862,9 +2107,28 @@ textarea.loom-in-field{
 .pcard-header .pcard-json-btn + .pcard-popout{ margin-left:6px; }   /* sit side by side */
 .pcard-json-view{
   margin-top:8px; border:1px solid #eef2f7; border-radius:9px; background:#fbfcfe;
-  max-height:340px; overflow:auto; padding:8px 10px;
+  /* Drag the bottom edge to extend the JSON view to see the whole thing; defaults
+     to a comfortable height, resizable up to most of the viewport. */
+  height:340px; min-height:140px; max-height:88vh; overflow:auto; padding:8px 10px;
+  resize:vertical;
 }
-.pcard-json-toolbar{ display:flex; gap:8px; margin:0 0 6px; position:sticky; top:-8px; }
+.pcard-json-toolbar{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 6px; padding:2px 0; position:sticky; top:-8px; z-index:2; background:#fbfcfe; }
+/* "⛶ Fill screen" — expand the JSON panel in place to fill the content area
+   (right of the rail), pinned to the top. The child grows its own iframe to the
+   viewport bottom (see _cfgJsonFillFrame), so inset:0 here fills that area; the
+   workbench rail stays visible beside it. Flex column: toolbar pinned, the tree
+   flex-fills and scrolls — no forced whitespace. */
+.pcard-json-view.pcard-json-max{
+  position:fixed; inset:0; z-index:1000; margin:0;
+  width:auto; height:auto; max-height:none; border-radius:0; resize:none;
+  display:flex; flex-direction:column; overflow:hidden; background:#fbfcfe;
+  box-shadow:0 0 0 1px var(--border, #e1e4e8);
+}
+.pcard-json-view.pcard-json-max .pcard-json-body{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+.pcard-json-view.pcard-json-max .json-viewer{ flex:1 1 auto; min-height:0; overflow:auto; }
+:root[data-theme="dark"] .pcard-json-view.pcard-json-max{ background:var(--surface-2); }
+body.pcard-json-max-open{ overflow:hidden; }
+:root[data-theme="dark"] .pcard-json-toolbar{ background:var(--surface-2); }
 :root[data-theme="dark"] .pcard-json-btn{ border-color:var(--border-2); color:var(--text-muted); }
 :root[data-theme="dark"] .pcard-json-btn:hover{ background:var(--active); color:#c7d2fe; }
 :root[data-theme="dark"] .pcard-json-view{ background:var(--surface-2); border-color:var(--border); }
@@ -1889,8 +2153,9 @@ textarea.loom-in-field{
 body.pcard-maximized{ overflow:hidden; }
 .registry-entry-full.pcard-maximized{
   position:fixed !important;
-  top:0 !important; right:0 !important; bottom:0 !important;
-  left:var(--vw-rail-right, 240px) !important;
+  /* --viv-ai-left/right/bottom: room for the docked AI panel (0 when closed / docked elsewhere) */
+  top:0 !important; right:var(--viv-ai-right, 0px) !important; bottom:var(--viv-ai-bottom, 0px) !important;
+  left:calc(var(--vw-rail-right, 240px) + var(--viv-ai-left, 0px)) !important;
   width:auto !important; height:auto !important;
   max-width:none !important; z-index:900;
   margin:0 !important; border-radius:0;
@@ -1917,28 +2182,37 @@ body.popcard-mode .pcard-maximize{ display:none; }   /* already full-window */
 /* persistent Run bar (not an accordion) — always visible at the card's top level */
 /* Run bar: the ▶ RUN label IS the run button (cyan, matching a section head),
    with the Steps selector beside it — one compact group at the bar's start. */
+/* Match the loom's Explore run bar (.explore-runbar) so the collapsed card and
+   the open-loom surface read as one design. */
 .pcard-runbar{
-  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
-  padding:6px 16px; border-top:1px solid #eef2f7; border-bottom:1px solid #eef2f7;
-  background:#fff; box-shadow:inset 3px 0 0 #0891b2;   /* cyan run accent */
+  display:flex; align-items:center; flex-wrap:wrap; gap:12px;
+  padding:7px 14px; border-top:1px solid #e5e7eb; border-bottom:1px solid #e5e7eb;
+  background:#f8fafc; font-size:13px;
 }
-/* The RUN button: looks like the section-head label, acts like a button. */
+/* Mode pill — mirrors the loom run bar's ◇ steps / ◷ time chip. */
+.pcard-run-kind{
+  font-size:11px; font-weight:700; letter-spacing:.03em;
+  padding:2px 8px; border-radius:999px; white-space:nowrap; cursor:help; flex:none;
+  color:#7c3aed; background:#f3effe; border:1px solid #ddd0fb;   /* steps = purple */
+}
+/* The RUN button — solid teal, matching the loom's ▶ Run (.sr-run-btn). */
 .pcard-run-go{
   display:inline-flex; align-items:center; gap:6px; flex:none;
-  font-family:inherit; font-size:0.72em; font-weight:700;
-  text-transform:uppercase; letter-spacing:0.07em; line-height:1;
-  color:#0891b2; background:none;
-  border:1px solid transparent; border-radius:6px;
-  padding:6px 12px; cursor:pointer; transition:background .12s, border-color .12s;
+  font-family:inherit; font-size:13px; font-weight:600; line-height:1;
+  color:#fff; background:#0d6e6b;
+  border:none; border-radius:6px;
+  padding:6px 16px; cursor:pointer; transition:background .12s;
 }
-.pcard-run-go:hover{ background:#ecfeff; border-color:#a5f3fc; }
-.pcard-run-go:active{ background:#cffafe; }
-.pcard-run-go:disabled, .pcard-run-go-disabled{ opacity:.5; cursor:default; }
-.pcard-runbar .loom-run-field{ margin-left:6px; }      /* Steps sits next to the button */
-.pcard-runbar .pcard-run-note{ margin-left:10px; }     /* read-only note next to the button */
+.pcard-run-go:hover{ background:#0a5754; }
+.pcard-run-go:disabled, .pcard-run-go-disabled{ opacity:.6; cursor:not-allowed; }
+.pcard-runbar .loom-run-field{ margin-left:2px; font-size:13px; }   /* Steps label next to the button */
+.pcard-runbar .pcard-run-time{ width:64px; margin-left:2px; }
+.pcard-runbar .pcard-run-note{ margin-left:6px; }     /* read-only note next to the button */
 .pcard-run-out{ font-size:0.8em; color:#64748b; }
+/* OUTPUTS section head → teal, matching the loom's OUTPUTS toggle (.loom-outputs-toggle). */
+.pcard-sec-outputs > .pcard-sec-head .pcard-sec-name{ color:#0d6e6b; }
 :root[data-theme="dark"] .pcard-runbar{ background:var(--surface-1, #0f1728); border-color:var(--border-faint); }
-:root[data-theme="dark"] .pcard-run-go:hover{ background:rgba(8,145,178,.15); border-color:#0e7490; }
+:root[data-theme="dark"] .pcard-run-go:hover{ background:#0a5754; }
 
 /* resizable sections: capped, scrollable body + a drag grip (dbl-click = fit) */
 .pcard-sec-resizable.pcard-sec-open > .pcard-sec-body{ max-height:var(--pch,300px); overflow:auto; }
@@ -1998,18 +2272,25 @@ body.pcard-sec-resizing{ cursor:ns-resize; user-select:none; }
 .pcard-sec-feature > .pcard-sec-head:hover{ background:#f4efff; }
 .pcard-sec-feature > .pcard-sec-head .pcard-sec-caret{ color:#7c3aed; }
 .pcard-sec-feature > .pcard-sec-head .pcard-sec-name{ color:#6d28d9; }
-/* Unified composite header IS the single loom toggle: hide the separate
-   "Explore" accordion strip on composite cards; the header caret drives it. */
+/* The single loom toggle is the full-width "graph" bar; hide the separate
+   "Explore" accordion head on composite cards. */
 .pcard-composite .pcard-sec-explore > .pcard-sec-head{ display:none; }
 .pcard-composite .pcard-sec-feature{ background:transparent; }
-/* Obvious Explore button (replaces the tiny caret). */
-.pcard-explore-btn{
-  border:1px solid #b7ebe3; background:#ecfdf9; color:#0d6e6b; cursor:pointer;
-  font-size:12px; font-weight:700; line-height:1; padding:4px 11px; border-radius:6px;
-  flex:none; align-self:center; margin-right:2px; white-space:nowrap;
+/* Full-width "graph" bar — the ONE control that opens the loom. Styled to match
+   the loom's own collapsed graph grip so the handoff (card bar → loom's own grip)
+   is seamless: same height, ground, centered handle + "▸ graph" label. */
+.pcard-graph-bar{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; height:22px; padding:0; border:1px solid #e5e7eb; border-left:0; border-right:0;
+  background:#eef2f7; color:#64748b; cursor:pointer; user-select:none;
 }
-.pcard-explore-btn:hover{ background:#d5f2ee; border-color:#4bb3ae; }
-.pcard-loom-open .pcard-explore-btn{ background:#fff; color:#475569; border-color:#e5e7eb; }
+.pcard-graph-bar:hover{ background:#e6edf5; }
+.pcard-graph-bar-handle{ width:40px; height:4px; border-radius:999px; background:#cbd5e1; }
+.pcard-graph-bar:hover .pcard-graph-bar-handle{ background:#94a3b8; }
+.pcard-graph-bar-label{ font-size:11px; font-weight:600; letter-spacing:.02em; }
+/* The card-level bar is only the pre-mount trigger. Once the loom is open it owns
+   run + outputs + the graph grip, so hide the card-level bar (one control shows). */
+.pcard-composite.pcard-loom-open > .loom-card > .pcard-acc > .pcard-graph-bar{ display:none; }
 /* Collapse-the-bar button (⤢): only useful once the loom is open. */
 .pcard-hdr-collapse{
   border:1px solid #e5e7eb; background:#fff; color:#64748b; cursor:pointer;
@@ -2075,6 +2356,12 @@ body.pcard-sec-resizing{ cursor:ns-resize; user-select:none; }
   font-family:ui-monospace,Menlo,monospace; font-size:0.72em; color:#7c8698;
   background:#f1f5f9; border:1px solid #e6ebf1; border-radius:4px; padding:0 5px; flex:none; white-space:nowrap;
 }
+/* The param/port physical unit, a small accent pill beside the type tag. */
+.cfg-units{
+  font-family:ui-monospace,Menlo,monospace; font-size:0.72em; color:var(--accent,#0f766b);
+  background:var(--accent-soft,rgba(15,118,107,0.1)); border-radius:4px; padding:0 5px; flex:none; white-space:nowrap; margin-left:2px;
+}
+:root[data-theme="dark"] .cfg-units{ background:rgba(63,185,165,0.15); color:var(--accent,#3fb9a5); }
 .cfg-row-input{ min-width:0; }
 .cfg-list .cfg-row-input input[type="text"],
 .cfg-list .cfg-row-input input[type="number"],
@@ -2155,6 +2442,10 @@ body.pcard-sec-resizing{ cursor:ns-resize; user-select:none; }
 .pcard-sec-wide > .pcard-sec-body{ padding:0; }
 .pcard-sec-wide .pcard-loom{ margin:0; }
 .pcard-sec-wide .ccard-loom-frame{ width:100%; min-height:340px; }
+/* Composite loom frame is auto-height (JS sizes it to the loom's content via
+   explore:autoheight, floored at 120px). Drop the 340px min so a collapsed graph
+   + closed outputs shrinks to a compact strip instead of leaving white space. */
+.pcard-composite .ccard-loom-frame{ min-height:0; }
 .pcard-composite .loom-card-composite{ position:relative; }
 .pcard-composite .composite-ws-tag{ margin-left:8px; }
 :root[data-theme="dark"] .proc-kind-composite ~ .composite-ws-tag{ opacity:0.9; }
@@ -2432,9 +2723,17 @@ body.pcard-splitting iframe{ pointer-events:none; }
   display: flex;
   align-items: flex-end;
   gap: 20px;
-  overflow-x: auto;
+  /* Wrap the tab clusters onto a second row on narrow/docked viewports instead
+     of scrolling them sideways behind a hidden scrollbar — the old overflow-x
+     scroll left the right-hand tabs (Simulations/Audit/…) unreachable with no
+     visible scrollbar to hint at it. */
+  flex-wrap: wrap;
+  row-gap: 2px;
+  overflow-x: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   border-bottom: 1px solid #e5e7eb;
-  margin: 0 0 20px;
+  margin: 0 0 10px;
   position: -webkit-sticky;
   position: sticky;
   top: 0;
@@ -2445,6 +2744,7 @@ body.pcard-splitting iframe{ pointer-events:none; }
    * users can tell at a glance whether they've scrolled past it. */
   box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.04);
 }
+.study-tabs::-webkit-scrollbar { display: none; }
 .study-tab {
   background: transparent;
   border: 0;
@@ -2469,9 +2769,10 @@ body.pcard-splitting iframe{ pointer-events:none; }
 .study-tab-panel { display: none; padding: 8px 0; }
 .study-tab-panel.active { display: block; }
 
-/* Study header — name + status pill */
-.study-header { margin: 0 0 8px; }
-.study-title { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 1.6em; }
+/* Study header — name + status pill (compact: smaller title, tighter spacing,
+   so the tab content below gets the emphasis) */
+.study-header { margin: 0 0 5px; }
+.study-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.22em; }
 .study-title .study-name { font-weight: 600; }
 
 /* Overview tab — full-width, streamlined layout */
@@ -2753,7 +3054,81 @@ body.pcard-splitting iframe{ pointer-events:none; }
   font-size: 0.9em; line-height: 1.55; color: #475569; margin: 0 0 16px;
 }
 .inv-brief-meta-item em { font-style: normal; font-weight: 700; color: #334155; margin-right: 5px; }
-.inv-brief-meta-item + .inv-brief-meta-item::before { content: "·"; margin: 0 9px; color: #cbd5e1; }
+/* .inv-brief-meta is a stacked column (see below), so each meta item (Question,
+   Hypothesis, …) is its own block — no inline "·" separator before later items. */
+
+/* Plan-progress board — cumulative gates A→E, live status (lib/plan_board) */
+.inv-plan-board { margin: 4px 0 18px; }
+.inv-plan-board-title {
+  font-family: -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.72em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #64748b; margin: 0 0 8px;
+}
+.inv-plan-gates {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch;
+}
+.inv-plan-gate {
+  flex: 1 1 140px; min-width: 128px;
+  border: 1px solid var(--border, #e2e6eb); border-top: 3px solid #cbd5e1;
+  border-radius: 8px; padding: 9px 11px; background: #fff;
+  font-family: -apple-system, "Segoe UI", sans-serif;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.inv-plan-gate.inv-gate-passed   { border-top-color: #10b981; }
+.inv-plan-gate.inv-gate-progress { border-top-color: #f59e0b; }
+.inv-plan-gate.inv-gate-blocked  { border-top-color: #ef4444; }
+.inv-plan-gate.inv-gate-pending  { border-top-color: #cbd5e1; opacity: 0.82; }
+.inv-plan-gate.inv-gate-qualified { border-top-color: #0ea5e9; }
+.inv-plan-gate.inv-gate-refuted   { border-top-color: #e11d48; }
+.inv-plan-gate.inv-gate-optional { border-style: dashed; }
+/* Off-spine branch (e.g. a tested-and-refuted side-question) — dashed + slightly
+   recessed so it doesn't read as spine progress. */
+.inv-plan-gate.inv-gate-branch { border-style: dashed; opacity: 0.92; }
+.inv-gate-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.inv-gate-id {
+  font-weight: 800; font-size: 0.95em; color: #0f172a;
+  background: #f1f5f9; border-radius: 5px; padding: 0 6px; line-height: 1.4;
+}
+.inv-gate-name { font-size: 0.82em; font-weight: 600; color: #334155; }
+.inv-gate-opt { font-size: 0.62em; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+.inv-gate-status {
+  font-size: 0.68em; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  border-radius: 9999px; padding: 2px 8px; align-self: flex-start;
+}
+.inv-gate-status-passed    { background: #d1fae5; color: #065f46; }
+.inv-gate-status-progress  { background: #fef3c7; color: #92400e; }
+.inv-gate-status-blocked   { background: #fee2e2; color: #991b1b; }
+.inv-gate-status-pending   { background: #f1f5f9; color: #64748b; }
+.inv-gate-status-qualified { background: #e0f2fe; color: #075985; }
+.inv-gate-status-refuted   { background: #ffe4e6; color: #9f1239; }
+.inv-gate-branch-tag { font-size: 0.62em; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+.inv-gate-members { font-size: 0.72em; color: #64748b; }
+/* Compact plan board — the "Plan progress" brief tab: slim one-row gate chips
+   instead of the full always-open board under the brief. */
+.inv-plan-board-compact { margin: 2px 0 0; }
+.inv-plan-board-compact .inv-plan-gates { gap: 6px; }
+.inv-plan-board-compact .inv-plan-gate {
+  flex: 0 1 auto; min-width: 0;
+  border-top-width: 2px; border-radius: 7px; padding: 5px 10px;
+  flex-direction: row; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.inv-plan-board-compact .inv-gate-head { gap: 5px; }
+.inv-plan-board-compact .inv-gate-id { font-size: 0.8em; padding: 0 5px; }
+.inv-plan-board-compact .inv-gate-name { font-size: 0.76em; }
+.inv-plan-board-compact .inv-gate-status { font-size: 0.6em; padding: 1px 7px; }
+.inv-plan-board-compact .inv-gate-members { font-size: 0.68em; margin-left: auto; }
+/* Verdict brief tab — colored VS pill above the verdict prose. */
+.inv-brief-verdict-tab .inv-vs-pill { display: inline-block; margin: 0 0 8px; }
+.inv-brief-verdict-tab .inv-brief-verdict-text { line-height: 1.6; }
+/* Competing-frameworks fold — a trailing note inside the Hypothesis & evidence
+   tab (folded in; no longer a standalone, usually-thin tab). */
+.inv-brief-frameworks-fold { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid #eef2f6; }
+.inv-brief-frameworks-label {
+  font-size: 0.72em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  color: #94a3b8; margin: 0 0 6px;
+}
+.inv-brief-frameworks { margin: 0; padding-left: 18px; }
 .inv-brief-tabs {
   display: flex; flex-wrap: wrap; gap: 2px;
   border-bottom: 1px solid #e2e8f0; margin: 0 0 14px;
@@ -2767,7 +3142,82 @@ body.pcard-splitting iframe{ pointer-events:none; }
 }
 .inv-brief-tab:hover { color: #334155; background: #f8fafc; }
 .inv-brief-tab.active { color: #2563eb; border-bottom-color: #2563eb; }
+/* Collapse-from-top control: pinned to the right end of the tab strip so the
+   Details panel can be collapsed without scrolling down to the drag-bar button. */
+.inv-brief-collapse {
+  appearance: none; margin-left: auto; align-self: center;
+  border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer;
+  font-size: 10px; line-height: 1; padding: 3px 8px; border-radius: 5px;
+}
+.inv-brief-collapse:hover { background: #e2e8f0; color: #334155; }
+/* Decisions tab — highlighted (amber) to draw attention when decisions are open. */
+.inv-brief-tab-attn { color: #b45309; }
+.inv-brief-tab-attn:hover { color: #92400e; background: #fffbeb; }
+.inv-brief-tab-attn.active { color: #b45309; border-bottom-color: #b45309; }
+.inv-brief-tab-badge {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 10px;
+  font-size: 0.78em; font-weight: 700; line-height: 1.6; vertical-align: baseline;
+  background: #e2e8f0; color: #475569;
+}
+.inv-brief-tab-badge.attn { background: #b45309; color: #fff; }
 .inv-brief-panels { font-family: -apple-system, "Segoe UI", sans-serif; }
+
+/* ── Decisions tab · Zone A — unified "Awaiting your decision" queue ───────── */
+.dec-wrap { padding: 2px 0 4px; }
+.dec-group-head { font-weight: 700; color: #1e293b; font-size: 1em; margin: 2px 0; display: flex; align-items: center; gap: 8px; }
+.dec-count { font-size: 0.78em; font-weight: 700; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 999px; padding: 0 8px; }
+.dec-group-sub { color: #64748b; font-size: 0.84em; margin: 0 0 10px; }
+.dec-cards { display: grid; gap: 8px; }
+.dec-card { background: #fff; border: 1px solid #e2e8f0; border-left: 3px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; }
+.dec-card.dec-blocking, .dec-k-reconcile { border-left-color: #dc2626; }
+.dec-k-revision { border-left-color: #7c3aed; }
+.dec-k-input { border-left-color: #0e7490; }
+.dec-k-expert { border-left-color: #b45309; }
+.dec-card-top { display: flex; gap: 9px; align-items: baseline; flex-wrap: wrap; }
+.dec-badge { flex: 0 0 auto; font-size: 0.7em; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 5px; padding: 2px 7px; }
+.dec-badge.b-reconcile { color: #991b1b; background: #fef2f2; }
+.dec-badge.b-revision { color: #5b21b6; background: #f5f3ff; }
+.dec-badge.b-input { color: #0e7490; background: #ecfeff; }
+.dec-badge.b-expert { color: #92400e; background: #fffbeb; }
+.dec-card-title { flex: 1; min-width: 0; font-weight: 650; color: #1e293b; line-height: 1.35; font-size: 0.98em; }
+.dec-card-body { margin-top: 6px; }
+.dec-sub { color: #475569; font-size: 0.85em; line-height: 1.5; margin-top: 3px; }
+.dec-sub b { color: #475569; font-weight: 600; margin-right: 3px; }
+.dec-prov { font-style: italic; color: #94a3b8; }
+.dec-changes { margin: 5px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.dec-changes li { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: #334155; }
+.dec-card-act { margin-top: 8px; }
+.dec-note { width: 100%; box-sizing: border-box; font: inherit; font-size: 0.84em; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical; }
+.dec-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.dec-pick-label { color: #64748b; font-size: 0.82em; }
+.dec-btns { margin-top: 6px; display: flex; gap: 8px; justify-content: flex-end; }
+.dec-docs { font-size: 0.9em; margin: 12px 0 4px; }
+.dec-docs-label { color: #64748b; font-weight: 600; }
+.dec-doc { display: inline-block; margin: 2px 6px 2px 0; padding: 2px 10px; border-radius: 12px; background: #eff6ff; color: #1d4ed8; font-weight: 600; text-decoration: none; }
+.dec-doc-plain { background: #f1f5f9; color: #475569; }
+.dec-resolved { margin-top: 12px; }
+.dec-resolved > summary { cursor: pointer; font-size: 0.88em; font-weight: 600; color: #15803d; }
+.dec-resolved ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.dec-resolved li { font-size: 0.86em; line-height: 1.5; color: #334155; padding-left: 12px; border-left: 2px solid #86efac; }
+/* Actionability — each decision entity links to its study (with live status +
+   verdict) and carries in-tab Run / Add-study actions. */
+.dec-sub-study { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.dec-studyref { font-weight: 650; color: #1d4ed8; text-decoration: none; }
+.dec-studyref:hover { text-decoration: underline; }
+.dec-studyref-new { color: #64748b; font-style: italic; }
+.dec-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 0.72em; font-weight: 700; white-space: nowrap; border-radius: 999px; padding: 1px 7px; }
+.dec-pill-ic { font-size: 1.05em; line-height: 1; }
+.dec-pill sup { font-size: 0.8em; }
+.dec-act-btn { font-size: 0.8em; font-weight: 600; padding: 3px 11px; border-radius: 6px; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+.dec-btns .dec-act-btn { margin-right: auto; }  /* study action left, decision right */
+.dec-run { background: #16a34a; color: #fff; border-color: #16a34a; }
+.dec-run:hover { background: #15803d; }
+.dec-add { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.dec-add:hover { background: #dbeafe; }
+:root[data-theme="dark"] .dec-card { background: var(--panel, #1e293b); border-color: var(--border); }
+:root[data-theme="dark"] .dec-card-title { color: var(--text); }
+:root[data-theme="dark"] .dec-studyref { color: #93c5fd; }
+:root[data-theme="dark"] .dec-add { background: #1e293b; color: #93c5fd; border-color: #334155; }
 .inv-brief-prose { font-size: 0.95em; line-height: 1.62; color: #334155; }
 .inv-brief-prose p { margin: 0 0 10px; }
 .inv-brief-prose p:last-child { margin-bottom: 0; }
@@ -2789,6 +3239,126 @@ body.pcard-splitting iframe{ pointer-events:none; }
 .market-toolbar { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
 .market-search { flex: 1 1 auto; box-sizing: border-box; font-size: 0.95em; padding: 8px 12px; }
 .market-zoom { flex: none; }
+
+/* ── Ecosystem Map facet ─────────────────────────────────────────────────── */
+/* The graph has its own controls, so the view-density + source rows don't apply. */
+#page-market.market-facet-map .market-zoom,
+#page-market.market-facet-map .cols-ctl-slot,
+#page-market.market-facet-map .market-search,
+#page-market.market-facet-map .market-facets-row,
+#page-market.market-facet-methods .market-zoom,
+#page-market.market-facet-methods .cols-ctl-slot,
+#page-market.market-facet-methods .market-search,
+#page-market.market-facet-methods .market-facets-row { display: none; }
+.ecomap {
+  --em-sim: #2563eb; --em-work: #7c3aed; --em-other: #94a3b8; --em-engine: #059669;
+  --em-fg: #1f2937; --em-edge-reuse: #94a3b8; --em-edge-study: #a855f7;
+  display: flex; flex-direction: column; height: calc(100vh - 250px); min-height: 440px;
+}
+.ecomap-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.ecomap-counts { font-size: 0.85em; color: #6b7280; margin-right: auto; }
+.ecomap-search { padding: 6px 10px; border: 1px solid #e5e7eb; border-radius: 6px; font: inherit; font-size: 0.9em; }
+.ecomap-chips { display: inline-flex; gap: 6px; }
+.ecomap-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 1px solid #e5e7eb;
+  border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 0.82em; color: #374151; }
+.ecomap-chip[aria-pressed="false"] { opacity: 0.45; }
+.ecomap-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--em-other); }
+.ecomap-dot[data-k="simulator"] { background: var(--em-sim); }
+.ecomap-dot[data-k="workspace"] { background: var(--em-work); }
+.ecomap-btn { padding: 5px 12px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; cursor: pointer; font: inherit; font-size: 0.85em; color: #374151; }
+.ecomap-stage { position: relative; flex: 1 1 auto; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fafafa; }
+#cy { position: absolute; inset: 0; }
+.ecomap-legend { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,0.92);
+  border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; font-size: 0.76em; color: #374151; }
+.ecomap-row { display: flex; align-items: center; gap: 7px; margin: 2px 0; }
+.ecomap-sw { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--em-other); }
+.ecomap-sw[data-k="simulator"] { background: var(--em-sim); }
+.ecomap-sw[data-k="workspace"] { background: var(--em-work); }
+.ecomap-sw-installed { background: #fff; border: 2px solid var(--em-engine); }
+.ecomap-ln { width: 16px; border-top: 2px solid var(--em-edge-reuse); display: inline-block; }
+.ecomap-ln-study { border-top-style: dashed; border-top-color: var(--em-edge-study); }
+.ecomap-panel { position: absolute; top: 0; right: 0; bottom: 0; width: 300px; max-width: 85%; background: #fff;
+  border-left: 1px solid #e5e7eb; padding: 16px; overflow: auto; transform: translateX(100%); transition: transform 0.18s ease; }
+.ecomap-panel.open { transform: none; }
+.ecomap-x { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 20px; cursor: pointer; color: #9ca3af; }
+.ecomap-pkind { display: inline-block; color: #fff; font-size: 0.7em; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+.ecomap-panel h2 { font-size: 1.05em; margin: 8px 0 2px; word-break: break-word; }
+.ecomap-pkg { font-family: ui-monospace, monospace; font-size: 0.8em; color: #6b7280; }
+.ecomap-desc { font-size: 0.85em; color: #374151; margin: 8px 0; }
+.ecomap-stats { display: flex; gap: 12px; margin: 10px 0; }
+.ecomap-stat { text-align: center; } .ecomap-stat b { display: block; font-size: 1.1em; } .ecomap-stat span { font-size: 0.68em; color: #6b7280; }
+.ecomap-actions { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 4px; }
+.ecomap-act { display: inline-block; text-align: center; padding: 7px 10px; border-radius: 6px; border: 1px solid #e5e7eb;
+  background: #fff; cursor: pointer; font: inherit; font-size: 0.85em; color: #374151; text-decoration: none; }
+.ecomap-act:hover { background: #f8fafc; }
+.ecomap-act-install { background: #2563eb; color: #fff; border-color: #2563eb; font-weight: 600; }
+.ecomap-act-install:hover { background: #1d4ed8; }
+.ecomap-act-uninstall { color: #b91c1c; border-color: #fecaca; }
+.ecomap-badge { display: inline-block; padding: 5px 10px; border-radius: 6px; font-size: 0.82em; background: #f1f5f9; color: #475569; text-align: center; }
+.ecomap-badge-ok { background: #ecfdf5; color: #047857; }
+.ecomap-relgrp { margin: 10px 0; } .ecomap-relgrp h3 { font-size: 0.72em; text-transform: uppercase; color: #6b7280; margin: 0 0 4px; letter-spacing: 0.03em; }
+.ecomap-relgrp ul { list-style: none; margin: 0; padding: 0; } .ecomap-relgrp li { font-size: 0.85em; padding: 3px 6px; border-radius: 5px; cursor: pointer; color: #2563eb; }
+.ecomap-relgrp li:hover { background: #eff6ff; }
+.ecomap-ref { color: #9ca3af; font-size: 0.85em; } .ecomap-empty { color: #9ca3af; font-size: 0.85em; }
+:root[data-theme="dark"] .ecomap { --em-other: #64748b; --em-fg: #e5e7eb; --em-edge-reuse: #64748b; }
+:root[data-theme="dark"] .ecomap-stage { background: #0f172a; border-color: #334155; }
+:root[data-theme="dark"] .ecomap-legend { background: rgba(15,23,42,0.92); border-color: #334155; color: #cbd5e1; }
+:root[data-theme="dark"] .ecomap-panel { background: #111827; border-color: #334155; }
+:root[data-theme="dark"] .ecomap-chip,
+:root[data-theme="dark"] .ecomap-btn,
+:root[data-theme="dark"] .ecomap-search,
+:root[data-theme="dark"] .ecomap-act { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+:root[data-theme="dark"] .ecomap-desc { color: #cbd5e1; }
+
+/* ── Methods facet — simulation-methods coverage matrix ───────────────────── */
+.methods-tiles { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 18px; }
+.methods-tile { flex: 1 1 150px; min-width: 140px; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; background: #fff; }
+.methods-tile b { display: block; font-size: 1.7em; font-weight: 700; color: #1f2937; line-height: 1.1; }
+.methods-tile span { font-size: 0.82em; color: #6b7280; }
+.methods-matrix-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 6px 0 10px; }
+.methods-h { font-size: 1.15em; font-weight: 600; color: #1f2937; margin: 0; }
+.methods-axis-toggle { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.methods-axis-fixed { font-size: 0.85em; color: #6b7280; margin-right: 4px; }
+.methods-axis-btn { appearance: none; border: 1px solid #e5e7eb; background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 0.82em; color: #374151; cursor: pointer; }
+.methods-axis-btn.active { background: #1e3a8a; border-color: #1e3a8a; color: #fff; font-weight: 600; }
+.methods-matrix-wrap { overflow-x: auto; }
+.methods-matrix { border-collapse: separate; border-spacing: 5px; }
+.methods-matrix th { font-weight: 500; font-size: 0.78em; color: #6b7280; vertical-align: bottom; padding: 0 4px 4px; text-align: center; }
+.methods-matrix th.mm-row { text-align: right; white-space: nowrap; color: #1f2937; font-size: 0.85em; padding-right: 10px; }
+.methods-matrix th.mm-corner { width: 1%; }
+.mm-cell { width: 66px; height: 42px; text-align: center; border-radius: 7px; font-size: 0.9em; font-weight: 600; cursor: pointer; transition: outline 0.1s; }
+.mm-cell:hover { outline: 2px solid #1e3a8a; }
+.mm-empty { background: transparent; border: 1px dashed #e2e8f0; cursor: default; }
+.mm-empty:hover { outline: none; }
+.methods-count { display: inline-block; margin-left: 6px; font-size: 0.82em; font-weight: 500; color: #6b7280; background: #f1f5f9; border-radius: 999px; padding: 1px 8px; }
+.methods-detail { margin-top: 18px; }
+.methods-detail-head { font-size: 0.9em; font-weight: 600; color: #1f2937; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e5e7eb; }
+.methods-hint { font-size: 0.85em; color: #9ca3af; }
+.methods-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px; }
+.methods-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; background: #fff; }
+.methods-row-main { min-width: 0; }
+.methods-row-title { font-size: 0.92em; color: #1f2937; }
+.methods-row-desc { font-size: 0.82em; color: #6b7280; margin-top: 3px; }
+.methods-row-actions { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+:root[data-theme="dark"] .methods-tile { background: #1f2937; border-color: #374151; }
+:root[data-theme="dark"] .methods-tile b { color: #e5e7eb; }
+:root[data-theme="dark"] .methods-h,
+:root[data-theme="dark"] .methods-detail-head { color: #e5e7eb; border-color: #334155; }
+:root[data-theme="dark"] .methods-axis-btn { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+:root[data-theme="dark"] .mm-empty { border-color: #334155; }
+:root[data-theme="dark"] .methods-matrix th.mm-row { color: #e5e7eb; }
+:root[data-theme="dark"] .methods-row { background: #1f2937; border-color: #374151; }
+:root[data-theme="dark"] .methods-row-title { color: #e5e7eb; }
+/* Cell popover: the engines in a clicked (formalism × axis-value) cell. */
+.methods-pop { position: fixed; z-index: 9999; width: 330px; max-width: 92vw; max-height: 62vh; overflow: auto;
+  background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; box-shadow: 0 12px 34px rgba(15,23,42,0.20); padding: 12px 14px; }
+.methods-pop-head { position: relative; font-size: 0.86em; font-weight: 600; color: #1f2937; margin: 0 0 8px; padding: 0 20px 6px 0; border-bottom: 1px solid #e5e7eb; }
+.methods-pop-x { position: absolute; top: -3px; right: -4px; border: 0; background: none; font-size: 19px; line-height: 1; cursor: pointer; color: #9ca3af; }
+.methods-pop-rows { display: flex; flex-direction: column; gap: 7px; }
+.methods-pop .methods-row { display: block; }
+.methods-pop .methods-row-actions { flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; margin-top: 6px; }
+:root[data-theme="dark"] .methods-pop { background: #111827; border-color: #334155; }
+:root[data-theme="dark"] .methods-pop-head { color: #e5e7eb; border-color: #334155; }
 /* Match the registry (Modules) tab bar: spaced underline tabs, same font/size. */
 .market-facets {
   display: flex; flex-wrap: wrap; align-items: center; gap: 24px;
@@ -2812,6 +3382,19 @@ body.pcard-splitting iframe{ pointer-events:none; }
 }
 .market-origin-chip:hover { color: #334155; border-color: #cbd5e1; }
 .market-origin-chip.active { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+/* Artifacts-tab Type filter — only shown on the Artifacts (all) facet. */
+.market-type-row { display: none; }
+#page-market.market-facet-all .market-type-row { display: flex; }
+.market-type-filter { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.market-type-chip {
+  appearance: none; border: 1px solid #e2e8f0; background: #fff; cursor: pointer;
+  font-size: 0.78em; font-weight: 600; color: #64748b; padding: 3px 10px; border-radius: 9999px;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+.market-type-chip:hover { color: #334155; border-color: #cbd5e1; }
+.market-type-chip.active { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+:root[data-theme="dark"] .market-type-chip { background: #1f2937; border-color: #374151; color: #cbd5e1; }
+:root[data-theme="dark"] .market-type-chip.active { background: #312e81; border-color: #4338ca; color: #e0e7ff; }
 .market-group { margin: 0 0 22px; }
 .market-group-head {
   font-size: 0.78em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
@@ -2999,8 +3582,16 @@ body.pcard-splitting iframe{ pointer-events:none; }
 :root[data-theme="dark"] .repo-card-ws { background: var(--panel); }
 
 /* Studies-overview header action cluster: + Investigation / + Study / Audit Report */
-.iset-hdr-btn { display: inline-flex; align-items: center; gap: 5px; }
-.iset-hdr-btn svg { flex: none; }
+.iset-hdr-btn { display: inline-flex; align-items: center; }
+/* + Investigation is the primary call-to-action of the cluster. */
+.iset-hdr-btn-primary { border-color: #3b82f6; color: #1d4ed8; font-weight: 600; }
+.iset-hdr-btn-primary:hover { background: #eff6ff; }
+:root[data-theme="dark"] .iset-hdr-btn-primary { border-color: #3b82f6; color: #bfdbfe; }
+:root[data-theme="dark"] .iset-hdr-btn-primary:hover { background: #1e293b; }
+/* Investigation-header show/hide toggles (Details / Graph): a pressed/active
+   look when their panel is expanded, so they read as reveal controls. */
+.inv-toggle-on { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+:root[data-theme="dark"] .inv-toggle-on { background: #1e293b; border-color: #3b82f6; color: #bfdbfe; }
 .market-results { margin-top: 14px; }
 /* Keep the Registry results full-width and vertically reserved so switching
    facets or waiting on a slow load doesn't reflow the card columns or bounce
@@ -3572,9 +4163,8 @@ body.col-resizing .col-resizer::after { background: #6366f1; }
    `.panel` card, leaving a buffer margin around the operating space. Registry and
    Investigations fill the pane flush — match that by stripping the card chrome
    from these pages' outermost panel (nested panels keep their chrome). */
-#page-workspace-inputs > .panel,
-#page-simulation-setup > .panel,
-#page-visualizations > .panel {
+#page-resources .registry-tab-panel[data-restab="inputs"] > .panel,
+#page-simulation-setup > .panel {
   background: none; border: none; border-radius: 0; padding: 0; margin: 0;
 }
 
@@ -4058,6 +4648,13 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 .tool-need { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
 .tool-desc { font-size: 0.82em; line-height: 1.35; margin: 4px 0 10px; }
 .tool-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+/* Explore → study back-links on a module card. */
+.tool-studies { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px;
+  padding-top: 8px; border-top: 1px dashed #e5e7eb; }
+.tool-study-link { font-size: 0.8em; color: #4f46e5; text-decoration: none; }
+.tool-study-link:hover { text-decoration: underline; }
+:root[data-theme="dark"] .tool-studies { border-top-color: var(--border); }
+:root[data-theme="dark"] .tool-study-link { color: #a5b4fc; }
 .tool-select { flex: 1; min-width: 0; font-size: 0.82em; padding: 3px 6px;
   border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; }
 .tool-one { flex: 1; min-width: 0; font-size: 0.82em; overflow: hidden;
@@ -4069,6 +4666,166 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 .tool-matches { display: flex; flex-direction: column; gap: 4px; }
 .tool-row + .tool-row { margin-top: 8px; }
 .viewer-target-list { display: flex; flex-direction: column; gap: 4px; }
+
+/* ===== Resources tab =====================================================
+   Curated structured scientific resources, grouped by type. Cards reuse the
+   generic surface tokens (var(--panel)/var(--border)) so dark mode follows the
+   shared .res-card rule; the sub-blocks below add the bespoke structure
+   (Martini mapping, reaction-universe summary, caveats, citation chips). */
+.resources-gallery { display: flex; flex-direction: column; gap: 22px; }
+.res-manifest-head { margin-bottom: 4px; }
+.res-manifest-title { margin: 0; display: inline; font-size: 1.25em; }
+.res-manifest-ver { margin-left: 8px; font-size: 0.78em; color: var(--gray); }
+.res-manifest-desc { margin: 6px 0 0; max-width: 70ch; }
+.res-section { }
+.res-section-title { font-size: 1.02em; margin: 0 0 10px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.res-count { font-size: 0.72em; color: var(--gray); font-weight: 600;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 0 7px; }
+/* Cards: readable 1–2 columns, never 3–4 tiny ones. Each card gets at least
+   ~400px (min(100%, 400px) so it still collapses to 1-up on a phone). */
+.res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
+  gap: 10px; align-items: start; }
+/* Reaction pathways are prose-heavy (role/caveats/tables) → full width, with a
+   second column only on a genuinely wide viewport. */
+.res-section[data-res-type="reaction-pathway"] .res-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr)); }
+/* Evidence datasets carry an internal 2-column measured/predicted chain → give
+   each card room so that chain isn't squeezed. */
+.res-section[data-res-type="evidence-dataset"] .res-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); }
+/* A stacked prose field: label on its own line, value full-width beneath — the
+   fix for long prose (Role in campaign, ΔG span, caution, …) that used to wrap
+   one character per line in a cramped 2nd grid column. */
+.res-field { margin: 5px 0; min-width: 0; }
+.res-field + .res-field { margin-top: 4px; }
+.res-field-k { display: block; font-size: 0.72em; text-transform: uppercase;
+  letter-spacing: 0.04em; color: var(--gray); font-weight: 600; margin-bottom: 1px; }
+.res-field-v { display: block; font-size: 0.85em; line-height: 1.4; overflow-wrap: anywhere; }
+.res-card { border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px;
+  background: var(--panel); }
+.res-card-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
+.res-card-name { font-size: 0.95em; }
+.res-abbr { font-family: ui-monospace, Menlo, monospace; font-size: 0.8em; color: var(--gray); }
+.res-badge { margin-left: auto; font-size: 0.66em; text-transform: uppercase;
+  letter-spacing: 0.04em; background: var(--bg); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1px 8px; color: var(--gray); white-space: nowrap; }
+.res-summary { margin: 3px 0 6px; font-size: 0.84em; }
+.res-desc { font-size: 0.84em; margin: 5px 0; }
+.res-sub { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--gray); font-weight: 600; margin: 7px 0 4px; }
+/* Lead-with-identity line for data cards (lipid formula + chemical name). */
+.res-identity { display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 4px 12px; margin: 2px 0 6px; }
+.res-formula { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; font-weight: 600; }
+.res-chemname { font-size: 0.82em; color: var(--gray); }
+/* Short scalar pairs only. auto-fit with a 220px floor keyed to CARD width
+   (not the viewport) so a pair never shrinks into a 1-char-per-line column; a
+   pair that doesn't fit drops to its own row instead. Prose belongs in
+   .res-field (stacked), never here. */
+.res-kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 2px 16px; }
+.res-kv { display: flex; gap: 6px; font-size: 0.8em; line-height: 1.35; min-width: 0; }
+.res-kv-k { color: var(--gray); flex: 0 0 auto; }
+.res-kv-v { color: inherit; min-width: 0; overflow-wrap: anywhere; }
+.res-martini, .res-network { margin-top: 6px; padding: 7px 9px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--bg); }
+.res-martini .res-sub, .res-network .res-sub { margin-top: 0; }
+/* Martini mapping is a collapsed <details>; its summary carries .res-sub. */
+details.res-martini > summary { cursor: pointer; margin-bottom: 0; }
+details.res-martini[open] > summary { margin-bottom: 5px; }
+.res-beads { margin: 5px 0 0; padding-left: 20px; font-size: 0.78em;
+  font-family: ui-monospace, Menlo, monospace; }
+.res-beads li { margin: 1px 0; }
+.res-headline { font-weight: 600; font-size: 0.9em; margin-bottom: 5px; }
+.res-notes { margin: 6px 0 0; font-size: 0.78em; font-style: italic; color: var(--gray); }
+.res-table { width: 100%; border-collapse: collapse; margin: 6px 0 2px; font-size: 0.82em; }
+.res-table th { text-align: left; font-weight: 600; background: var(--bg);
+  border-bottom: 1px solid var(--border); padding: 4px 7px; }
+.res-table td { border-bottom: 1px solid var(--border); padding: 4px 7px; vertical-align: top; }
+.res-eq { font-family: ui-monospace, Menlo, monospace; }
+/* Honesty caveats — rendered prominently, never hidden. */
+.res-caveats { margin: 12px 0 2px; padding: 10px 12px; border: 1px solid #f59e0b;
+  border-left-width: 4px; border-radius: 6px; background: #fffbeb; }
+.res-caveats-lbl { font-weight: 700; font-size: 0.8em; color: #b45309;
+  text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.res-caveats ul { margin: 0; padding-left: 18px; font-size: 0.84em; }
+.res-caveats li { margin: 3px 0; }
+.res-prov { margin-top: 10px; font-size: 0.76em; word-break: break-word; }
+/* Citation chips — cross-link to the paper-reference card with the matching id. */
+.res-cites { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.res-cites-lbl { font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--gray); font-weight: 600; }
+.res-cite { font-size: 0.78em; padding: 1px 8px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--bg); color: var(--accent); cursor: pointer;
+  text-decoration: none; }
+.res-cite:hover { border-color: var(--accent); }
+.res-cite-missing { color: var(--gray); cursor: default; font-style: italic; }
+.res-tags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 5px; }
+.res-tag { font-size: 0.74em; padding: 1px 7px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--bg); color: var(--gray); }
+.res-authors { margin: 6px 0 2px; font-size: 0.85em; }
+.res-title { margin: 2px 0; font-size: 0.86em; font-weight: 600; }
+.res-venue { font-size: 0.82em; font-style: italic; color: var(--gray); }
+.res-links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; }
+.res-link { font-size: 0.8em; color: var(--accent); }
+.res-flag { font-size: 0.68em; text-transform: uppercase; letter-spacing: 0.03em;
+  border-radius: 10px; padding: 1px 8px; white-space: nowrap; }
+.res-flag-ok { background: #ecfdf5; color: #047857; }
+.res-flag-warn { background: #fffbeb; color: #b45309; }
+.res-paper { scroll-margin-top: 80px; }
+/* References-list entries are the cross-link targets now (paper-reference cards
+   were folded in), so they need the same scroll offset + flash affordance. */
+.res-ref-anchor { scroll-margin-top: 80px; }
+.res-ref-flash { box-shadow: 0 0 0 2px var(--accent); transition: box-shadow 0.2s; }
+
+/* evidence-dataset — a provenance-chain card: original measurement vs model
+   prediction (or pending), condition vector, caution, and provenance/status
+   badges. Reuses the shared surface + .res-caveats for the caution block. */
+.res-ev-qa-banner { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 12px;
+  padding: 10px 14px; border: 1px solid var(--accent); border-left-width: 4px;
+  border-radius: 6px; background: var(--bg); }
+.res-ev-qa-lbl { font-size: 0.68em; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--accent); flex: 0 0 auto; padding-top: 2px; }
+.res-ev-qa-text { font-size: 0.86em; line-height: 1.5; }
+.res-evidence .res-ev-badges { margin-left: auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.res-ev-badge { font-size: 0.66em; text-transform: uppercase; letter-spacing: 0.04em;
+  font-weight: 600; border-radius: 10px; padding: 1px 8px; white-space: nowrap;
+  border: 1px solid var(--border); }
+/* provenance_class badges — closer to field evidence = cooler/stronger. */
+.res-ev-prov[data-prov="FIELD"]          { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.res-ev-prov[data-prov="LAB-DIRECT"]     { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.res-ev-prov[data-prov="LAB-ANALOG"]     { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
+.res-ev-prov[data-prov="MODEL"]          { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.res-ev-prov[data-prov="RECONSTRUCTION"] { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.res-ev-prov[data-prov="HYPOTHESIS"]     { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+/* status badges — catalogued → digitized → wired progression. */
+.res-ev-status[data-status="catalogued"] { background: var(--bg); color: var(--gray); }
+.res-ev-status[data-status="digitized"]  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.res-ev-status[data-status="wired"]      { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.res-ev-cite { margin: 2px 0 8px; font-size: 0.8em; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.res-ev-bibkey { font-family: ui-monospace, Menlo, monospace; color: var(--gray); }
+.res-ev-chain { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0 2px; }
+@media (min-width: 480px) { .res-ev-chain { grid-template-columns: 1fr 1fr; } }
+.res-ev-col { padding: 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.res-ev-predicted { border-style: dashed; }
+.res-ev-col .res-sub { margin-top: 0; }
+.res-ev-kv { grid-template-columns: 1fr; }
+.res-ev-none { margin: 2px 0 0; font-size: 0.84em; }
+.res-ev-pending-mark { font-size: 0.86em; font-weight: 600; color: #b45309; }
+.res-ev-pending { background: #fffbeb; border-color: #fde68a; border-style: dashed; }
+.res-ev-cond { margin-top: 10px; }
+.res-ev-cvrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.res-ev-cvpair { font-size: 0.78em; padding: 1px 8px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--bg); white-space: nowrap; }
+.res-ev-cvk { color: var(--gray); margin-right: 5px; }
+.res-ev-meta { margin-top: 10px; }
+.res-ev-species { font-style: italic; }
+.res-ev-feeds { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.res-study-chip { cursor: pointer; color: var(--accent); text-decoration: none; }
+.res-study-chip:hover { border-color: var(--accent); }
+.res-ev-caution { margin-top: 12px; }
+.res-ev-caution-text { margin: 0; font-size: 0.86em; line-height: 1.5; }
 
 /* top bar: run picker · view tabs · pop-out */
 .exp-topbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center;
@@ -4149,6 +4906,100 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 }
 .study-pillar:hover { color: #334155; }
 .study-pillar.active { color: #1e293b; border-bottom-color: #2563eb; }
+
+/* 5-tab study layout: one LEFT-aligned row of icon+label tabs, no per-act group
+   headers. Each .study-pillar sets its inline-SVG icon beside the label (not
+   stacked) for a tighter, more type-driven bar that matches the page theme; the
+   icon inherits currentColor so it tints with the active/inactive text color.
+   These override the old act-cluster flex rules on .study-tabs above. */
+.study-tabs { justify-content: flex-start; align-items: stretch; gap: 2px; }
+.study-tabs .study-pillar {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 7px;
+  padding: 9px 15px 8px;
+  font-weight: 600; font-size: 0.82rem; letter-spacing: 0.01em;
+  color: #64748b; border-radius: 7px 7px 0 0;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.study-tabs .study-pillar:hover { color: #334155; background: #f8fafc; }
+.study-tabs .study-pillar.active { color: #1e293b; font-weight: 700; }
+.study-pillar .pillar-icon { display: block; color: currentColor; width: 16px; height: 16px; flex-shrink: 0; }
+.study-pillar .pillar-label { display: block; line-height: 1; }
+.study-pillar.active .pillar-icon { color: #2563eb; }
+
+/* Simulations secondary subtabs (Runs | Results | Analysis) — lightweight,
+   matching the page's existing tab style at a smaller scale. */
+.sim-subtab {
+  border: 0; background: none; cursor: pointer; padding: 6px 14px;
+  font-weight: 600; font-size: 0.9rem; color: #64748b;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.sim-subtab:hover { color: #334155; }
+.sim-subtab.active { color: #1e293b; border-bottom-color: #2563eb; }
+.sim-subpanel[hidden] { display: none; }
+
+/* Model tab secondary subtabs (Composition | Variants | Interventions | Readouts) */
+.model-subtabs { display:flex; gap:4px; margin:4px 0 18px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap; }
+.model-subtab { border:0; background:none; cursor:pointer; padding:6px 14px; font-weight:600;
+  font-size:0.9rem; color:#64748b; border-bottom:2px solid transparent; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:6px; }
+.model-subtab:hover { color:#334155; }
+.model-subtab.active { color:#1e293b; border-bottom-color:#2563eb; }
+.model-subtab-count { font-size:0.72em; font-weight:700; background:#eef2ff; color:#4338ca;
+  border-radius:9999px; padding:1px 7px; line-height:1.6; }
+.model-subpanel[hidden] { display:none; }
+.model-loom-mount { min-height:40vh; }
+
+/* Variants / Interventions — clean card list + labelled add card */
+.msub-intro { font-size:0.9em; color:#475569; margin:0 0 16px; max-width:72ch; line-height:1.5; }
+.msub-empty { font-size:0.9em; color:#64748b; background:#f8fafc; border:1px dashed #cbd5e1;
+  border-radius:8px; padding:14px 16px; margin:0 0 16px; }
+.var-list { display:flex; flex-direction:column; gap:8px; margin:0 0 18px; }
+.var-card { display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  border:1px solid #e5e7eb; border-radius:10px; padding:12px 14px; background:#fff; }
+.var-card:hover { border-color:#cbd5e1; }
+.var-card-main { min-width:0; flex:1; }
+.var-card-head { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.var-name { font-size:0.92em; font-weight:700; color:#1e293b; background:#f1f5f9;
+  padding:1px 8px; border-radius:5px; font-family:ui-monospace,monospace; }
+.var-base { font-size:0.82em; color:#64748b; }
+.var-base code { background:#f1f5f9; padding:0 4px; border-radius:3px; }
+.var-overrides { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.var-nochange { font-size:0.84em; color:#94a3b8; font-style:italic; }
+.ovr-chip { display:inline-flex; align-items:stretch; font-family:ui-monospace,monospace;
+  font-size:0.8em; border:1px solid #e5e7eb; border-radius:6px; overflow:hidden; }
+.ovr-k { padding:2px 7px; color:#3730a3; background:#eef2ff; }
+.ovr-eq { padding:2px 3px; color:#94a3b8; background:#fff; }
+.ovr-v { padding:2px 8px; color:#0f766e; font-weight:600; background:#fff; }
+.iv-desc { font-size:0.9em; color:#334155; margin-top:6px; line-height:1.45; }
+.var-card-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.icon-btn { border:1px solid #e5e7eb; background:#fff; color:#94a3b8; cursor:pointer;
+  border-radius:6px; width:30px; height:30px; font-size:0.9em; line-height:1; }
+.icon-btn:hover { color:#dc2626; border-color:#fca5a5; background:#fef2f2; }
+
+.msub-addcard { border:1px solid #e5e7eb; border-radius:12px; padding:16px; background:#fafbfc;
+  display:block; }
+.msub-addcard-title { font-size:0.76em; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.05em; color:#475569; margin:0 0 12px; }
+.msub-field-grid { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; }
+.msub-field { display:flex; flex-direction:column; gap:4px; min-width:160px; }
+.msub-field-wide { flex:1; min-width:240px; }
+.msub-lbl { font-size:0.78em; font-weight:600; color:#334155; }
+.msub-input { font-size:0.88em; padding:6px 9px; border:1px solid #cbd5e1; border-radius:7px;
+  background:#fff; color:#1e293b; }
+.msub-input:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,0.12); }
+.msub-input.mono { font-family:ui-monospace,monospace; }
+.msub-hint { font-size:0.72em; color:#94a3b8; }
+.msub-addcard-foot { display:flex; align-items:center; gap:12px; margin-top:14px; flex-wrap:wrap; }
+.action-btn.primary { background:#2563eb; color:#fff; border-color:#2563eb; font-weight:600; }
+.action-btn.primary:hover { background:#1d4ed8; border-color:#1d4ed8; }
+.msub-status { font-size:0.8em; color:#64748b; }
+
+:root[data-theme="dark"] .model-subtab { color:var(--text-muted); }
+:root[data-theme="dark"] .model-subtab.active { color:var(--heading); border-bottom-color:#3b82f6; }
+
+/* Model tab: collapsed "Advanced — build provenance" section */
+.model-advanced { border-top: 1px solid #e5e7eb; padding-top: 12px; }
+.model-advanced > summary { color: #475569; }
 .study-subnav { display: flex; gap: 2px; flex-wrap: wrap; margin: 0 0 10px; padding: 4px 0 0; }
 .study-subnav .study-tab {
   border: 0; background: none; cursor: pointer; padding: 4px 11px; border-radius: 9999px;
@@ -4298,12 +5149,429 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
+/* ── Investigation-graph toolbar ───────────────────────────────────────────── */
+/* One grouped control bar under the graph lead: segmented button clusters for
+   orientation / zoom / view, two clearly labeled sliders (Detail = semantic
+   zoom band, Width = study-card width), and an Export menu. Replaces the old
+   row of float:right icon-flanked spans. Orientation button active-state is set
+   inline by _syncGraphOrientToggleUI; the download menu keeps the .aig-dl-ctl
+   hook its outside-click handler relies on. */
+.aig-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin: 2px 0 10px;
+  padding: 4px 9px;
+  background: #f8fafc;
+  border: 1px solid #eef2f7;
+  border-radius: 8px;
+  font-size: 0.8em;
+  color: #475569;
+}
+.aig-tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+/* While a study is open, hide the investigation PROSE (verdict / question /
+   description / decision cockpit + tab blocks) so only the graph region remains;
+   the graph then floats as a dockable window (below), out of normal flow, so the
+   study column reclaims the full width/height. Removing the class restores each
+   child to its own inline/default display (the back-link + title row keep their
+   own inline display:none set by _renderInvestigationDetailInto). */
+#investigation-detail-view.inv-study-open > * { display: none !important; }
+#investigation-detail-view.inv-study-open > #investigation-dag-fs { display: block !important; }
+/* …but the "Investigation overview" toggle must still be able to reveal the prose
+   ABOVE the graph while a study is open. When the overview is expanded
+   (not .inv-overview-collapsed), un-hide the intro + decision-cockpit blocks so
+   #inv-overview-toggle actually does something in the study-open state. They
+   precede the graph in the DOM, so they appear above it. */
+#investigation-detail-view.inv-study-open:not(.inv-overview-collapsed) > #investigation-intro,
+#investigation-detail-view.inv-study-open:not(.inv-overview-collapsed) > #investigation-decision-cockpit { display: block !important; }
+
+/* Collapsible "Investigation overview" (inline view, NO study open): the prose
+   blocks (#investigation-intro + #investigation-decision-cockpit) are hidden by
+   default behind #inv-overview-toggle so the graph renders prominently + top-
+   aligned right after the title + toggle. The study-open state hides everything
+   but the graph anyway (rule above), so this only governs the inline view. */
+/* The toggle is a toolbar button (.aig-tb-btn) — left-most item of the inline
+   graph toolbar. A subtle fill marks it as the overview control. */
+#inv-overview-toggle { font-weight: 600; }
+#investigation-detail-view.inv-overview-collapsed > #investigation-intro,
+#investigation-detail-view.inv-overview-collapsed > #investigation-decision-cockpit { display: none; }
+/* Details panel: drag-resize (scrolls within a set height) + collapse. The handle
+   below the panel resizes it; dragging to the top collapses it to a slim bar. This
+   (plus the graph's #aig-resize-bar) replaces the header Details/Graph toggles. */
+#investigation-intro { overflow: auto; min-height: 0; }
+.inv-intro-resize { height: 13px; margin: -6px 0 8px; cursor: ns-resize; position: relative; overflow: visible; touch-action: none; }
+.inv-intro-resize::after { content: ''; display: block; width: 46px; height: 3px; border-radius: 2px; background: #cbd5e1; margin: 5px auto; transition: background .12s; }
+.inv-intro-resize:hover::after { background: #94a3b8; }
+/* A dedicated collapse button pinned to the right end of a drag bar (so the bar
+   itself only resizes — no accidental click-to-collapse). Used on BOTH the Details
+   handle and the graph's #aig-resize-bar. */
+#aig-resize-bar { position: relative; overflow: visible; }
+.bar-collapse-btn { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); z-index: 3; border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; font-size: 10px; line-height: 1; padding: 2px 6px; border-radius: 5px; }
+.bar-collapse-btn:hover { background: #e2e8f0; color: #334155; }
+/* Expand-to-full button — sits just left of the collapse button on the Details
+   drag bar. `.on` marks the expanded (show-everything) state. */
+.bar-expand-btn { position: absolute; right: 34px; top: 50%; transform: translateY(-50%); z-index: 3; border: 1px solid #e2e8f0; background: #fff; color: #64748b; cursor: pointer; font-size: 10px; line-height: 1; padding: 2px 6px; border-radius: 5px; }
+.bar-expand-btn:hover { background: #e2e8f0; color: #334155; }
+.bar-expand-btn.on { background: #e0e7ff; border-color: #c7d2fe; color: #4338ca; }
+/* Collapsed re-expand bars — Details + graph share one height so the one-row view
+   is tidy (matches .aig-collapsed-bar: padding 7/12, 0.85em, border-box). */
+.inv-intro-collapsed-bar { display: none; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 7px 12px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; color: #475569; font-size: 0.85em; font-weight: 600; cursor: pointer; text-align: left; }
+.inv-intro-collapsed-bar:hover { background: #e2e8f0; color: #334155; }
+#investigation-detail-view.inv-overview-collapsed > #inv-intro-collapsed-bar { display: flex; }
+#investigation-detail-view.inv-overview-collapsed > #inv-intro-resize { display: none; }
+/* Both Details AND the graph collapsed → their two slim re-expand bars share ONE
+   row (other children default to their own full-width row; hidden ones drop out). */
+#investigation-detail-view.inv-both-collapsed { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+#investigation-detail-view.inv-both-collapsed > * { flex: 0 0 100%; }
+#investigation-detail-view.inv-both-collapsed > #inv-intro-collapsed-bar { flex: 1 1 220px; width: auto; margin: 0; }
+#investigation-detail-view.inv-both-collapsed > #investigation-dag-fs { flex: 1 1 220px; margin: 0; }
+/* Inline-graph collapse: drag the graph↔study divider all the way up (or the bar)
+   to collapse the whole inline graph (toolbar + shell) to a single clickable
+   "Investigation graph" bar; click it to expand. */
+.aig-collapsed-bar { display: none; }
+#investigation-dag-fs.aig-collapsed .aig-toolbar,
+#investigation-dag-fs.aig-collapsed #investigation-dag-shell { display: none !important; }
+/* When the inline graph is collapsed, bring back the slim "Investigation graph"
+   bar in its place — a clear, full-width bar you can CLICK or DRAG DOWN to reveal
+   the graph (the header-nav "Graph" button still works too). The drag-down gesture
+   is wired by _aigWireCollapsedBar (walkthrough.js). */
+#investigation-dag-fs.aig-collapsed .aig-collapsed-bar {
+  display: flex !important; align-items: center; gap: 8px; width: 100%;
+  box-sizing: border-box; text-align: left; cursor: ns-resize;
+  background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px;
+  padding: 7px 12px; margin: 0; color: #475569; font-weight: 600; font-size: 0.85em;
+  user-select: none; touch-action: none;
+}
+#investigation-dag-fs.aig-collapsed .aig-collapsed-bar::after { display: none; }
+#investigation-dag-fs.aig-collapsed .aig-collapsed-bar:hover { background: #e2e8f0; color: #334155; }
+#investigation-dag-fs.aig-collapsed .aig-collapsed-bar:hover::after { color: #64748b; }
+:root[data-theme="dark"] #investigation-dag-fs.aig-collapsed .aig-collapsed-bar {
+  background: #1e293b; border-color: #334155; color: #cbd5e1;
+}
+/* Needs-attention: a compact chip in the toolbar (no big banner). All-clear is a
+   quiet green pill; the needs state is an amber/red clickable pill. */
+.aig-na-chip-host { display: inline-flex; align-items: center; }
+.aig-na-chip {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 9999px;
+  padding: 2px 10px; font-size: 0.8em; font-weight: 600; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.aig-na-chip.aig-na-clear { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+/* Neutral (grey) — nothing is flagged, but nothing has run either, so it is NOT
+   a green "all clear". Distinguishes "no studies / no runs yet" from validated. */
+.aig-na-chip.aig-na-quiet { background: #f8fafc; color: #475569; border-color: #e2e8f0; }
+.aig-na-chip.aig-na-flag { background: #fffbeb; color: #92400e; border-color: #fcd34d; cursor: pointer; }
+.aig-na-chip.aig-na-flag.aig-na-high { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.aig-na-chip.aig-na-flag:hover { filter: brightness(0.97); }
+
+/* ── Unified investigation header bar ──────────────────────────────────────
+   Every control in the investigation header (← All investigations, ▸ Investigation
+   overview, ↓ report / notebook / figures, ▶ Run current spec, and the needs-
+   attention chip) shares one neutral slate look — same size, same shape — matching
+   the "▸ Investigation graph" collapsed bar. No blue. */
+.inv-header-bar { gap: 8px; flex-wrap: wrap; }
+.inv-header-bar .btn-mini,
+.inv-row-shortcuts .btn-mini,
+.inv-header-bar .aig-na-chip {
+  font-size: 0.75em;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 3px 8px;
+  margin: 0;                        /* spacing comes from the flex gap */
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.inv-header-bar .aig-na-chip { display: inline-flex; align-items: center; gap: 5px; }
+.inv-header-bar .btn-mini:hover,
+.inv-row-shortcuts .btn-mini:hover,
+.inv-header-bar .aig-na-chip:hover { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+.inv-header-bar .btn-mini:disabled,
+.inv-row-shortcuts .btn-mini:disabled { opacity: 0.55; cursor: default; }
+.inv-header-bar .btn-mini:disabled:hover,
+.inv-row-shortcuts .btn-mini:disabled:hover { background: #f8fafc; color: #475569; border-color: #e5e7eb; }
+/* Keep only a quiet status tint on the chip's glyph/text so the pill still reads
+   as a status without breaking the shared shape. */
+.inv-header-bar .aig-na-chip.aig-na-clear { color: #166534; }
+.inv-header-bar .aig-na-chip.aig-na-quiet { color: #475569; }
+.inv-header-bar .aig-na-chip.aig-na-flag { color: #92400e; }
+.inv-header-bar .aig-na-chip.aig-na-flag.aig-na-high { color: #991b1b; }
+#ws-actions { display: inline-flex; align-items: center; gap: 8px; }
+:root[data-theme="dark"] .inv-header-bar .btn-mini,
+:root[data-theme="dark"] .inv-row-shortcuts .btn-mini,
+:root[data-theme="dark"] .inv-header-bar .aig-na-chip {
+  background: rgba(148,163,184,0.12); border-color: rgba(148,163,184,0.3); color: #cbd5e1;
+}
+:root[data-theme="dark"] .inv-header-bar .btn-mini:hover,
+:root[data-theme="dark"] .inv-row-shortcuts .btn-mini:hover,
+:root[data-theme="dark"] .inv-header-bar .aig-na-chip:hover { background: rgba(148,163,184,0.22); color: #e2e8f0; }
+
+/* Graph-bar study navigator jump menu items (reuses the study-nav look). */
+.aig-study-jump-item {
+  display: block; width: 100%; text-align: left; border: none; background: transparent;
+  padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.92em; color: #334155;
+}
+.aig-study-jump-item:hover { background: #eef2ff; }
+.aig-study-jump-item.current { font-weight: 700; color: #1d4ed8; }
+.aig-study-jump-group {
+  font-size: 0.72em; text-transform: uppercase; letter-spacing: 0.04em;
+  color: #94a3b8; padding: 6px 10px 2px; font-weight: 700;
+}
+.aig-tb-group + .aig-tb-group {
+  padding-left: 8px;
+  border-left: 1px solid #e2e8f0;
+}
+.aig-tb-right { margin-left: auto; }
+.aig-tb-group.aig-tb-right { padding-left: 0; border-left: none; }
+.aig-tb-label {
+  font-size: 0.74em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+/* Compact interaction hint at the end of the toolbar — small + muted so it never
+   competes with the controls. margin-left:auto pushes it to the trailing edge;
+   it wraps to its own line (the toolbar is flex-wrap) before crowding anything. */
+.aig-tb-hint {
+  margin-left: auto;
+  font-size: 0.72em;
+  color: #94a3b8;
+  white-space: nowrap;
+  font-style: italic;
+}
+.aig-tb-seg {
+  display: inline-flex;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+.aig-tb-seg > button {
+  /* Same font as the other toolbar buttons; keeps the segmented 2-up shape. */
+  border: none;
+  border-left: 1px solid #e5e7eb;
+  background: transparent;
+  color: #475569;
+  font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+.aig-tb-seg > button:first-child { border-left: none; }
+.aig-tb-seg > button:hover { background: #eef2ff; color: #3730a3; }
+.aig-tb-seg > button:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+.aig-tb-btn {
+  /* Matches .inv-header-bar .btn-mini so the whole investigation view reads as
+     one consistent button set (same size, weight, fill, border, hover). */
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #475569;
+  font-weight: 600;
+  padding: 3px 8px;
+  cursor: pointer;
+  font-size: 0.82em;
+  line-height: 1.4;
+}
+.aig-tb-btn:hover { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+/* Small text label under a toolbar button's symbol (symbol + label stack vertically). */
+button:has(> .aig-tb-blabel) {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0; line-height: 1.02;
+}
+.aig-tb-blabel {
+  display: block; font-size: 8px; font-weight: 600; letter-spacing: 0.2px;
+  color: #64748b; margin-top: 1px; text-transform: none;
+}
+button:hover > .aig-tb-blabel { color: #3730a3; }
+/* --- Compact investigation header + graph toolbar: reclaim vertical space so the
+   graph gets more real estate by default (single-row header, tighter toolbar). --- */
+.inv-header-bar .inv-hdr-btn { padding: 2px 8px; font-size: 0.82em; line-height: 1.35; }
+.inv-header-bar .inv-hdr-sep { width: 1px; height: 15px; background: #e2e8f0; margin: 0 2px; display: inline-block; flex: 0 0 auto; }
+.aig-toolbar { margin: 0 0 6px; padding: 3px 7px; gap: 3px 6px; }
+.aig-toolbar .aig-tb-btn { padding: 2px 7px; }
+/* Icon-over-label toolbar buttons: shrink the stacked height (smaller label, no gap). */
+.aig-toolbar button:has(> .aig-tb-blabel) { line-height: 1; }
+.aig-toolbar .aig-tb-blabel { font-size: 7.5px; margin-top: 0; }
+/* Hide the interaction hint in the toolbar (the behavior is in node tooltips) and
+   stop the slider/groups from growing, so the toolbar stays a single compact row
+   and the graph keeps the height. */
+.aig-toolbar .aig-tb-hint { display: none; }
+.aig-toolbar .aig-tb-group { flex: 0 0 auto; }
+.aig-toolbar .aig-tb-slider-wide { width: 96px; flex: 0 0 auto; }
+.aig-tb-link {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 0.82em;
+  text-decoration: underline dotted;
+  padding: 0 2px;
+}
+.aig-tb-link:hover { color: #64748b; }
+.aig-tb-slider {
+  width: 104px;
+  cursor: pointer;
+  vertical-align: middle;
+  accent-color: #2563eb;
+}
+.aig-tb-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #2563eb;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+.aig-tb-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #2563eb;
+  cursor: pointer;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+/* Full-width resize bar below the inline graph — grab anywhere on it to change
+   the graph height (replaces the old bottom-right corner grip). */
+#aig-resize-bar {
+  height: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  touch-action: none;           /* let pointer drag own the gesture */
+}
+#aig-resize-bar:hover,
+#aig-resize-bar.dragging { background: #e2e8f0; }
+#aig-resize-bar:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+.aig-resize-grip {
+  display: block;
+  width: 44px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+}
+#aig-resize-bar:hover .aig-resize-grip,
+#aig-resize-bar.dragging .aig-resize-grip { background: #94a3b8; }
+/* Hidden while the graph is collapsed to its bar. */
+#investigation-dag-fs.aig-collapsed #aig-resize-bar { display: none; }
+
+/* The primary unified-zoom slider is wider than the fine-tune sliders so it
+   reads as the main control. */
+.aig-tb-slider-wide { width: 130px; }
+/* ⚙ Display popover: the fine-tune sliders stack as labelled rows. */
+.aig-settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.aig-settings-row + .aig-settings-row { border-top: 1px solid #f1f5f9; }
+.aig-settings-row .aig-tb-label { width: 48px; }
+.aig-settings-row .aig-tb-slider { flex: 1 1 auto; width: auto; }
+@media (max-width: 640px) {
+  .aig-tb-group + .aig-tb-group { padding-left: 0; border-left: none; }
+  .aig-tb-right { margin-left: 0; }
+  .aig-tb-slider { width: 84px; }
+  .aig-tb-slider-wide { width: 120px; }
+}
+
 /* Investigation-graph semantic zoom: status-badge click affordance + band tweaks. */
 .aig-status-badge { border-radius: 3px; padding: 0 2px; }
 .aig-status-badge:hover { background: rgba(0,0,0,0.06); }
 .aig-status-badge:focus-visible { outline: 2px solid #6366f1; outline-offset: 1px; }
 /* Far (overview) band: tighter cards so the whole DAG reads at a glance. */
 #investigation-dag-shell.aig-zoom-far .iset-dag-node { padding: 6px 8px; }
+
+/* The study currently open in the detail panel below — highlighted in the graph
+   so "which node am I looking at" is unambiguous. Set/cleared by _wsOpenStudyTab
+   and re-applied on every _renderInvestigationDag from window._wsStudyTabs.active. */
+.iset-dag-node.aig-node-active {
+  position: relative;
+  box-shadow: 0 0 0 3px #2563eb, 0 6px 18px rgba(37,99,235,0.28) !important;
+  border-color: #2563eb !important;
+}
+.iset-dag-node.aig-node-active::after {
+  content: "open"; position: absolute; top: -9px; right: 10px;
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: #2563eb; padding: 1px 7px; border-radius: 9999px;
+}
+/* SELECTED (one click) — a distinct violet highlight. The blue "open" state takes
+   visual PRECEDENCE: an open card is styled blue only (blue ring + "open" badge),
+   so the violet selected styling and its badge apply only when the card is NOT
+   also open (:not(.aig-node-active)). The "selected" badge sits top-RIGHT, the
+   same corner the "open" badge uses, so the marker is in a consistent spot
+   (the two never show at once — open suppresses selected). */
+.iset-dag-node.aig-node-selected:not(.aig-node-active) {
+  outline: 2px solid #7c3aed; outline-offset: 2px;
+  border-color: #7c3aed !important;
+  box-shadow: 0 6px 18px rgba(124,58,237,0.20) !important;
+}
+.iset-dag-node.aig-node-selected:not(.aig-node-active)::before {
+  content: "selected"; position: absolute; top: -9px; right: 10px;
+  font-size: 0.64rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #fff; background: #7c3aed; padding: 1px 7px; border-radius: 9999px; z-index: 1;
+}
+/* "Show full card" expand-in-place affordance — a LOCALIZED button chip, visually
+   distinct from the card body (click = select, double-click = open). A subtle
+   bordered pill with padding + hover so it reads as "click THIS element", not a
+   generic hint. It sizes to its content (inline-flex) so it never spans the whole
+   card. Clicking it expands the card IN PLACE (the full Asks/Finds/plan grow
+   downward from the card's anchored top); clicking again collapses it. */
+.aig-more-wrap { display: flex; }
+.aig-more-findings {
+  display: inline-flex; align-items: center; gap: 4px;
+  max-width: 100%; box-sizing: border-box;
+  font-size: 0.72em; font-weight: 600; line-height: 1.2;
+  color: #7c3aed; background: #f5f3ff;
+  border: 1px solid #ddd6fe; border-radius: 9999px;
+  padding: 2px 9px; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.aig-more-findings .aig-more-icon { font-weight: 400; }
+.aig-more-findings:hover { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
+.aig-more-findings:focus-visible { outline: 2px solid #7c3aed; outline-offset: 1px; }
+.aig-more-findings[aria-expanded="true"] { background: #ede9fe; border-color: #c4b5fd; color: #6d28d9; }
+
+/* Full detail revealed inline when the card is expanded. It grows the card
+   downward (the card's top-left stays anchored); the graph shell grows its
+   scroll extent to match so the content is reachable by scrolling. */
+.aig-full-details { word-break: break-word; overflow-wrap: anywhere; }
+.aig-full-details .aig-open-study {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 1em; font-weight: 600; font-family: inherit; line-height: 1.2;
+  color: #fff; background: #2563eb;
+  border: none; border-radius: 6px; padding: 5px 14px; cursor: pointer;
+  transition: background 0.12s ease;
+}
+.aig-full-details .aig-open-study:hover { background: #1d4ed8; }
+.aig-full-details .aig-open-study:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 
 /* ── Composites page: compact, informative cards ──────────────────────────── */
 .ccard-grid {
@@ -4379,21 +5647,6 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
   border-radius: 5px; padding: 3px 11px; cursor: pointer;
 }
 .ccard-loom-live-btn:hover { background: #047857; }
-/* Drag-to-resize grip at the bottom of an embedded loom — grow/shrink the panel
-   (and the card with it). Full-width bar so the gesture is obvious. */
-.ccard-loom-resize {
-  flex: 0 0 11px; cursor: ns-resize; background: #eef2f7;
-  border-top: 1px solid #d5dde8; position: relative; touch-action: none;
-  user-select: none;
-}
-.ccard-loom-resize::before {
-  content: ''; position: absolute; left: 50%; top: 50%;
-  width: 34px; height: 3px; margin: -1.5px 0 0 -17px; border-radius: 2px;
-  background: #9aa7b8;
-}
-.ccard-loom-resize:hover { background: #e2e8f2; }
-.ccard-loom-resize:hover::before { background: #6b7a90; }
-.ccard-loom-frame.is-resizing { user-select: none; }
 .ccard {
   display: flex; flex-direction: column; gap: 7px;
   border: 1px solid #e5e7eb; border-radius: 8px; background: #fff;
@@ -4531,19 +5784,243 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
    untouched. */
 .viv-rail-theme-footer{ padding:0 16px 6px; border-top:none; align-items:center; }
 .viv-rail.viv-rail-collapsed .viv-rail-theme-footer{ padding:0 4px 6px; }
+
+/* ── Dockable-panels group (Studies / Chat / Code) ─────────────────────────────
+   Pinned above the footer and set apart in a subtle bordered "well" so it reads
+   as a different KIND of control — inset windows you dock/resize — from the
+   page-nav tabs above it. The children are ordinary .viv-rail-link items, so the
+   permanently-collapsed rail centers their icons and shows each name as a hover
+   flyout, exactly like the primary nav. */
+.viv-rail-dock-group{
+  flex:0 0 auto;
+  display:flex; flex-direction:column; gap:1px;
+  margin:4px 7px 2px; padding:3px 0;
+  border:1px solid #e5e7eb; border-radius:11px;
+  background:#eef0f3;
+}
+.viv-rail-dock-group .viv-rail-link{ border-radius:8px; }
+.viv-rail-dock-group .viv-rail-link:hover{ background:#e2e6ec; }
+:root[data-theme="dark"] .viv-rail-dock-group{ background:#161d2b; border-color:#2b3647; }
+:root[data-theme="dark"] .viv-rail-dock-group .viv-rail-link:hover{ background:#232c3d; }
+
+/* Footer: just the About button, pinned at the rail bottom. */
+.viv-rail-bottom-footer{ flex-direction:column; align-items:stretch; gap:4px; padding:6px 0 4px; }
+.viv-rail.viv-rail-collapsed .viv-rail-bottom-footer{ align-items:center; padding:6px 4px 4px; }
+
+/* ── Grouped well: center every icon (Studies / Chat / Code + dark-mode) ─────
+   Symmetric padding + centered content so the grouped controls read as a tidy
+   centered column, distinct from the left-aligned page nav above. */
+.viv-rail-dock-group .viv-rail-link{ padding:8px 0; justify-content:center; }
+.viv-rail-dock-group .viv-rail-link .viv-rail-link-icon{ margin:0; }
+.viv-rail-dock-sep{ height:1px; background:#d7dbe2; margin:5px 11px 3px; }
+:root[data-theme="dark"] .viv-rail-dock-sep{ background:#2b3647; }
+.viv-rail-dock-group .viv-rail-theme-footer{ padding:0; border-top:none; display:flex; justify-content:center; }
+
+/* ── Labeled rail groups (WORKSPACE / STUDY TOOLS / EXTENSIONS) ──────────────
+   A small uppercase header above each group so the rail reads as three zones,
+   not one flat list. Hidden when the rail is collapsed to icons. */
+.viv-rail-group{ display:flex; flex-direction:column; }
+.viv-rail-group-head{
+  font-size:0.64em; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
+  color:#8a93a3; padding:6px 14px 2px; user-select:none;
+}
+.viv-rail.viv-rail-collapsed .viv-rail-group-head{ display:none; }
+:root[data-theme="dark"] .viv-rail-group-head{ color:#6b7687; }
+.viv-rail-group[data-empty] .viv-rail-group-head{ opacity:0.7; }
+/* EXTENSIONS head carries a [+]; lay the label and the [+] on one row. */
+.viv-rail-group-head{ display:flex; align-items:center; justify-content:space-between; }
+.viv-rail-ext-add{
+  flex:0 0 auto; width:16px; height:16px; margin-right:1px; border-radius:4px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:1.15em; line-height:1; text-decoration:none; color:inherit;
+}
+.viv-rail-ext-add:hover{ background:#e2e6ec; color:#111; }
+:root[data-theme="dark"] .viv-rail-ext-add:hover{ background:#232c3d; color:#eee; }
+.viv-rail.viv-rail-collapsed .viv-rail-ext-add{ display:none; }
+
+/* ── EXTENSIONS rows: one per plugin (status dot · name · nested launchers) ── */
+.viv-plugin-row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:2px 0; }
+.viv-plugin-status{
+  flex:0 0 auto; width:7px; height:7px; border-radius:50%; margin-left:16px;
+  background:#35b57a; box-shadow:0 0 0 2px rgba(53,181,122,0.18);
+}
+.viv-plugin-row-name{
+  flex:1 1 auto; font-size:0.82em; color:#4a5261;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+:root[data-theme="dark"] .viv-plugin-row-name{ color:#aeb6c4; }
+/* A plugin's panels stack as full-width rows on their own line beneath the plugin
+   name (flex-basis:100% forces the wrap): a multi-panel plugin (e.g. viewers-bridge =
+   Viewers / Simularium / Saved) never overflows the rail, and each launcher is a
+   standard nav link with NO extra indent, so its icon lines up with the WORKSPACE /
+   STUDY TOOLS icons. A long title wraps to a second line instead of being clipped. */
+.viv-plugin-row-panels{ flex:1 1 100%; display:flex; flex-direction:column; gap:1px; }
+.viv-plugin-row-panels .viv-rail-link{ width:100%; box-sizing:border-box; align-items:flex-start; }
+.viv-plugin-row-panels .viv-rail-link-label{
+  white-space:normal; overflow:visible; text-overflow:clip; line-height:1.15;
+}
+.viv-rail.viv-rail-collapsed .viv-plugin-row{ justify-content:center; padding:2px 4px; }
+.viv-rail.viv-rail-collapsed .viv-plugin-row-name{ display:none; }
+.viv-rail.viv-rail-collapsed .viv-plugin-status{ display:none; }
+.viv-rail.viv-rail-collapsed .viv-plugin-row-panels .viv-rail-link{ justify-content:center; align-items:center; padding-left:0; padding-right:0; }
+/* viewer_rows: each contributed viewer is its OWN flat row — a direct .viv-rail-link with
+   no status dot and no plugin-name header, so its icon lines up with the WORKSPACE / STUDY
+   TOOLS entries and it reads as a first-class nav item. */
+.viv-plugin-row-flat{ padding:0; gap:0; }
+.viv-plugin-row-flat > .viv-rail-link{ width:100%; box-sizing:border-box; }
+.viv-rail.viv-rail-collapsed .viv-plugin-row-flat > .viv-rail-link{ justify-content:center; align-items:center; padding-left:0; padding-right:0; }
+
+/* An embed viewer mounted in a dock panel body (viewers-bridge). A bundled viewer
+   (bundle_package) renders as an iframe that fills the panel; an asset-mount viewer
+   gets a full-size mount element. */
+.viv-vb-embed{ width:100%; height:100%; min-height:320px; display:flex; }
+.viv-vb-embed-frame{ flex:1 1 auto; width:100%; height:100%; min-height:320px; border:0; }
+.viv-vb-embed-mount{ flex:1 1 auto; width:100%; height:100%; min-height:320px; }
+.viv-viewer-panel-body{ display:flex; padding:0; }
+
+/* Run picker popover (viewers-bridge): a small floating menu anchored to a viewer's rail
+   link — search + run list + open-mode buttons. */
+.viv-viewer-picker{ position:fixed; z-index:9000; width:320px; max-width:min(320px, 90vw);
+  /* Cap to the viewport and lay out as a column so the run list scrolls while the header,
+     search, and the open-mode buttons stay visible (never cut off at a low anchor). */
+  max-height:calc(100vh - 24px); display:flex; flex-direction:column;
+  background:#fff; border:1px solid #d7dce5; border-radius:10px;
+  box-shadow:0 10px 32px rgba(20,28,45,0.18); padding:10px; font-size:0.86em; }
+.viv-viewer-picker-head{ flex:0 0 auto; font-weight:600; margin:0 2px 8px; }
+.viv-viewer-picker-search{ flex:0 0 auto; width:100%; box-sizing:border-box; padding:6px 8px; margin-bottom:8px;
+  border:1px solid #d7dce5; border-radius:6px; font:inherit; }
+.viv-viewer-picker-list{ flex:1 1 auto; min-height:0; overflow:auto; display:flex; flex-direction:column; gap:2px; }
+.viv-viewer-picker-item{ padding:6px 8px; border-radius:6px; cursor:pointer; }
+.viv-viewer-picker-item:hover{ background:#f1f4f9; }
+.viv-viewer-picker-item.selected{ background:#e6edff; outline:1px solid #b9c9ff; }
+.viv-viewer-picker-item-label{ font-weight:500; }
+.viv-viewer-picker-item-detail{ font-size:0.82em; color:#8a93a3; margin-top:1px; }
+.viv-viewer-picker-empty{ padding:8px; color:#8a93a3; }
+.viv-viewer-picker-error{ flex:0 0 auto; margin-top:8px; padding:7px 9px; border-radius:7px;
+  background:#fdecec; border:1px solid #f3c2c2; color:#9a2d2d; font-size:0.9em; }
+.viv-viewer-picker-foot{ flex:0 0 auto; display:flex; gap:8px; margin-top:10px; padding-top:8px;
+  border-top:1px solid #eef1f6; }
+.viv-viewer-picker-btn{ flex:1 1 auto; padding:7px 8px; border:1px solid #c7cfdd; border-radius:7px;
+  background:#f6f8fc; cursor:pointer; font:inherit; }
+.viv-viewer-picker-btn:hover{ background:#eef2f9; border-color:#aab6cc; }
+
+/* Zero-state hint: visible only while the group has no plugin rows (data-empty). */
+.viv-plugin-empty-hint{ display:none; padding:2px 16px 4px; font-size:0.74em; color:#9aa3b2; }
+.viv-rail-group[data-empty] .viv-plugin-empty-hint{ display:block; }
+.viv-rail.viv-rail-collapsed .viv-plugin-empty-hint{ display:none; }
+
+/* ── Rail customize (show/hide/reorder) + EXTENSIONS overflow ──────────────── */
+/* A customized-away entry: hidden hard (rail links are display:flex, so [hidden]
+   alone wouldn't take). WORKSPACE pages never receive this class (rail-customize.js). */
+.viv-rail-hidden{ display:none !important; }
+/* ── Rail-wide responsive "⋯ More" overflow (rail-overflow.js) ────────────────
+   Entries that don't fit the viewport height get .viv-rail-overflowed and move into
+   the pinned #viv-rail-more box, so nothing is ever cut off below the fold. */
+.viv-rail-overflowed{ display:none !important; }
+.viv-rail-more{
+  display:flex; align-items:center; gap:10px; width:calc(100% - 16px);
+  margin:2px 8px; padding:7px 10px; font:inherit; font-size:0.84em; color:#8a93a3;
+  text-align:left; background:none; border:1px dashed #d7dbe2; border-radius:8px; cursor:pointer;
+}
+.viv-rail-more[hidden]{ display:none; }
+.viv-rail-more:hover{ background:#e2e6ec; color:#4a5261; }
+:root[data-theme="dark"] .viv-rail-more{ border-color:#2b3647; color:#6b7687; }
+.viv-rail.viv-rail-collapsed .viv-rail-more .viv-rail-link-label{ display:none; }
+.viv-rail-more-pop{
+  margin:0 8px 6px; padding:4px; display:flex; flex-direction:column; gap:2px;
+  background:#fff; border:1px solid #e5e7eb; border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.12);
+}
+.viv-rail-more-pop[hidden]{ display:none; }
+:root[data-theme="dark"] .viv-rail-more-pop{ background:#141b27; border-color:#2b3647; }
+.viv-rail-more-item{
+  text-align:left; padding:6px 10px; font:inherit; font-size:0.84em; color:#4a5261;
+  background:none; border:0; border-radius:6px; cursor:pointer;
+}
+.viv-rail-more-item:hover{ background:#eef1f6; }
+:root[data-theme="dark"] .viv-rail-more-item{ color:#aeb6c4; }
+:root[data-theme="dark"] .viv-rail-more-item:hover{ background:#1c2636; }
+
+/* ── Tab-placement control (rail-placement-ui.js, in the Settings popover) ──── */
+.viv-rail-placement-list{ display:flex; flex-direction:column; gap:6px; max-height:260px; overflow:auto; }
+.viv-rail-placement-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:0.82em; color:#4a5261; }
+:root[data-theme="dark"] .viv-rail-placement-row{ color:#aeb6c4; }
+.viv-rail-placement-label{ flex:1 1 auto; }
+.viv-seg{ display:inline-flex; border:1px solid #d7dbe2; border-radius:7px; overflow:hidden; }
+:root[data-theme="dark"] .viv-seg{ border-color:#2b3647; }
+.viv-seg-btn{
+  padding:3px 9px; font:inherit; font-size:0.78em; color:#6b7280; background:#fff;
+  border:0; border-left:1px solid #e5e7eb; cursor:pointer; white-space:nowrap;
+}
+.viv-seg-btn:first-child{ border-left:0; }
+.viv-seg-btn[aria-pressed="true"]{ background:#4f46e5; color:#fff; }
+:root[data-theme="dark"] .viv-seg-btn{ background:#141b27; color:#9aa4b2; border-left-color:#2b3647; }
+:root[data-theme="dark"] .viv-seg-btn[aria-pressed="true"]{ background:#6366f1; color:#fff; }
+
+.viv-rail-customize-pop{ margin-top:8px; padding-top:8px; border-top:1px solid #ececec; }
+:root[data-theme="dark"] .viv-rail-customize-pop{ border-top-color:#2b3647; }
+.viv-rail-customize-list{ display:flex; flex-direction:column; gap:3px; max-height:220px; overflow:auto; }
+.viv-rail-customize-item{ display:flex; align-items:center; gap:6px; font-size:0.82em; color:#4a5261; cursor:pointer; }
+.viv-rail-customize-item input{ margin:0; }
+:root[data-theme="dark"] .viv-rail-customize-item{ color:#aeb6c4; }
+.viv-rail-customize-actions{ display:flex; justify-content:flex-end; margin-top:8px; }
+
+/* ── Settings popover (opened by the rail gear) ──────────────────────────────
+   position:fixed + JS-anchored to the gear so it escapes the rail's overflow
+   clip in the expanded state. The theme switch inside keeps its own styling. */
+.viv-rail-settings-wrap{ position:relative; }
+.viv-settings-popover{
+  position:fixed; z-index:200;
+  min-width:224px; padding:12px 14px;
+  background:#fff; color:#111827;
+  border:1px solid #e5e7eb; border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,0.18);
+}
+.viv-settings-popover[hidden]{ display:none; }
+.viv-settings-pop-title{ font-weight:600; font-size:0.9em; margin:0 0 10px; }
+.viv-settings-row{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.viv-settings-row-label{ font-size:0.86em; color:#374151; }
+.viv-settings-check{ display:flex; align-items:center; gap:6px; font-size:0.82em; color:#4a5261; cursor:pointer; }
+.viv-settings-check input{ margin:0; }
+:root[data-theme="dark"] .viv-settings-check{ color:#aeb6c4; }
+.viv-settings-theme{ display:flex; align-items:center; gap:8px; }
+.viv-settings-theme-name{ font-size:0.78em; color:#6b7280; white-space:nowrap; }
+.viv-settings-sidebar-btn{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border:1px solid #e5e7eb; border-radius:7px;
+  background:#f9fafb; color:#374151; cursor:pointer; font-size:0.8em;
+  transition:background .12s, border-color .12s, color .12s;
+}
+.viv-settings-sidebar-btn:hover{ background:#f3f4f6; border-color:#d1d5db; color:#111827; }
+.viv-settings-sidebar-btn .viv-rail-toggle-svg{ width:16px; height:16px; }
+:root[data-theme="dark"] .viv-settings-sidebar-btn{ background:#111827; border-color:#2b3647; color:#cbd5e1; }
+:root[data-theme="dark"] .viv-settings-sidebar-btn:hover{ background:#1e293b; color:#e5e7eb; }
+:root[data-theme="dark"] .viv-settings-popover{
+  background:#1b2432; color:#e5e7eb; border-color:#2b3647;
+  box-shadow:0 12px 32px rgba(0,0,0,0.5);
+}
+:root[data-theme="dark"] .viv-settings-row-label{ color:#cbd5e1; }
+:root[data-theme="dark"] .viv-settings-theme-name{ color:#94a3b8; }
+
+/* Dark-mode toggle: a STANDARD, always-visible icon button (not a hidden pill).
+   Shows the mode you'll switch TO — a moon in light mode, a sun in dark mode —
+   centered and sized like the other grouped icons. */
 .viv-theme-toggle{
-  position:relative; display:inline-flex; align-items:center; justify-content:space-between;
-  width:56px; height:26px; padding:0 7px; border-radius:14px;
-  border:1px solid #d8dee6; background:#eef1f5; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center;
+  width:34px; height:30px; padding:0; border:none; background:transparent;
+  border-radius:8px; opacity:1; cursor:pointer; color:#6b7280;
+  transition:background .12s, color .12s;
 }
-.viv-theme-ico{ display:inline-flex; align-items:center; justify-content:center; width:13px; height:13px; z-index:1; }
-.viv-theme-ico svg{ width:13px; height:13px; display:block; }
-.viv-theme-sun{ color:#f59e0b; }
-.viv-theme-moon{ color:#94a3b8; }
-.viv-theme-thumb{
-  position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%;
-  background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.28); transition:left .18s ease;
-}
+.viv-theme-toggle:hover,
+.viv-theme-toggle:focus-visible{ opacity:1; background:#e2e6ec; color:#111827; }
+.viv-theme-thumb{ display:none; }
+.viv-theme-ico{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; }
+.viv-theme-ico svg{ width:18px; height:18px; display:block; }
+/* one icon at a time — selectors deliberately target .viv-theme-sun/.moon (not
+   the button) so a single mode-icon shows while the button itself is never hidden. */
+.viv-theme-sun{ display:none; color:#f59e0b; }
+.viv-theme-moon{ display:inline-flex; color:#64748b; }
+:root[data-theme="dark"] .viv-theme-moon{ display:none; }
+:root[data-theme="dark"] .viv-theme-sun{ display:inline-flex; color:#fbbf24; }
 
 /* ── Dark theme (dark-blue) ──────────────────────────────────────────────
    The whole palette lives in the variables below — tweak the look from one
@@ -4552,31 +6029,38 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
    substring with !important; colored status pills are left as readable badges. */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#0b1220;          /* page background (darkest) */
-  --rail:#0f1728;        /* rail, header, STUDIES head */
-  --surface:#18233c;     /* cards / panels — a bit brighter so they stand out */
-  --field:#0d1526;       /* inputs / config+port fields — darker, recede below the card */
-  --surface-2:#12203a;   /* subtle sections: code, config bar, outputs, toolbars */
-  --surface-3:#1c2946;   /* small buttons, chips */
-  --border:#26324c;
-  --border-2:#2c3a58;    /* input borders */
-  --border-faint:#1e2b44;/* table rows, rail dividers */
-  --hover:#182339;
-  --active:#20304f;
-  --text:#d3ddeb;
-  --text-muted:#93a3b6;
-  --heading:#eef2f8;
-  --link:#8ab4ff;
-  --accent:#6366f1;
+  --bg:#0a1020;          /* page background (darkest) */
+  --rail:#0e1527;        /* rail, header, STUDIES head */
+  --surface:#1b2742;     /* cards / panels — brighter so they clearly lift off the bg */
+  --field:#0c1322;       /* inputs / config+port fields — darker, recede below the card */
+  --surface-2:#15223c;   /* subtle sections: code, config bar, outputs, toolbars */
+  --surface-3:#233153;   /* small buttons, chips */
+  --border:#324465;      /* visible definition between panels */
+  --border-2:#3c4e74;    /* input borders */
+  --border-faint:#243357;/* table rows, rail dividers */
+  --hover:#1e2c49;
+  --active:#294066;
+  --text:#e6eef8;        /* primary text — high contrast */
+  --text-muted:#a6b6cd;  /* secondary text — legible, not muddy */
+  --heading:#f3f7fc;
+  --link:#9cc0ff;
+  --accent:#7c84ff;      /* indigo — brighter so active nav/links pop */
   /* map the light-mode var names so existing var(--panel)/var(--gray) rules follow */
   --panel:var(--surface); --gray:var(--text-muted);
+  /* Semantic tokens for report panels rendered with inline styles. Call sites pass
+     the original light hex as the var() fallback, so LIGHT mode is byte-identical and
+     only DARK mode picks these up. Backgrounds/borders/text for cards, subtle
+     sections, chips, and notice (warn/ok/err/info) callouts. */
+  --card:var(--surface); --subtle:var(--surface-2); --chip:var(--surface-3);
+  --warn-bg:#2a2410; --warn-border:#4a3d18; --warn-fg:#fcd34d;
+  --ok-bg:#122a1c; --ok-border:#1e4631; --ok-fg:#4ade80;
+  --err-bg:#2c1618; --err-border:#4a2327; --err-fg:#f87171;
+  --info-bg:#132037; --info-border:#1e3a5f; --info-fg:#93c5fd;
 }
 :root[data-theme="dark"] body{ color:var(--text); background:var(--bg); }
 :root[data-theme="dark"] a{ color:var(--link); }
-:root[data-theme="dark"] .viv-theme-toggle{ background:#22304a; border-color:var(--border-2); }
-:root[data-theme="dark"] .viv-theme-thumb{ left:32px; background:var(--bg); }
-:root[data-theme="dark"] .viv-theme-moon{ color:#c7d2fe; }
-:root[data-theme="dark"] .viv-theme-sun{ color:#64748b; }
+:root[data-theme="dark"] .viv-theme-toggle:hover,
+:root[data-theme="dark"] .viv-theme-toggle:focus-visible{ background:#232c3d; color:#e2e8f0; }
 
 /* Chrome + content */
 :root[data-theme="dark"] .viv-rail,
@@ -4596,6 +6080,11 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .viv-rail-ungrouped-section .viv-rail-sublink,
 :root[data-theme="dark"] .viv-rail-pinned-section{ background:var(--surface-2) !important; border-bottom-color:var(--border) !important; }
 :root[data-theme="dark"] .viv-rail-pinned-section .viv-rail-sublink-pinned{ color:#c6d1e0; }
+/* Ungrouped study rows ship a light-mode slate (#475569) with no dark override →
+   illegible dim-on-navy. Lift them to the legible muted token in dark mode. */
+:root[data-theme="dark"] .viv-rail-ungrouped-section .viv-rail-sublink{ color:var(--text-muted); }
+:root[data-theme="dark"] .viv-rail-ungrouped-section .viv-rail-sublink:hover,
+:root[data-theme="dark"] .viv-rail-ungrouped-section .viv-rail-sublink.rail-study-active{ color:var(--heading); }
 :root[data-theme="dark"] .viv-rail-link:hover,
 :root[data-theme="dark"] .viv-rail-investigations-group-header:hover,
 :root[data-theme="dark"] .viv-rail-sublink:hover{ background:var(--hover); }
@@ -4620,7 +6109,39 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .loom-card,
 :root[data-theme="dark"] .investigation-card,
 :root[data-theme="dark"] .analyses-card,
+:root[data-theme="dark"] .res-card,
 :root[data-theme="dark"] .tool-card{ background:var(--surface); border-color:var(--border); color:var(--text); }
+/* Resources tab — dark overrides. Cards get the shared surface above; the
+   sub-surfaces (Martini mapping, network summary, provenance), tables and
+   citation chips need their own recede/contrast tokens. */
+:root[data-theme="dark"] .res-martini,
+:root[data-theme="dark"] .res-network{ background:var(--surface-2); border-color:var(--border); }
+:root[data-theme="dark"] .res-cite,
+:root[data-theme="dark"] .res-tag{ background:var(--surface-3); border-color:var(--border); color:var(--link); }
+:root[data-theme="dark"] .res-tag{ color:var(--text-muted); }
+:root[data-theme="dark"] .res-badge{ background:var(--surface-3); border-color:var(--border); color:var(--text-muted); }
+:root[data-theme="dark"] .res-caveats{ background:rgba(180,83,9,0.18); border-color:#b45309; color:#fcd9a8; }
+:root[data-theme="dark"] .res-table th{ background:var(--surface-2); }
+:root[data-theme="dark"] .res-section-title{ color:var(--heading); border-color:var(--border); }
+:root[data-theme="dark"] .res-flag-ok{ background:rgba(16,122,107,0.22); color:#6ee7cf; }
+:root[data-theme="dark"] .res-flag-warn{ background:rgba(180,83,9,0.22); color:#fcd9a8; }
+:root[data-theme="dark"] .res-ref-flash{ box-shadow:0 0 0 2px var(--accent); }
+/* evidence-dataset — dark overrides. Sub-surfaces (provenance-chain columns,
+   condition-vector chips, QA banner) + the provenance/status/pending badges. */
+:root[data-theme="dark"] .res-ev-qa-banner{ background:var(--surface-2); border-color:var(--accent); }
+:root[data-theme="dark"] .res-ev-col{ background:var(--surface-2); border-color:var(--border); }
+:root[data-theme="dark"] .res-ev-cvpair{ background:var(--surface-3); border-color:var(--border); }
+:root[data-theme="dark"] .res-ev-badge{ background:var(--surface-3); border-color:var(--border); color:var(--text-muted); }
+:root[data-theme="dark"] .res-ev-prov[data-prov="FIELD"]          { background:rgba(16,122,107,0.22); color:#6ee7cf; }
+:root[data-theme="dark"] .res-ev-prov[data-prov="LAB-DIRECT"]     { background:rgba(29,78,216,0.24); color:#93c5fd; }
+:root[data-theme="dark"] .res-ev-prov[data-prov="LAB-ANALOG"]     { background:rgba(3,105,161,0.24); color:#7dd3fc; }
+:root[data-theme="dark"] .res-ev-prov[data-prov="MODEL"]          { background:rgba(109,40,217,0.26); color:#c4b5fd; }
+:root[data-theme="dark"] .res-ev-prov[data-prov="RECONSTRUCTION"] { background:rgba(194,65,12,0.24); color:#fdba74; }
+:root[data-theme="dark"] .res-ev-prov[data-prov="HYPOTHESIS"]     { background:rgba(185,28,28,0.26); color:#fca5a5; }
+:root[data-theme="dark"] .res-ev-status[data-status="digitized"]  { background:rgba(180,83,9,0.22); color:#fcd9a8; }
+:root[data-theme="dark"] .res-ev-status[data-status="wired"]      { background:rgba(16,122,107,0.22); color:#6ee7cf; }
+:root[data-theme="dark"] .res-ev-pending{ background:rgba(180,83,9,0.18); border-color:#b45309; }
+:root[data-theme="dark"] .res-ev-pending-mark{ color:#fcd9a8; }
 :root[data-theme="dark"] .loom-config,
 :root[data-theme="dark"] .loom-sec-out,
 :root[data-theme="dark"] .reg-ip,
@@ -4671,6 +6192,19 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .loom-out-ports .loom-port{ background:var(--surface-3); border-color:var(--border-2); }
 :root[data-theme="dark"] .loom-port-name{ color:#9db4e6; }
 
+/* "Methods · Simulations" study-card block (aig-graph.js _methodsBlockHtml) —
+   light mode. The block/header/label/value base look is set inline to match
+   the evidence-chain block; these classes carry the fidelity chip styling and
+   give the dark overrides below a handle. */
+.aig-methods-block{ /* container look set inline (matches evidence-chain) */ }
+.aig-methods-val{ word-break:break-word; }
+.aig-fidelity-chip{
+  display:inline-block; padding:0 7px; border-radius:9999px;
+  font-size:0.92em; font-weight:600; line-height:1.5; white-space:nowrap;
+}
+.aig-fidelity-chip.aig-fidelity-real{ background:#ccfbf1; color:#0f766e; }   /* teal — wraps a genuine simulator */
+.aig-fidelity-chip.aig-fidelity-repro{ background:#fef3c7; color:#92400e; }  /* amber — coarse-grained reproduction */
+
 /* Investigation view: biology story, graph canvas, and study-DAG node cards. */
 :root[data-theme="dark"] .inv-bio-story{ background:var(--surface-2) !important; border-color:var(--border) !important; color:var(--text); }
 :root[data-theme="dark"] .aig-zoom-mid,
@@ -4679,8 +6213,17 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .aig-orient-tb{ background:var(--bg) !important; }
 :root[data-theme="dark"] .iset-dag-node{ background:var(--surface) !important; border-color:var(--border) !important; color:var(--text); }
 :root[data-theme="dark"] .iset-dag-node .aig-claim-row:hover{ background:var(--hover); }
-:root[data-theme="dark"] #investigation-dag-lead{ color:var(--text-muted) !important; }
-:root[data-theme="dark"] #investigation-dag-lead strong{ color:var(--text) !important; }
+/* In-place full-detail block — dark. Its inline base colours (slate text + light
+   divider) are overridden with theme tokens, like the node itself. */
+:root[data-theme="dark"] .aig-full-details{ color:var(--text) !important; border-top-color:var(--border) !important; }
+/* "Methods · Simulations" block — dark. Inline base colours are overridden with
+   theme tokens (mirrors the .iset-dag-node / .aig-claim-row dark handling). */
+:root[data-theme="dark"] .aig-methods-block{ border-top-color:var(--border) !important; }
+:root[data-theme="dark"] .aig-methods-head{ color:var(--text) !important; }
+:root[data-theme="dark"] .aig-methods-label{ color:var(--text-muted) !important; }
+:root[data-theme="dark"] .aig-methods-val{ color:var(--text) !important; }
+:root[data-theme="dark"] .aig-fidelity-chip.aig-fidelity-real{ background:#124b43 !important; color:#5eead4 !important; }
+:root[data-theme="dark"] .aig-fidelity-chip.aig-fidelity-repro{ background:#3f2d12 !important; color:#fcd34d !important; }
 :root[data-theme="dark"] .inv-lead-details summary{ color:var(--text-muted) !important; }
 :root[data-theme="dark"] .viv-info-chip{ background:var(--surface-3) !important; color:var(--text-muted) !important; border-color:var(--border) !important; }
 /* Inquiry brief (investigation opening) — dark. Accent --vs keeps its vivid
@@ -4691,9 +6234,18 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .inv-brief-framing{ color:var(--text-muted); }
 :root[data-theme="dark"] .inv-brief-meta{ color:var(--text-muted); }
 :root[data-theme="dark"] .inv-brief-meta-item em{ color:var(--text); }
-:root[data-theme="dark"] .inv-brief-meta-item + .inv-brief-meta-item::before{ color:var(--border-2); }
+:root[data-theme="dark"] .inv-plan-board-title{ color:var(--text-muted); }
+:root[data-theme="dark"] .inv-plan-gate{ background:var(--panel); border-color:var(--border); }
+:root[data-theme="dark"] .inv-gate-id{ background:var(--surface-2); color:var(--heading); }
+:root[data-theme="dark"] .inv-gate-name{ color:var(--text); }
+:root[data-theme="dark"] .inv-gate-members{ color:var(--text-muted); }
+:root[data-theme="dark"] .inv-gate-branch-tag{ color:var(--text-muted); }
+:root[data-theme="dark"] .inv-brief-frameworks-fold{ border-top-color:var(--border); }
+:root[data-theme="dark"] .inv-brief-frameworks-label{ color:var(--text-muted); }
 :root[data-theme="dark"] .inv-brief-tabs{ border-bottom-color:var(--border); }
 :root[data-theme="dark"] .inv-brief-tab{ color:var(--text-muted); }
+:root[data-theme="dark"] .inv-brief-collapse{ background:var(--panel, #1e293b); border-color:var(--border); color:var(--text-muted); }
+:root[data-theme="dark"] .inv-brief-collapse:hover{ background:var(--border); color:var(--text); }
 :root[data-theme="dark"] .inv-brief-tab:hover{ color:var(--text); background:var(--hover); }
 :root[data-theme="dark"] .inv-brief-tab.active{ color:var(--link); border-bottom-color:var(--link); }
 :root[data-theme="dark"] .inv-brief-prose{ color:var(--text); }
@@ -4782,6 +6334,11 @@ details.overview-section[open] > summary.overview-label{ margin-bottom:8px; }
 :root[data-theme="dark"] .finding-title,
 :root[data-theme="dark"] .overview-section h2,
 :root[data-theme="dark"] .overview-section h3{ color:var(--heading) !important; }
+/* 5-tab icon row + Simulations subtabs: active accent in dark mode. */
+:root[data-theme="dark"] .study-pillar.active .pillar-icon{ color:#3b82f6; }
+:root[data-theme="dark"] .sim-subtab{ color:var(--text-muted); }
+:root[data-theme="dark"] .sim-subtab.active{ color:var(--heading); border-bottom-color:#3b82f6; }
+:root[data-theme="dark"] .model-advanced{ border-top-color:var(--border); }
 :root[data-theme="dark"] .status-detail-axis,
 :root[data-theme="dark"] .narrative-label,
 :root[data-theme="dark"] .finding-evidence,
@@ -4910,6 +6467,26 @@ body.col-resizing .registry-table.reg-table-fill th, body.col-resizing .registry
 .viv-search::placeholder{ color:#94a3b8; }
 .viv-search:focus{ outline:none; border-color:#93b4f5; box-shadow:0 0 0 2px rgba(147,180,245,.35); }
 :root[data-theme="dark"] .viv-search{ background:var(--surface); border-color:var(--border); color:var(--text); }
+
+/* ===== Checklist select (checklist-select.js) — filterable checkbox list,
+   replaces a bare native <select multiple> everywhere one was hand-rolled. ===== */
+.viv-checklist{ border:1px solid #d5dbe6; border-radius:8px; overflow:hidden; background:#fff; }
+.viv-checklist-filter{ border:none; border-bottom:1px solid #e2e8f0; border-radius:0; }
+.viv-checklist-filter:focus{ box-shadow:none; border-bottom-color:#93b4f5; }
+.viv-checklist-items{ max-height:220px; overflow-y:auto; padding:4px; }
+.viv-checklist-item{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:5px; cursor:pointer; font-size:0.9em; }
+.viv-checklist-item:hover{ background:#f1f5f9; }
+.viv-checklist-item input[type="checkbox"]{ flex:0 0 auto; margin:0; cursor:pointer; width:15px; height:15px; accent-color:#2563eb; }
+.viv-checklist-item-flagged{ background:#fffbeb; }
+.viv-checklist-flag{ margin-left:auto; font-size:0.75em; color:#92400e; background:#fef3c7; padding:1px 6px; border-radius:9999px; flex:0 0 auto; white-space:nowrap; }
+.viv-checklist-count{ padding:6px 10px; font-size:0.82em; color:#6b7280; border-top:1px solid #e2e8f0; }
+:root[data-theme="dark"] .viv-checklist{ background:var(--surface); border-color:var(--border); }
+:root[data-theme="dark"] .viv-checklist-filter{ border-bottom-color:var(--border); }
+:root[data-theme="dark"] .viv-checklist-item:hover{ background:var(--surface-2); }
+:root[data-theme="dark"] .viv-checklist-item-flagged{ background:rgba(217,119,6,0.12); }
+:root[data-theme="dark"] .viv-checklist-flag{ color:#fcd34d; background:rgba(217,119,6,0.2); }
+:root[data-theme="dark"] .viv-checklist-count{ color:var(--text-muted); border-top-color:var(--border); }
+:root[data-theme="dark"] .viv-checklist-item input[type="checkbox"]{ outline:1px solid var(--text-muted); outline-offset:1px; }
 
 /* Studies page has no sticky header (unlike Registry/Modules), so its tab row
    needs the extra top gap to line up with those pages' tabs. */
@@ -5062,3 +6639,756 @@ body.col-resizing .registry-table.reg-table-fill th, body.col-resizing .registry
   color:var(--text, #1f2328); max-height:420px; overflow-y:auto;
 }
 :root[data-theme="dark"] .model-source-pre{ background:#0f141b; color:#d5dae2; }
+/* Framed container for the structured config view (_configView) that replaced
+   the flat <pre> in a process's "Configuration" block. */
+.model-source-body{
+  border:1px solid var(--border, #e1e4e8); border-radius:8px;
+  background:var(--surface-2, #f6f8fa); padding:10px 12px;
+  max-height:460px; overflow:auto;
+}
+:root[data-theme="dark"] .model-source-body{ background:#0f141b; }
+/* Inline model source (Antimony / SBML) shown as its own labeled code block in
+   the Model tab, so an authored model reads clearly instead of as an escaped
+   string inside the JSON config view. Reuses .model-source-pre for the frame. */
+.model-source-code{ margin-top:2px; }
+.model-source-code-head{
+  font-size:0.72em; font-weight:600; letter-spacing:0.04em; text-transform:uppercase;
+  color:var(--text-muted, #6b7280); margin-bottom:4px;
+}
+
+/* ── Right rail: editable process code panel (process-code.js) ─────────────── */
+.viv-code-rail{
+  --viv-code-w:460px;
+  flex:0 0 var(--viv-code-w); width:var(--viv-code-w);
+  display:flex; flex-direction:column;
+  background:var(--panel, #fff); border-left:1px solid var(--border, #e2e6eb);
+  position:relative; overflow:hidden;
+  transition:flex-basis .18s ease, width .18s ease;
+}
+.viv-code-rail .viv-code-panel{ display:flex; flex-direction:column; height:100%; min-width:0; flex:1; }
+/* Closed → out of the flex flow (launched from the left rail's Code tab, like the chat). */
+.viv-code-rail[hidden]{ display:none !important; }
+
+/* Dockable left / right / bottom via panel-dock.js (mirrors the chat panel's data-dock
+   rules). Default is right (border on the left, grip on the left edge). */
+.viv-code-rail[data-dock="left"]{ border-left:none; border-right:1px solid var(--border, #e2e6eb); }
+.viv-code-rail[data-dock="bottom"]{
+  flex:0 0 var(--viv-code-h, 320px); width:auto; height:var(--viv-code-h, 320px); min-height:0;
+  border-left:none; border-top:1px solid var(--border, #e2e6eb);
+}
+.viv-code-rail[data-dock="top"]{
+  flex:0 0 var(--viv-code-h, 320px); width:auto; height:var(--viv-code-h, 320px); min-height:0;
+  border-left:none; border-bottom:1px solid var(--border, #e2e6eb);
+}
+/* The header is the drag handle. */
+.viv-code-head{ cursor:grab; }
+body.vp-dragging .viv-code-head{ cursor:grabbing; }
+
+/* Code panel grip: unified into the shared .vp-resize rules (chat.css). */
+
+/* Header chrome matches the chat panel's .vp-head (it carries both classes): a
+   centered flex bar with the title on the left and .vp-icon controls on the right. */
+.viv-code-head{
+  display:flex; align-items:center; gap:8px;
+  padding:8px 8px 8px 14px; border-bottom:1px solid var(--c-border, #e2e6eb);
+}
+.viv-code-title{ min-width:0; }
+.viv-code-title strong{ display:block; font-size:0.9rem; }
+.viv-code-addr{
+  display:block; font-size:0.72rem; font-weight:400; color:var(--c-muted, #64748b);
+  word-break:break-all; margin-top:1px;
+}
+
+/* ── Dockable Study-detail panel (study-panel.js) — a VivPanelDock window hosting
+   the /studies/<name> route in an iframe. Opened by a graph-node double-click,
+   free to move / redock / collapse independently of the investigation graph. */
+.viv-study-panel{
+  --viv-study-w:520px; --viv-study-h:440px;
+  flex:0 0 var(--viv-study-w); width:var(--viv-study-w); min-width:0;
+  display:flex; flex-direction:column; position:relative; overflow:hidden;
+  background:var(--panel, #fff); border-left:1px solid var(--border, #e2e6eb);
+  transition:flex-basis .18s ease, width .18s ease;
+}
+.viv-study-panel[hidden]{ display:none !important; }
+.viv-study-panel[data-dock="left"]{ border-left:none; border-right:1px solid var(--border, #e2e6eb); }
+.viv-study-panel[data-dock="bottom"]{
+  flex:0 0 var(--viv-study-h); width:auto; height:var(--viv-study-h); min-height:0;
+  border-left:none; border-top:1px solid var(--border, #e2e6eb);
+}
+.viv-study-panel[data-dock="top"]{
+  flex:0 0 var(--viv-study-h); width:auto; height:var(--viv-study-h); min-height:0;
+  border-left:none; border-bottom:1px solid var(--border, #e2e6eb);
+}
+/* Study panel grip: unified into the shared .vp-resize rules (chat.css). */
+.viv-study-head{
+  flex:0 0 auto; display:flex; align-items:center; gap:4px; padding:5px 8px;
+  border-bottom:1px solid var(--border, #e5e7eb); background:var(--panel-2, #f9fafb);
+  cursor:grab; user-select:none;
+}
+.viv-study-head:active{ cursor:grabbing; }
+.viv-study-title{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+.viv-study-title strong{ font-size:.95em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.viv-study-body{ flex:1 1 auto; min-height:0; min-width:0; overflow:hidden; position:relative; }
+.viv-study-frame{ width:100%; height:100%; border:0; display:block; }
+/* Collapsed strip: an obvious click/drag bar (same as the graph panel). */
+.viv-study-expand{ display:none; }
+.viv-study-panel.vp-collapsed{ flex:0 0 auto !important; }
+.viv-study-panel.vp-collapsed[data-dock="left"],
+.viv-study-panel.vp-collapsed[data-dock="right"]{ width:16px !important; }
+.viv-study-panel.vp-collapsed[data-dock="top"],
+.viv-study-panel.vp-collapsed[data-dock="bottom"]{ height:16px !important; min-height:0 !important; }
+.viv-study-panel.vp-collapsed .viv-study-head,
+.viv-study-panel.vp-collapsed .viv-study-body{ display:none !important; }
+.viv-study-panel.vp-collapsed .viv-study-expand{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; height:100%; border:none; padding:0; line-height:1;
+  background:#eef2ff; color:#4f46e5; font-size:11px; font-weight:600;
+  letter-spacing:.02em; overflow:hidden; white-space:nowrap; touch-action:none;
+}
+.viv-study-panel.vp-collapsed .viv-study-expand::before{ content:"⋮⋮"; letter-spacing:-2px; opacity:.7; font-size:13px; }
+.viv-study-panel.vp-collapsed[data-dock="bottom"] .viv-study-expand,
+.viv-study-panel.vp-collapsed[data-dock="top"] .viv-study-expand{ cursor:ns-resize; }
+.viv-study-panel.vp-collapsed[data-dock="left"] .viv-study-expand,
+.viv-study-panel.vp-collapsed[data-dock="right"] .viv-study-expand{ cursor:ew-resize; writing-mode:vertical-rl; gap:6px; }
+.viv-study-panel.vp-collapsed .viv-study-expand:hover{ background:#e0e7ff; color:#3730a3; }
+.viv-study-panel, #viv-study-panel{ min-width:0; }
+
+/* ── Dockable Studies panel (studies-panel.js) — same VivPanelDock chrome as the
+   Graph panel, but its body hosts the relocated study-browser section and scrolls. */
+.viv-studies-panel{
+  --viv-studies-w:300px;
+  flex:0 0 var(--viv-studies-w); width:var(--viv-studies-w);
+  /* min-width:0 lets the panel shrink BELOW its content's natural width (the
+     flex-item default min-width:auto would otherwise clamp it ~content-wide and
+     stop a narrow drag). Content ellipsizes; drag past COLLAPSE_AT to collapse. */
+  min-width:0;
+  display:flex; flex-direction:column;
+  background:var(--panel, #fff); border-left:1px solid var(--border, #e2e6eb);
+  position:relative; overflow:hidden;
+  transition:flex-basis .18s ease, width .18s ease;
+}
+/* Same shrink-all-the-way behavior for the other dockable tool panels. */
+.viv-code-rail, #viv-ai-panel{ min-width:0; }
+
+/* ── Inline dock/close controls (studies / code / chat) ────────────────────
+   The header BAR is taken out of the flow (content moves up a row); its dock /
+   close controls sit permanently in the top-right corner, in line with the
+   panel's first row. Only the icon buttons show — the title is dropped. The
+   panels are positioned so the control cluster anchors to them. */
+.viv-code-rail, #viv-ai-panel{ position:relative; }
+.viv-studies-panel .vp-head,
+.viv-code-rail .vp-head,
+#viv-ai-panel .vp-head{
+  position:absolute; top:7px; right:6px; left:auto; bottom:auto; z-index:30;
+  width:auto; min-height:0; padding:0; margin:0; gap:2px;
+  border:none; border-bottom:none; background:transparent; box-shadow:none; cursor:default;
+}
+/* Only the control icons remain in the floating cluster (drop title / spacer),
+   sized small so the reserved corner can stay compact. */
+.viv-studies-panel .vp-head > :not(.vp-icon),
+.viv-code-rail .vp-head > :not(.vp-icon),
+#viv-ai-panel .vp-head > :not(.vp-icon){ display:none; }
+.viv-studies-panel .vp-head .vp-icon,
+.viv-code-rail .vp-head .vp-icon,
+#viv-ai-panel .vp-head .vp-icon{ width:20px; height:18px; }
+.viv-studies-panel .vp-head .vp-icon svg,
+.viv-code-rail .vp-head .vp-icon svg,
+#viv-ai-panel .vp-head .vp-icon svg{ width:13px; height:13px; }
+/* The dock/close controls now live in the panel titlebar (.vp-titlebar, built by
+   panel-dock.js), not a floating top-right cluster, so the chat toolbar no longer
+   reserves a right-hand corner — its buttons fill to the panel's right edge (base
+   .vp-toolbar padding applies). The code panel's meta/new rows are left as-is. */
+.viv-code-rail .viv-code-meta,
+.viv-code-rail .viv-code-newbar{ padding-right:58px; }
+.viv-studies-panel .viv-studies-panel-inner{ display:flex; flex-direction:column; height:100%; min-width:0; flex:1; }
+.viv-studies-panel[hidden]{ display:none !important; }
+.viv-studies-panel[data-dock="left"]{ border-left:none; border-right:1px solid var(--border, #e2e6eb); }
+.viv-studies-panel[data-dock="bottom"]{
+  flex:0 0 var(--viv-studies-h, 280px); width:auto; height:var(--viv-studies-h, 280px); min-height:0;
+  border-left:none; border-top:1px solid var(--border, #e2e6eb);
+}
+.viv-studies-panel[data-dock="top"]{
+  flex:0 0 var(--viv-studies-h, 280px); width:auto; height:var(--viv-studies-h, 280px); min-height:0;
+  border-left:none; border-bottom:1px solid var(--border, #e2e6eb);
+}
+/* Search + navigation stepper share ONE uniform bar: every control is 30px tall,
+   vertically centered, with the same 8px radius and border family, so the row
+   reads as a single set — search field (flexes to fill), then the stepper pill.
+   The dock/close controls now live in the panel titlebar (.vp-titlebar), so this
+   row no longer reserves a right-hand corner — it fills to the panel's right edge. */
+.viv-studies-body .viv-rail-studies-head{
+  display:flex; align-items:center; gap:8px; min-height:46px; padding:8px 10px;
+}
+.viv-studies-body #viv-rail-study-search{
+  flex:1 1 auto; width:auto; min-width:0; max-width:none; margin:0;
+  height:30px; box-sizing:border-box; padding:0 10px;
+  border:1px solid #e2e8f0; border-radius:8px; background:#fff;
+  font-size:0.9em; color:#334155; transition:border-color .12s ease, box-shadow .12s ease;
+}
+.viv-studies-body #viv-rail-study-search:focus{
+  outline:none; border-color:#a5b4fc; box-shadow:0 0 0 3px rgba(99,102,241,0.12);
+}
+/* Stepper pill: same height/radius/border family as the search field. */
+.viv-studies-body #viv-rail-study-stepper{ display:inline-flex; align-items:center; }
+.viv-studies-body .viv-rail-step-card{
+  height:30px; box-sizing:border-box; gap:3px; padding:0 5px;
+  border:1px solid #e2e8f0; border-radius:8px; background:#f8fafc;
+}
+.viv-studies-body #viv-rail-study-stepper button{
+  width:22px; height:22px; border-radius:6px; font-size:0.6em;
+}
+.viv-studies-body #viv-rail-study-stepper #viv-rail-step-pos{
+  font-size:0.72em; min-width:34px;
+}
+/* Stepper now lives INSIDE that bar → just the pill (drop its own band/sticky). */
+.viv-studies-body .viv-rail-studies-head #viv-rail-study-stepper{
+  position:static; flex:none; padding:0; margin:0; background:transparent; box-shadow:none;
+}
+/* Dock + close: match the pill/search — a 30px rounded control, vertically
+   centered in the bar so the whole row lines up. (Studies-only; chat/code keep
+   their compact corner cluster.) */
+.viv-studies-panel .vp-head{
+  top:12px; right:8px; gap:4px;   /* line the 30px controls up with the search/stepper row */
+}
+.viv-studies-panel .vp-head .vp-icon{
+  width:30px; height:30px; border:1px solid transparent; border-radius:8px;
+}
+.viv-studies-panel .vp-head .vp-icon svg{ width:15px; height:15px; }
+.viv-studies-panel .vp-head .vp-icon:hover{ background:#eef2ff; border-color:#c7d2fe; }
+body.vp-dragging .viv-studies-head{ cursor:grabbing; }
+.viv-studies-title{ min-width:0; }
+.viv-studies-title strong{ display:block; font-size:0.9rem; }
+/* Studies panel grip: unified into the shared .vp-resize rules (chat.css). */
+
+/* Discovery cycle panel — a dockable tool panel that mirrors .viv-studies-panel
+   so it sizes as a flex child, anchors its edge resize grip (position:relative),
+   and drags/collapses the same way the other dock panels do. Without this block
+   the panel had no sizing or positioning context and its resize handle was a
+   zero-geometry strip you could not grab. */
+.viv-cycle-panel{
+  --viv-cycle-w:440px;
+  flex:0 0 var(--viv-cycle-w); width:var(--viv-cycle-w);
+  min-width:0;
+  display:flex; flex-direction:column;
+  background:var(--panel, #fff); border-left:1px solid var(--border, #e2e6eb);
+  position:relative; overflow:hidden;
+  transition:flex-basis .18s ease, width .18s ease;
+}
+/* The `display:flex` above would otherwise override the `[hidden]` attribute the
+   dock toggles on close (UA `[hidden]{display:none}` loses to an author display
+   rule) — so the × never hid the panel. Mirrors the guard every sibling dock
+   panel carries (.viv-studies-panel, .viv-registry-panel, .viv-code-rail, …). */
+.viv-cycle-panel[hidden]{ display:none !important; }
+/* Cycle panel grip: unified into the shared .vp-resize rules (chat.css). */
+/* Expand handle: hidden until the panel is collapsed to a thin edge strip (drag
+   the resize edge past the threshold). Without this default the handle showed
+   always and did nothing (the panel wasn't collapsed). Mirrors .viv-studies-*. */
+.viv-cycle-expand{ display:none; }
+.viv-cycle-panel.vp-collapsed{ flex:0 0 auto !important; }
+.viv-cycle-panel.vp-collapsed[data-dock="left"],
+.viv-cycle-panel.vp-collapsed[data-dock="right"]{ width:16px !important; }
+.viv-cycle-panel.vp-collapsed[data-dock="top"],
+.viv-cycle-panel.vp-collapsed[data-dock="bottom"]{ height:16px !important; min-height:0 !important; }
+.viv-cycle-panel.vp-collapsed .viv-cycle-head,
+.viv-cycle-panel.vp-collapsed .viv-cycle-body{ display:none !important; }
+.viv-cycle-panel.vp-collapsed .viv-cycle-expand{
+  display:block; width:100%; height:100%; border:none; background:transparent;
+  cursor:pointer; color:#64748b; font-size:0.95em; line-height:1; padding:0;
+}
+.viv-cycle-panel.vp-collapsed .viv-cycle-expand:hover{ background:#eef2ff; color:#3730a3; }
+/* Body hosts the relocated study-browser section; it scrolls when the study list
+   is long. The hosted section keeps its own .viv-rail-* styling. */
+.viv-studies-body{ flex:1 1 auto; min-height:0; min-width:0; overflow:auto; position:relative; display:flex; flex-direction:column; }
+/* The relocated study-browser section must FILL the panel body (not sit at its
+   natural, short height leaving the panel half-empty): keep it a flex column at
+   least as tall as the body, with the dependency-ordered study list flexing to
+   take the remaining height. The search/stepper head stays sticky at the top. */
+.viv-studies-body #viv-rail-studies-section{ display:flex; flex-direction:column; flex:1 1 auto; min-height:100%; box-sizing:border-box; }
+.viv-studies-body #viv-rail-investigations{ flex:1 1 auto; min-height:0; }
+/* Collapsed: shrink to a thin edge strip showing only the expand handle. */
+.viv-studies-expand{ display:none; }
+.viv-studies-panel.vp-collapsed{ flex:0 0 auto !important; }
+.viv-studies-panel.vp-collapsed[data-dock="left"],
+.viv-studies-panel.vp-collapsed[data-dock="right"]{ width:16px !important; }
+.viv-studies-panel.vp-collapsed[data-dock="top"],
+.viv-studies-panel.vp-collapsed[data-dock="bottom"]{ height:16px !important; min-height:0 !important; }
+.viv-studies-panel.vp-collapsed .viv-studies-head,
+.viv-studies-panel.vp-collapsed .viv-studies-body{ display:none !important; }
+.viv-studies-panel.vp-collapsed .viv-studies-expand{
+  display:block; width:100%; height:100%; border:none; background:transparent;
+  cursor:pointer; color:#64748b; font-size:0.95em; line-height:1; padding:0;
+}
+.viv-studies-panel.vp-collapsed .viv-studies-expand:hover{ background:#eef2ff; color:#3730a3; }
+
+/* ── Pop-out window (?popout=<kind>): show only the popped panel, full-window ──
+   panel-dock.js adds body.viv-popout + .viv-popout-<kind> and opens that panel.
+   A fixed, opaque, full-window panel (z-index) simply covers the rest of the SPA
+   that loaded behind it, so no per-element hiding is needed. */
+body.viv-popout{ overflow:hidden; }
+/* Show ONLY the popped panel: hide the rail, the SPA content, and every OTHER
+   dockable panel (another panel left open — e.g. the investigation window — must
+   not ride along into the popout). The kind's own panel is re-shown full-window
+   below. */
+body.viv-popout .viv-rail,
+body.viv-popout .viv-content,
+body.viv-popout .viv-topbar,
+body.viv-popout .vp-dockable{ display:none !important; }
+/* A popped-out panel is its own window showing ONE panel — the phone-only bottom
+   panel-switcher (Content / Studies / Chat / Code) is noise there (the
+   popout is narrow enough to trip the phone breakpoint). Switch back via the main
+   window's rail/top menu or by closing the popout, not an in-window switcher. */
+body.viv-popout .viv-mobile-panelbar{ display:none !important; }
+body.viv-popout-chat #viv-ai-panel,
+body.viv-popout-code #viv-code-rail,
+body.viv-popout-studies #viv-studies-panel,
+body.viv-popout-registry #viv-registry-panel,
+body.viv-popout-cycle #viv-cycle-panel{
+  display:flex !important; position:fixed !important; inset:0 !important;
+  width:auto !important; height:auto !important; max-width:none !important;
+  border:0 !important; outline:0 !important; z-index:5000;
+}
+/* Core and plugin panels pop out the same way (any .vp-popped dockable): initPopout() set body.viv-popout +
+   .viv-popout-<spec.id> generically, and plugin-loader opened + tagged the matching
+   panel .vp-popped. One generic selector (more specific than the .vp-dockable hide
+   above) shows whichever plugin panel was popped, with no per-plugin CSS — kept as a
+   separate rule so the core pop-out rule above stays compact. */
+body.viv-popout .vp-popped{
+  display:flex !important; position:fixed !important; inset:0 !important;
+  width:auto !important; height:auto !important; max-width:none !important;
+  border:0 !important; outline:0 !important; z-index:5000;
+}
+/* A popped PAGE (viv-surface initPopout): re-show the content area, only the active page. */
+body.viv-popout.viv-popout-pagemode .viv-content{ display:block !important; }
+body.viv-popout.viv-popout-pagemode .viv-content .page:not(.active){ display:none !important; }
+/* Docking / resizing / re-popping make no sense inside a popped window. */
+body.viv-popout [data-act="dock"],
+body.viv-popout [data-act="popout"],
+body.viv-popout .vp-resize{ display:none !important; }
+
+/* Shared dock dropdown (panel-dock.js) — reuses the chat's .vp-pop / .vp-pop-item
+   chrome so the chat and code dock menus are visually identical. */
+.vp-dock-menu{ padding:4px; min-width:150px; }
+.vp-dock-menu .vp-pop-item{ align-items:center; }
+.vp-dock-menu .vp-pop-item svg{ margin-top:0; }
+/* A thin divider between the dock options and Pop out in the same menu. */
+.vp-pop-sep{ height:1px; margin:4px 2px; background:var(--vw-border, #e3e3e6); }
+
+/* Browse Processes & Composites dropdown (process-code.js) — same .vp-pop chrome. */
+.vp-browse-menu{ padding:6px; width:320px; max-width:92vw; display:flex; flex-direction:column; gap:6px; }
+.vp-browse-search{ width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid var(--vw-border, #d8d8dc);
+  border-radius:6px; font-size:12.5px; background:var(--vw-bg, #fff); color:inherit; }
+.vp-browse-search:focus{ outline:none; border-color:var(--vw-accent, #6a62d8); }
+.vp-browse-list{ max-height:min(52vh, 420px); overflow-y:auto; display:flex; flex-direction:column; }
+.vp-browse-group{ font-size:10.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
+  color:var(--vw-muted, #8a8a93); padding:8px 6px 3px; }
+.vp-browse-group:first-child{ padding-top:2px; }
+.vp-browse-n{ font-weight:500; opacity:.7; }
+.vp-browse-row{ display:flex; align-items:baseline; gap:8px; justify-content:space-between; text-align:left; }
+.vp-browse-name{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.vp-browse-addr{ font-size:10.5px; color:var(--vw-muted, #8a8a93); white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; max-width:52%; }
+.vp-browse-empty{ padding:12px 6px; font-size:12px; color:var(--vw-muted, #8a8a93); text-align:center; }
+
+.viv-code-meta{ padding:8px 14px; display:flex; flex-direction:column; gap:4px; }
+.viv-code-badge{
+  align-self:flex-start; font-size:0.72rem; font-weight:600;
+  padding:2px 8px; border-radius:10px;
+}
+.viv-code-badge-edit{ background:#dcfce7; color:#166534; }
+.viv-code-badge-ro{ background:#fef3c7; color:#92400e; }
+.viv-code-path{ font-size:0.7rem; color:var(--text-muted, #64748b); word-break:break-all; }
+
+.viv-code-editor-wrap{ flex:1; min-height:0; overflow:auto; position:relative; padding:0 2px; }
+.viv-code-empty{ padding:16px 14px; color:var(--text-muted, #64748b); font-size:0.85rem; }
+.viv-code-textarea{
+  width:100%; height:100%; box-sizing:border-box; border:0; resize:none;
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px;
+  line-height:1.5; padding:10px 12px; background:var(--surface-2, #f6f8fa);
+  color:var(--text, #1f2328);
+}
+.viv-code-editor-wrap .CodeMirror{ height:100%; font-size:12.5px; }
+
+.viv-code-foot{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 14px; border-top:1px solid var(--border, #e2e6eb);
+}
+.viv-code-status{ font-size:0.78rem; color:var(--text-muted, #64748b); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.viv-code-status-ok{ color:#166534; }
+.viv-code-status-error{ color:#b91c1c; }
+.viv-code-actions{ display:flex; gap:8px; flex:0 0 auto; }
+.viv-code-actions .btn-primary{ background:#2563eb; color:#fff; border-color:transparent; }
+.viv-code-actions .btn-primary:hover:not(:disabled){ background:#1d4ed8; }
+.viv-code-actions .btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+
+.loom-body-head-actions{ margin-left:auto; }
+
+/* Focus mode hides the left rail; hide the code rail too. */
+body.focus-mode .viv-code-rail{ display:none !important; }
+
+/* Fill-the-pane (maximized card) + Code panel open: the maximized card is
+   position:fixed spanning to the right edge (z-index 900), which would paint over
+   the in-flow code rail — so the source panel is invisible in fill-pane mode.
+   Fix: leave room on the right for the rail, and pin the rail fixed ABOVE the
+   card so its source shows beside the maximized graph (as it does un-maximized).
+   Scoped to a RIGHT-docked open rail (`[data-dock="right"]`) — the only dock where the
+   fixed maximized card would paint over it. Left/bottom-docked rails stay in the flex
+   flow and need no pin. --viv-code-w is mirrored onto <body> by process-code.js so a
+   resized rail stays in sync. */
+body.pcard-maximized.viv-code-open .registry-entry-full.pcard-maximized{
+  /* the code rail is pinned fixed beside the panel (--viv-ai-rw = its width when docked right) */
+  right: calc(var(--viv-code-rw, 0px) + var(--viv-ai-rw, 0px)) !important;
+}
+body.pcard-maximized.viv-code-open .viv-code-rail[data-dock="right"]{
+  position:fixed; top:0; right:var(--viv-ai-rw, 0px); bottom:0;
+  width:var(--viv-code-w, 460px);
+  z-index:901;
+}
+
+:root[data-theme="dark"] .viv-code-badge-edit{ background:#14351f; color:#86efac; }
+:root[data-theme="dark"] .viv-code-badge-ro{ background:#3a2d0c; color:#fcd34d; }
+:root[data-theme="dark"] .viv-code-status-ok{ color:#86efac; }
+:root[data-theme="dark"] .viv-code-status-error{ color:#fca5a5; }
+
+/* + New authoring flow */
+.registry-new-actions{ display:inline-flex; gap:6px; margin-left:8px; }
+/* Neutral outlined button matching the workbench's other secondary controls
+   (.pcard-json-btn / Full card / copy), with the workbench's blue hover accent —
+   not the off-brand green. */
+.reg-new-btn{
+  height:28px; padding:0 12px; font-size:12px; font-weight:600; cursor:pointer;
+  background:var(--panel, #fff); color:#374151;
+  border:1px solid var(--border, #e2e8f0); border-radius:6px;
+  transition:background .12s ease, color .12s ease, border-color .12s ease;
+}
+.reg-new-btn:hover{ background:#eff6ff; color:#2563eb; border-color:#bfdbfe; }
+:root[data-theme="dark"] .reg-new-btn{ background:var(--surface-3); color:var(--text); border-color:var(--border-2); }
+:root[data-theme="dark"] .reg-new-btn:hover{ background:var(--active); color:#c7d2fe; border-color:var(--border-2); }
+
+.viv-code-newbar{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 14px; border-bottom:1px solid var(--border, #e2e6eb);
+  background:var(--surface-2, #f6f8fa);
+}
+/* The explicit display above would otherwise override the `hidden` attribute
+   (UA `[hidden]{display:none}` loses to an author display rule), leaving the
+   Name bar visible when not authoring — keep it hidden until new-file mode. */
+.viv-code-newbar[hidden]{ display:none; }
+.viv-code-newname-label{ display:flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; color:var(--text-muted, #64748b); }
+.viv-code-newname{
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.85rem;
+  padding:4px 8px; border:1px solid var(--border-2, #cbd5e1); border-radius:5px;
+  background:var(--field, #fff); color:var(--text, #1f2937); min-width:180px;
+}
+.viv-code-target{ font-size:0.72rem; color:var(--text-muted, #64748b); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; word-break:break-all; }
+
+.viv-code-checks{
+  border-top:1px solid var(--border, #e2e6eb); padding:8px 14px; max-height:34%; overflow:auto;
+  font-size:0.8rem; background:var(--surface-2, #f6f8fa);
+}
+.viv-code-checks-head{ font-weight:700; margin-bottom:6px; }
+.viv-code-checks-head.ok{ color:#166534; }
+.viv-code-checks-head.bad{ color:#b91c1c; }
+.viv-code-check{ padding:2px 0; line-height:1.5; }
+.viv-code-check.ok{ color:#166534; }
+.viv-code-check.bad{ color:#b91c1c; }
+.viv-code-check.warn{ color:#92400e; }
+.viv-code-check-detail{ color:var(--text-muted, #64748b); }
+
+:root[data-theme="dark"] .viv-code-checks-head.ok, :root[data-theme="dark"] .viv-code-check.ok{ color:#86efac; }
+:root[data-theme="dark"] .viv-code-checks-head.bad, :root[data-theme="dark"] .viv-code-check.bad{ color:#fca5a5; }
+:root[data-theme="dark"] .viv-code-check.warn{ color:#fcd34d; }
+
+/* Composite wiring-audit panel */
+.contract-sub { font-weight: 600; opacity: 0.7; margin-top: 6px; }
+.contract-finding.is-error { color: #b91c1c; }
+.contract-finding.is-warning { color: #b45309; }
+.contract-finding.is-info { color: #475569; }
+:root[data-theme="dark"] .contract-finding.is-info { color: #94a3b8; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Registry panel (dockable registry browser) + Process-page focus mode
+   The "Registry" inset panel (VivPanelDock key 'registry') lists every registry
+   item; clicking one focuses it as a full card in the main "Process" view
+   (#page-modules.registry-focus), with a "Back to full registry" escape that
+   mirrors the investigation detail ↔ list pattern.
+   ════════════════════════════════════════════════════════════════════════════ */
+.viv-registry-panel{
+  --viv-registry-w:300px;
+  flex:0 0 var(--viv-registry-w); width:var(--viv-registry-w);
+  min-width:0;
+  display:flex; flex-direction:column;
+  background:var(--panel, #fff); border-left:1px solid var(--border, #e2e6eb);
+  position:relative; overflow:hidden;
+  transition:flex-basis .18s ease, width .18s ease;
+}
+.viv-registry-panel .vp-head{
+  position:absolute; top:7px; right:6px; left:auto; bottom:auto; z-index:30;
+  width:auto; min-height:0; padding:0; margin:0; gap:2px;
+  border:none; border-bottom:none; background:transparent; box-shadow:none; cursor:default;
+}
+.viv-registry-panel .vp-head > :not(.vp-icon){ display:none; }
+.viv-registry-panel .vp-head .vp-icon{ width:20px; height:18px; }
+.viv-registry-panel .vp-head .vp-icon svg{ width:13px; height:13px; }
+.viv-registry-panel .viv-registry-panel-inner{ display:flex; flex-direction:column; height:100%; min-width:0; flex:1; }
+.viv-registry-panel[hidden]{ display:none !important; }
+.viv-registry-panel[data-dock="left"]{ border-left:none; border-right:1px solid var(--border, #e2e6eb); }
+.viv-registry-panel[data-dock="bottom"]{
+  flex:0 0 var(--viv-registry-h, 280px); width:auto; height:var(--viv-registry-h, 280px); min-height:0;
+  border-left:none; border-top:1px solid var(--border, #e2e6eb);
+}
+.viv-registry-panel[data-dock="top"]{
+  flex:0 0 var(--viv-registry-h, 280px); width:auto; height:var(--viv-registry-h, 280px); min-height:0;
+  border-left:none; border-bottom:1px solid var(--border, #e2e6eb);
+}
+/* Registry panel grip: unified into the shared .vp-resize rules (chat.css). */
+.viv-registry-body{ flex:1 1 auto; min-height:0; min-width:0; overflow:hidden; position:relative; display:flex; flex-direction:column; }
+.viv-registry-expand{ display:none; }
+.viv-registry-panel.vp-collapsed{ flex:0 0 auto !important; }
+.viv-registry-panel.vp-collapsed[data-dock="left"],
+.viv-registry-panel.vp-collapsed[data-dock="right"]{ width:16px !important; }
+.viv-registry-panel.vp-collapsed[data-dock="top"],
+.viv-registry-panel.vp-collapsed[data-dock="bottom"]{ height:16px !important; min-height:0 !important; }
+.viv-registry-panel.vp-collapsed .viv-registry-head,
+.viv-registry-panel.vp-collapsed .viv-registry-body{ display:none !important; }
+.viv-registry-panel.vp-collapsed .viv-registry-expand{
+  display:block; width:100%; height:100%; border:none; background:transparent;
+  cursor:pointer; color:#64748b; font-size:0.95em; line-height:1; padding:0;
+}
+.viv-registry-panel.vp-collapsed .viv-registry-expand:hover{ background:#eef2ff; color:#3730a3; }
+
+/* Registry list content (inside the panel body) */
+.viv-reg-head{ display:flex; align-items:center; gap:8px; min-height:46px; padding:8px 10px; flex:none; }
+.viv-reg-search{ flex:1 1 auto; width:auto; min-width:0; height:30px; box-sizing:border-box; padding:0 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff; font-size:0.9em; color:#334155; }
+.viv-reg-search:focus{ outline:none; border-color:#a5b4fc; box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+.viv-reg-refresh{ flex:none; height:30px; min-width:30px; }
+.viv-reg-list{ flex:1 1 auto; min-height:0; overflow:auto; padding:0 6px 10px; }
+/* Collapsible top-level category (Composites / Processes / …). */
+.viv-reg-cat{ margin-top:4px; }
+.viv-reg-cat-head{
+  display:flex; align-items:center; gap:7px; width:100%; box-sizing:border-box;
+  padding:6px 8px; margin:0; border:none; background:transparent; cursor:pointer;
+  font-size:0.68em; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+  color:#64748b; text-align:left; position:sticky; top:0; z-index:1;
+  background:var(--panel, #fff);
+}
+.viv-reg-cat-head:hover{ color:#3730a3; }
+.viv-reg-chev{ flex:none; font-size:0.9em; transition:transform .12s ease; transform:rotate(90deg); color:#94a3b8; }
+.viv-reg-cat.collapsed .viv-reg-chev{ transform:rotate(0deg); }
+.viv-reg-cat-label{ flex:1 1 auto; }
+.viv-reg-count{ font-weight:600; color:#cbd5e1; }
+/* Source-package sub-group label within a category. */
+.viv-reg-sub{
+  font-size:0.66em; font-weight:600; color:#b4bcc8; padding:5px 8px 1px 14px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-family:var(--mono, ui-monospace, monospace);
+}
+.viv-reg-subcount{ color:#d4dae2; }
+/* Two-line item row: name on top, provenance (module path + source chip) below. */
+.viv-reg-row{ display:block; padding:4px 8px 5px 14px; border-radius:6px; color:#334155; text-decoration:none; cursor:pointer; }
+.viv-reg-row:hover{ background:#f1f5f9; }
+.viv-reg-row:focus-visible{ outline:2px solid #a5b4fc; outline-offset:-2px; }
+.viv-reg-row.active{ background:#eef2ff; }
+.viv-reg-row.active .viv-reg-name{ color:#3730a3; font-weight:600; }
+.viv-reg-row-main{ display:flex; align-items:center; gap:6px; }
+.viv-reg-ws{ color:#10b981; font-size:0.7em; flex:none; line-height:1; }
+.viv-reg-name{ font-size:0.86em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.viv-reg-prov{ display:flex; align-items:center; gap:5px; margin-top:1px; min-width:0; }
+.viv-reg-mod{ font-size:0.66em; color:#94a3b8; font-family:var(--mono, ui-monospace, monospace); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1 1 auto; min-width:0; }
+.viv-reg-chip{ flex:none; font-size:0.6em; font-weight:700; text-transform:uppercase; letter-spacing:0.03em; padding:1px 5px; border-radius:999px; line-height:1.4; }
+.viv-reg-chip-ws{ background:#dcfce7; color:#166534; }
+.viv-reg-chip-fw{ background:#e0e7ff; color:#3730a3; }
+.viv-reg-chip-env{ background:#f1f5f9; color:#64748b; }
+.viv-reg-chip-other{ background:#f1f5f9; color:#64748b; }
+.viv-reg-empty{ padding:16px 10px; font-size:0.86em; }
+
+/* "Process" page focus mode: a single card vs the full-registry list browser. */
+#page-modules .registry-focus-host{ display:none; }
+#page-modules.registry-focus .registry-focus-host{ display:block; }
+#page-modules.registry-focus .registry-sticky,
+#page-modules.registry-focus .registry-tab-panel,
+#page-modules.registry-focus #registry-status{ display:none !important; }
+.registry-focus-host{ padding:4px 0 24px; }
+.registry-focus-empty{ max-width:560px; margin:48px auto; text-align:center; }
+.registry-focus-empty-title{ font-size:1.15em; font-weight:700; color:#475569; margin-bottom:6px; }
+.registry-focus-bar{ display:flex; align-items:center; gap:12px; padding:4px 2px 12px; flex-wrap:wrap; }
+.registry-back-all{ font-size:0.9em; }
+.registry-focus-crumb{ font-size:0.82em; color:#94a3b8; font-family:var(--mono, ui-monospace, monospace); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Unified "Explore" action — opens the item's full card in the single Process view. */
+.reg-explore-btn{ height:26px; padding:0 11px; font-size:12px; font-weight:600; background:#2563eb; color:#fff; border:1px solid #2563eb; border-radius:5px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.reg-explore-btn:hover{ background:#1d4ed8; }
+.reg-explore-btn-sm{ height:22px; padding:0 8px; font-size:11px; font-weight:600; background:#2563eb; color:#fff; border:1px solid #2563eb; border-radius:4px; cursor:pointer; margin-right:5px; vertical-align:middle; }
+.reg-explore-btn-sm:hover{ background:#1d4ed8; }
+.reg-td-actions{ white-space:nowrap; }
+
+/* RFC-0007 validation panel */
+.vp-panel { margin: 0 0 16px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.85em; }
+.vp-panel > summary { cursor: pointer; font-weight: 600; }
+.vp-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.vp-chip { display: inline-block; padding: 1px 8px; border-radius: 9999px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 0.9em; }
+.vp-chip.vp-passed { background: #d1fae5; color: #065f46; border-color: #10b981; }
+.vp-chip.vp-failed, .vp-chip.vp-error { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+.vp-chip.vp-inconclusive, .vp-chip.vp-stale { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+.vp-matrix { border-collapse: collapse; width: 100%; margin: 8px 0 2px; }
+.vp-matrix th, .vp-matrix td { border: 1px solid #e2e8f0; padding: 3px 6px; text-align: left; font-size: 0.9em; }
+.vp-matrix th.vp-exec { font-style: italic; color: #64748b; }
+.vp-cell-on { background: #eff6ff; }
+.vp-cell-off { color: #94a3b8; text-align: center; }
+.vp-note { color: #64748b; font-size: 0.85em; margin-bottom: 8px; }
+.vp-group { margin: 4px 0; }
+.vp-rec { margin: 2px 0 2px 14px; }
+.vp-judg { color: #475569; }
+.vp-detail { background: #f8fafc; padding: 6px; overflow-x: auto; font-size: 0.85em; }
+.vp-viol { border: 1px solid #ef4444; background: #fef2f2; padding: 6px 10px; border-radius: 6px; margin-top: 8px; }
+.vp-ok { color: #065f46; margin-top: 8px; }
+
+/* ---- Model Definition panel (Model tab — model-forward contract above the loom) ---- */
+.mdef-panel{ border:1px solid var(--border,#e5e7eb); border-radius:10px;
+  background:var(--surface,#fff); padding:14px 16px; margin:0 0 14px; }
+.mdef-hd{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.mdef-name{ font-size:0.92em; background:var(--surface-2,#f6f8fa); padding:1px 7px; border-radius:5px; }
+.mdef-kind{ font-size:0.72em; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted,#64748b); }
+/* Export-JSON menu (top-right of the model definition header) */
+.mdef-export{ position:relative; margin-left:auto; }
+.mdef-exp-btn{ font-size:0.8em; padding:3px 10px; border:1px solid var(--border,#e5e7eb);
+  border-radius:6px; background:var(--surface-2,#f6f8fa); color:var(--text,#1f2937); cursor:pointer; }
+.mdef-exp-btn:hover{ background:var(--surface,#fff); border-color:var(--accent,#6366f1); }
+.mdef-exp-menu{ position:absolute; right:0; top:calc(100% + 4px); z-index:20; min-width:190px;
+  background:var(--surface,#fff); border:1px solid var(--border,#e5e7eb); border-radius:8px;
+  box-shadow:0 6px 24px rgba(0,0,0,0.12); padding:5px; display:flex; flex-direction:column; }
+/* `display:flex` above would otherwise beat the UA [hidden] rule, leaving the
+   menu permanently open — restore hidden's display:none at matching specificity. */
+.mdef-exp-menu[hidden]{ display:none; }
+.mdef-exp-item{ text-align:left; font-size:0.84em; padding:5px 9px; border:0; border-radius:5px;
+  background:transparent; color:var(--text,#1f2937); cursor:pointer; }
+.mdef-exp-item:hover{ background:var(--surface-2,#f1f5f9); }
+.mdef-exp-proc{ font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.8em; padding-left:16px; }
+.mdef-exp-sub{ font-size:0.66em; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--text-muted,#94a3b8); padding:6px 9px 2px; }
+/* Collapsible config values */
+.mdef-cfg-row{ align-items:flex-start; }
+.mdef-cfg-items{ display:flex; flex-direction:column; gap:3px; min-width:0; flex:1; }
+.mdef-cfg-inline{ font-size:0.95em; }
+.mdef-cfg-item{ border:1px solid var(--border,#e5e7eb); border-radius:6px; background:var(--surface-2,#f8fafc); }
+.mdef-cfg-sum{ cursor:pointer; padding:3px 8px; display:block; list-style:none; }
+.mdef-cfg-sum::-webkit-details-marker{ display:none; }
+.mdef-cfg-sum::before{ content:'▸ '; color:var(--text-muted,#94a3b8); }
+details[open] > .mdef-cfg-sum::before{ content:'▾ '; }
+.mdef-cfg-note{ color:var(--text-muted,#64748b); font-size:0.9em; }
+.mdef-cfg-json{ margin:0; padding:8px 10px; border-top:1px solid var(--border,#e5e7eb);
+  font-size:0.82em; line-height:1.45; overflow-x:auto; white-space:pre;
+  font-family:ui-monospace,SFMono-Regular,monospace; }
+.mdef-desc{ margin:8px 0 2px; font-size:0.9em; line-height:1.5; color:var(--text,#1f2937); }
+.mdef-sect{ margin-top:14px; }
+.mdef-sect-lbl{ font-size:0.72em; text-transform:uppercase; letter-spacing:0.05em;
+  color:var(--text-muted,#64748b); font-weight:600; margin-bottom:6px; }
+.mdef-proc{ border-left:3px solid var(--accent,#6366f1); padding:4px 0 4px 12px; margin:8px 0; }
+.mdef-proc-hd{ font-size:0.95em; }
+.mdef-cls{ font-size:0.82em; color:var(--text-muted,#64748b); font-family:ui-monospace,SFMono-Regular,monospace; }
+.mdef-sig{ font-size:0.85em; color:var(--text,#334155); margin:3px 0 6px; font-style:italic; }
+/* Governing equations — surfaced prominently (teal rule), the same math the
+   loom node cards lead with. Symbols follow below. */
+.mdef-eqs{ margin:6px 0 9px; }
+.mdef-eqs-lbl, .mdef-syms-lbl{ font-size:0.68em; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.05em; color:#0f766e; margin:0 0 5px; }
+.mdef-eq{ font-family:"Cambria Math",Cambria,Georgia,"Times New Roman",serif; font-size:1.08em;
+  color:#0f172a; background:#f0fdfa; border-left:3px solid #14b8a6; border-radius:0 6px 6px 0;
+  padding:7px 13px; margin:0 0 5px; overflow-x:auto; white-space:nowrap; letter-spacing:0.01em; }
+.mdef-eq sub{ font-size:0.72em; line-height:0; vertical-align:-0.25em; }
+.mdef-eq sup{ font-size:0.72em; line-height:0; vertical-align:0.5em; }
+/* Server-rendered MathML (contract.math_mathml): browsers typeset it natively. */
+.mdef-eq math{ font-size:1.12em; }
+.mdef-eq-txt{ font-family:inherit; }
+/* Model Antimony source (p._antimony) — collapsible, clean monospace code view. */
+.mdef-ant{ margin:9px 0 3px; }
+.mdef-ant-lbl{ font-size:0.68em; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+  color:#0f766e; cursor:pointer; user-select:none; }
+.mdef-ant-src{ font-weight:500; text-transform:none; letter-spacing:0; color:var(--text-muted,#64748b); }
+.mdef-ant-pre{ margin:7px 0 0; padding:11px 14px; background:#0f172a; color:#e2e8f0; border-radius:7px;
+  overflow:auto; font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace; font-size:0.8em;
+  line-height:1.55; height:460px; min-height:160px; resize:vertical; -webkit-overflow-scrolling:touch; }
+.mdef-ant-pre code{ white-space:pre; }
+:root[data-theme="dark"] .mdef-ant-pre{ background:#0b1220; }
+.mdef-syms{ margin:9px 0 2px; }
+.mdef-sym-list{ display:grid; grid-template-columns:max-content 1fr; gap:3px 12px; margin:0; align-items:baseline; }
+.mdef-sym-list dt code{ font-size:0.82em; color:#3730a3; background:#eef2ff; padding:0 6px; border-radius:4px;
+  font-family:ui-monospace,SFMono-Regular,monospace; }
+.mdef-sym-list dd{ margin:0; font-size:0.84em; color:var(--text,#475569); }
+:root[data-theme="dark"] .mdef-eq{ background:rgba(20,184,166,0.1); color:#e2e8f0; }
+:root[data-theme="dark"] .mdef-sym-list dt code{ background:rgba(99,102,241,0.2); color:#c7d2fe; }
+.mdef-io{ margin-top:2px; }
+.mdef-io-row{ display:flex; gap:8px; align-items:baseline; margin:2px 0; font-size:0.84em; }
+.mdef-io-lbl{ flex:0 0 46px; color:var(--text-muted,#94a3b8); text-align:right; font-size:0.9em; }
+.mdef-io-ports{ display:flex; flex-wrap:wrap; gap:4px 10px; }
+.mdef-port code, .mdef-io-ports code, .mdef-store-row code{
+  background:var(--surface-2,#f1f5f9); padding:0 4px; border-radius:3px; }
+.mdef-store-ref{ color:var(--accent,#6366f1); font-family:ui-monospace,SFMono-Regular,monospace; font-size:0.95em; }
+.mdef-stores{ display:flex; flex-direction:column; gap:3px; }
+.mdef-store-row{ font-size:0.85em; }
+.mdef-store-row code{ margin-right:3px; }
+.mdef-params{ display:flex; flex-direction:column; gap:6px; }
+.mdef-param{ font-size:0.85em; }
+.mdef-ptype{ color:var(--text-muted,#64748b); font-size:0.9em; }
+.mdef-pdesc{ font-size:0.92em; margin:1px 0 0 2px; }
+.mdef-req{ margin-top:10px; font-size:0.78em; }
+.mdef-explore-btn{ display:inline-flex; align-items:center; gap:6px; font-size:0.85em;
+  background:var(--surface-2,#f6f8fa); border:1px solid var(--border,#e5e7eb); border-radius:8px;
+  padding:7px 14px; color:var(--text,#334155); cursor:pointer; margin:2px 0 12px; font-weight:500; }
+.mdef-explore-btn:hover{ background:var(--surface-3,#eef2f7); border-color:var(--accent,#6366f1); }
+.mdef-dl-btn{ margin-left:auto; font-size:0.8em; text-decoration:none; white-space:nowrap;
+  background:var(--surface-2,#f6f8fa); border:1px solid var(--border,#e5e7eb); border-radius:7px;
+  padding:4px 10px; color:var(--text,#334155); }
+.mdef-dl-btn:hover{ background:var(--surface-3,#eef2f7); border-color:var(--accent,#6366f1); color:var(--accent,#6366f1); }
+
+/* Resources in-browser viewer (walkthrough.js _openResourceModal) */
+.res-view-overlay{ position:fixed; inset:0; z-index:2147483100; background:rgba(15,23,42,0.55);
+  display:flex; align-items:center; justify-content:center; padding:4vh 4vw; }
+.res-view-panel{ background:#fff; border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  width:min(1000px,96vw); height:min(88vh,100%); display:flex; flex-direction:column; overflow:hidden; }
+.res-view-head{ display:flex; align-items:center; gap:7px; padding:10px 14px;
+  border-bottom:1px solid #e2e8f0; background:#f8fafc; }
+.res-view-title{ font-size:0.95em; color:#0f172a; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; max-width:50%; }
+.res-view-close{ font-size:0.9em; padding:1px 9px; }
+.res-view-body{ flex:1; overflow:auto; min-height:0; background:#fff; }
+.res-view-frame{ width:100%; height:100%; border:0; }
+.res-view-pre{ margin:0; padding:14px 16px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:0.82em; line-height:1.5; white-space:pre; color:#0f172a; }
+.res-view-note{ padding:24px; color:#475569; }
+.res-view-note code{ background:#eef2ff; padding:0 5px; border-radius:4px; }
+:root[data-theme="dark"] .res-view-panel{ background:#0f172a; }
+:root[data-theme="dark"] .res-view-head{ background:#111827; border-color:#1f2937; }
+:root[data-theme="dark"] .res-view-title{ color:#e2e8f0; }
+:root[data-theme="dark"] .res-view-body{ background:#0f172a; }
+:root[data-theme="dark"] .res-view-pre{ color:#e2e8f0; }
+
+/* Live "Recent runs" panel (published read-only dashboard, artifact-DB backed).
+   Shown only when the bundle is hosted as an artifact that declares the runner's
+   `db`; otherwise assets/recent-runs.js leaves #recent-runs-panel display:none.
+   Styling mirrors the workbench panels + status chips. */
+.recent-runs{ margin-bottom:18px }
+.recent-runs-hd{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:10px }
+.recent-runs-hd h3{ margin:0; font-size:1.05em }
+.recent-runs-note{ font-size:0.82em; color:#6b7280 }
+.recent-runs-scroll{ overflow-x:auto }
+.recent-runs-table{ border-collapse:collapse; width:100%; font-size:0.88em }
+.recent-runs-table th,.recent-runs-table td{ text-align:left; padding:7px 8px; border-bottom:1px solid var(--border); vertical-align:top }
+.recent-runs-table th{ font-weight:600; color:#6b7280; font-size:0.92em }
+.recent-runs-table .rr-name{ font-weight:600; color:#0f172a }
+.recent-runs-table .rr-sub{ font-size:0.9em; color:#6b7280 }
+.recent-runs-table .rr-obs{ font-variant-numeric:tabular-nums; color:#334155; line-height:1.45 }
+.recent-runs-table .rr-when{ white-space:nowrap; color:#6b7280 }
+.recent-runs-table .rr-err{ font-size:0.9em; color:#991b1b; margin-top:3px }
+.rr-chip{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:0.82em; font-weight:600; white-space:nowrap; border:1px solid transparent }
+.rr-chip.rr-queued{ background:#fef3c7; color:#92400e }
+.rr-chip.rr-running{ background:#dbeafe; color:#1e40af }
+.rr-chip.rr-done{ background:#dcfce7; color:#166534 }
+.rr-chip.rr-failed{ background:#fee2e2; color:#991b1b }
+.rr-chip.rr-unknown{ background:#f1f5f9; color:#374151 }
+:root[data-theme="dark"] .recent-runs-table .rr-name{ color:#e2e8f0 }
+:root[data-theme="dark"] .recent-runs-table .rr-obs{ color:#c6d1e0 }
+:root[data-theme="dark"] .rr-chip.rr-queued{ background:#3a3210; color:#fde68a }
+:root[data-theme="dark"] .rr-chip.rr-running{ background:#13284d; color:#bfdbfe }
+:root[data-theme="dark"] .rr-chip.rr-done{ background:#103a31; color:#bbf7d0 }
+:root[data-theme="dark"] .rr-chip.rr-failed{ background:#4a1a15; color:#fecaca }
+:root[data-theme="dark"] .rr-chip.rr-unknown{ background:var(--surface-3); color:#c6d1e0 }

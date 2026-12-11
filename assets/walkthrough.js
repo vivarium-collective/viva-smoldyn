@@ -1,13 +1,38 @@
-// walkthrough.js — v0.8.0: Registry Full view is now directly runnable — the config bar IS the editable config and the left ports ARE the editable input fields (no "Run this process" dropdown); Run lives in the body, outputs on the right. Middle (grid) zoom shows ports+types inline (no dropdown); double-click a card → runnable Full. Modules table split into Installed-here vs Marketplace sections with a Repos (imported-into) column, GitHub link on the name, and Install/Uninstall in one Action column (n_repos from module_stats federation scan). bigraph-loom: Explore (graph) is the default left tab; the right dock defaults to Processes with Nodes/Inspector collapsed. v0.7.0: Composites semantic zoom (Table/Cards full-row compact/Loom on-demand embed) + double-click to zoom in; /api/composites now runs in the WARM pooled worker (flake fix). v0.6.9: registry filter now data-driven (works in Table/Cards/Full); middle Cards zoom is full-row with composite/study usage split + details; double-click zooms in centered; select persists across zoom; run panel input ports as per-field form (type + resolved default, auto-grow) + Copy outputs; loom config bar lightened to match workbench palette. v0.6.8: run panel lazy-loads RESOLVED defaults (core.fill via /api/registry/process-template) into a per-field config form + inputs JSON (no more null-heavy templates); loom card restyled as a crisp rectangle. v0.6.7: Registry Full-view interactive runner — editable config + input-port JSON, Run → outputs (POST /api/registry/run-process; env_worker._run_process instantiates + Step.update / Process.update(interval)); loom inputs left / outputs right. v0.6.6: Registry semantic zoom (compact/detailed/full loom-rectangle: inputs left, outputs right, config top) + Cards⇄Table sortable view (_setRegistryZoom/_setRegistryView/_renderRegistryTable); rail pins hover-only + ungrouped back to a collapsible folder. v0.6.5: Registry processes sorted by USE (most-referenced across composites/runners first) with a use-count badge (build_registry._annotate_use_counts source-scan). v0.6.4: Registry page — "Discovered registry"→"Registry" (main tab), "Modules"→"Marketplace"; rich registry entries (description + inputs/outputs ports/contract + full config schema, loom-like) and a new Report Cards tab (_renderRegistryEntry/_regPortColumn). v0.6.3: STUDIES rail — per-study pin toggle (localStorage) with a "Pinned" strip at the top for quick access, and ungrouped studies rendered as a flat list at the bottom instead of a collapsible dropdown (_toggleStudyPin/_loadPinnedStudies; _railStudyItem + _renderRailInvestigationGroups). v0.6.2: Marketplace merged into the Modules tab — Modules grid loads the FULL ecosystem via /api/marketplace (available modules under the "Available to install" divider), installed cards gain an Uninstall action gated by an impact-confirmation modal (_showUninstallImpactModal via /api/catalog-uninstall-impact), viva-* display names + stat chips. v0.6.1: Marketplace sub-tab — browse the FULL viva ecosystem (unfiltered by registry.include) + install (_loadMarketplace/_renderMarketplace via /api/marketplace; shared _renderModuleGrid/_moduleActionFor with the Modules tab). v0.6.0: system-deps awareness — pre-install check + consent modal (_installFromCatalog → _showSystemDepsModal; new _checkSystemDepsForInstalled on Registry rows); v0.5.3: investigation detail panel — Spec/Runs/Visualizations tabs + Run button + Delete; v0.5.2: composite explorer UX fixes (no focus-mode hijack, one-row-per-param layout, lazy-load composite cache); v0.5.1: composite explorer page (bigraph-viz + test run + promote to simulation); v0.4.14: Available Composites picker + Emitter Use feedback + drop process multi-select; v0.4.5: _renderInstallError structured diagnosis; v0.4.1: _loadCatalog + _installFromCatalog; v0.4.0b: active-branch workstream strip; v0.3.7-A: _installImport; v0.3.6: Registry tab; v0.1.9: drag-drop uploads; v0.1.7: interactive forms.
+// walkthrough.js — v0.8.3: HONEST "Finds:" — a graph card may headline a study's claim/finding ONLY when the study has produced evidence (structured findings[], a completed execution, or an engine-DERIVED verdict). A planned/proposed/running study's authored `claim:` is a forward-looking PREDICTION, not a finding, and is now withheld: the row reads "pending evidence" (or "future direction" when parked), matching the honest Verdict pill. Single shared gate `_studyHasEvidence(s)` used by BOTH the collapsed card (Finds: teaser) and the expanded `_aigCardDetailHtml`. Fixes planned studies (e.g. multicellularity S04–S06) showing their design-time claim as if it were a result. v0.8.2: PARKED study state — a deliberately-deferred future direction renders as "Parked · future direction" (violet), NOT "Planned · pending": new _EXEC_META.parked + _VERDICT_PARKED, _execState/_studyStatusState detect the orthogonal `parked` flag / effective_status==='parked' (precedence terminal→parked→lifecycle); graph legend + iset-card breakdown pick it up automatically. v0.8.1: Investigations list is now ONE combined list (active-first by default) — the ACTIVE/CLOSED section split is removed (_groupHtml is header-optional; the user sort orders the whole set). v0.8.0: Registry Full view is now directly runnable — the config bar IS the editable config and the left ports ARE the editable input fields (no "Run this process" dropdown); Run lives in the body, outputs on the right. Middle (grid) zoom shows ports+types inline (no dropdown); double-click a card → runnable Full. Modules table split into Installed-here vs Marketplace sections with a Repos (imported-into) column, GitHub link on the name, and Install/Uninstall in one Action column (n_repos from module_stats federation scan). bigraph-loom: Explore (graph) is the default left tab; the right dock defaults to Processes with Nodes/Inspector collapsed. v0.7.0: Composites semantic zoom (Table/Cards full-row compact/Loom on-demand embed) + double-click to zoom in; /api/composites now runs in the WARM pooled worker (flake fix). v0.6.9: registry filter now data-driven (works in Table/Cards/Full); middle Cards zoom is full-row with composite/study usage split + details; double-click zooms in centered; select persists across zoom; run panel input ports as per-field form (type + resolved default, auto-grow) + Copy outputs; loom config bar lightened to match workbench palette. v0.6.8: run panel lazy-loads RESOLVED defaults (core.fill via /api/registry/process-template) into a per-field config form + inputs JSON (no more null-heavy templates); loom card restyled as a crisp rectangle. v0.6.7: Registry Full-view interactive runner — editable config + input-port JSON, Run → outputs (POST /api/registry/run-process; env_worker._run_process instantiates + Step.update / Process.update(interval)); loom inputs left / outputs right. v0.6.6: Registry semantic zoom (compact/detailed/full loom-rectangle: inputs left, outputs right, config top) + Cards⇄Table sortable view (_setRegistryZoom/_setRegistryView/_renderRegistryTable); rail pins hover-only + ungrouped back to a collapsible folder. v0.6.5: Registry processes sorted by USE (most-referenced across composites/runners first) with a use-count badge (build_registry._annotate_use_counts source-scan). v0.6.4: Registry page — "Discovered registry"→"Registry" (main tab), "Modules"→"Marketplace"; rich registry entries (description + inputs/outputs ports/contract + full config schema, loom-like) and a new Report Cards tab (_renderRegistryEntry/_regPortColumn). v0.6.3: STUDIES rail — per-study pin toggle (localStorage) with a "Pinned" strip at the top for quick access, and ungrouped studies rendered as a flat list at the bottom instead of a collapsible dropdown (_toggleStudyPin/_loadPinnedStudies; _railStudyItem + _renderRailInvestigationGroups). v0.6.2: Marketplace merged into the Modules tab — Modules grid loads the FULL ecosystem via /api/marketplace (available modules under the "Available to install" divider), installed cards gain an Uninstall action gated by an impact-confirmation modal (_showUninstallImpactModal via /api/catalog-uninstall-impact), viva-* display names + stat chips. v0.6.1: Marketplace sub-tab — browse the FULL viva ecosystem (unfiltered by registry.include) + install (_loadMarketplace/_renderMarketplace via /api/marketplace; shared _renderModuleGrid/_moduleActionFor with the Modules tab). v0.6.0: system-deps awareness — pre-install check + consent modal (_installFromCatalog → _showSystemDepsModal; new _checkSystemDepsForInstalled on Registry rows); v0.5.3: investigation detail panel — Spec/Runs/Visualizations tabs + Run button + Delete; v0.5.2: composite explorer UX fixes (no focus-mode hijack, one-row-per-param layout, lazy-load composite cache); v0.5.1: composite explorer page (bigraph-viz + test run + promote to simulation); v0.4.14: Available Composites picker + Emitter Use feedback + drop process multi-select; v0.4.5: _renderInstallError structured diagnosis; v0.4.1: _loadCatalog + _installFromCatalog; v0.4.0b: active-branch workstream strip; v0.3.7-A: _installImport; v0.3.6: Registry tab; v0.1.9: drag-drop uploads; v0.1.7: interactive forms.
 (function () {
   "use strict";
+  // Cache-bust token for the bigraph-loom iframe, captured once per page load.
+  // The loom bundle is served no-store, but a React re-render reuses the same
+  // <iframe> element without re-navigating, so a freshly-built loom looked stale
+  // until an Empty-Cache-and-Hard-Reload. Appending &v=<load token> to every loom
+  // iframe src makes each full page reload re-navigate the iframe (→ fresh
+  // bundle), while staying stable within a session so we don't reload it on every
+  // SPA update.
+  var _LOOM_V = Date.now();
 
   // Prefix a root-absolute /api path with the dashboard base path (e.g. /workbench)
   // so composite-explore run/resolve/status calls reach the workbench under the
-  // co-tenant ALB instead of misrouting to sms-api → 404. No-op at root; composes
+  // co-tenant ALB instead of misrouting to the backend → 404. No-op at root; composes
   // safely with the global _base_path_shim (which skips already-prefixed URLs).
   function _api(p) {
     return (window.DataSource && window.DataSource.apiUrl) ? window.DataSource.apiUrl(p) : p;
+  }
+
+  // Single client for all workbench /api calls. Applies the base-path shim via
+  // _api(path) (composes safely with the global _base_path_shim) and the JSON
+  // request shape, and returns the raw fetch Response so call sites keep their
+  // own `.then(function (r) { ... })` handling — a drop-in for the uniform
+  // `fetch(url, { method, headers: {'Content-Type': 'application/json'},
+  // body: JSON.stringify(x) })` pattern this file used ~77 times. Pass `body`
+  // to send it as JSON; omit it for GET / no-body requests. FormData / raw-body
+  // uploads stay on plain fetch (they don't fit the JSON shape).
+  function apiFetch(method, path, body) {
+    var opts = { method: method };
+    if (body !== undefined && body !== null) {
+      opts.headers = { 'Content-Type': 'application/json' };
+      opts.body = JSON.stringify(body);
+    }
+    return fetch(_api(path), opts);
   }
 
   // Module-level so EVERY render function can call it. It was previously only
@@ -15,6 +40,329 @@
   // sibling scopes (tick / study-card / v4 renderers) — which threw
   // "ReferenceError: Can't find variable: _humanizeStudyName" and failed the
   // investigation report load (fixed 2026-06-10). Hoisted here = visible IIFE-wide.
+  // Canonical study status -> {color, icon, label, state}. ONE source of truth for
+  // the colored status shown in the spine sidebar dot, the investigation-graph card
+  // badge, and the graph legend, so those three can never drift apart. (They used
+  // to: the sidebar read the lifecycle `effective_status` while the card read the
+  // hand-set `confidence` field first — so a `blocked` study showed amber
+  // "Investigating" on its card while its sidebar dot was red.) Precedence, honoring
+  // the card code's own stated intent: the COMPUTED gate_status verdict wins, then
+  // the hand-set confidence, then the lifecycle status. `Blocked` is its own state —
+  // a study that could not run — distinct from `Refuted` (a hypothesis disproven).
+  // Two-axis investigation-graph ontology — EXECUTION (what happened) is kept
+  // separate from VERDICT (what the evidence supports); both render as prominent
+  // pills on the card. Replaces the old single _STATUS_META badge that conflated
+  // workflow progress with scientific interpretation ("Accepted"/"Refuted").
+  // The server (investigation_graph_views) derives execution_status for every
+  // node and verdict when authored/derivable; the fallbacks below cover study
+  // objects (e.g. the rail) that don't carry the derived fields.
+  var _EXEC_META = {
+    proposed:  {color: '#94a3b8', icon: '○', label: 'Proposed'},
+    planned:   {color: '#2563eb', icon: '◔', label: 'Planned'},
+    running:   {color: '#ca8a04', icon: '◑', label: 'Running'},
+    completed: {color: '#475569', icon: '●', label: 'Completed'},
+    failed:    {color: '#dc2626', icon: '⊘', label: 'Failed'},
+    parked:    {color: '#7c3aed', icon: '◴', label: 'Parked'},
+  };
+  function _execState(s) {
+    s = s || {};
+    var ex = String(s.execution_status || '').trim().toLowerCase();
+    // A parked:true study (deliberately-deferred future direction) reads 'parked'
+    // UNLESS it carries a real terminal/in-flight execution status. Some payloads
+    // (the investigation-detail d.studies the DAG cards render from) pass the
+    // `parked` flag through WITHOUT recomputing the execution axis, so it arrives
+    // as execution_status 'planned'/'proposed' — honor the flag here, before
+    // trusting a not-yet-started execution_status. (The graph endpoint already
+    // derives execution_status='parked', caught by the _EXEC_META line below.)
+    // Precedence matches the server: terminal/in-flight → parked → lifecycle.
+    if (s.parked === true && (ex === '' || ex === 'proposed' || ex === 'planned')) return 'parked';
+    if (_EXEC_META[ex]) return ex;
+    // Client fallback (server normally sets execution_status): derive from the
+    // legacy multi-axis fields. A gate/evaluation that reached a result means the
+    // study RAN — that's `completed`; a negative verdict is NOT a failed execution.
+    var gate = String(s.gate_status || '').trim().toLowerCase();
+    var sim = String(s.simulation_status || '').trim().toLowerCase();
+    var ev = String(s.evaluation_status || '').trim().toLowerCase();
+    var life = String(s.effective_status || s.status || '').trim().toLowerCase();
+    if (sim === 'failed' || life === 'invalid' || life === 'failed') return 'failed';
+    if (['passed', 'failed', 'needs_calibration', 'stale'].indexOf(gate) >= 0) return 'completed';
+    if (sim === 'ran' && (ev === 'evaluated' || ev === 'failed_evaluation')) return 'completed';
+    if (['complete', 'completed', 'ran', 'decided', 'evaluated'].indexOf(life) >= 0) return 'completed';
+    // Parked = a deliberately-deferred future direction (the orthogonal `parked`
+    // flag, or server-derived effective_status='parked'). Not running, not pending.
+    // Precedence matches the engine: terminal (completed/failed above) → parked →
+    // the normal lifecycle (running/planned) below.
+    if (s.parked === true || life === 'parked') return 'parked';
+    if (sim === 'running' || ['running', 'analyzing', 'in_progress'].indexOf(life) >= 0) return 'running';
+    var conf = String(s.confidence || '').trim().toLowerCase();
+    if (conf === 'accepted') return 'completed';
+    if (conf === 'investigating') return 'running';
+    if (life === 'planned' || conf === 'planned') return s.proposed === true ? 'proposed' : 'planned';
+    if (s.proposed === true) return 'proposed';
+    return 'planned';
+  }
+  function _execMeta(s) { return _EXEC_META[_execState(s)] || _EXEC_META.planned; }
+
+  // Scientific verdict — what the evidence supports, shown only once meaningful.
+  var _VERDICT_META = {
+    'supported':    {color: '#16a34a', icon: '◆', label: 'Supported'},
+    'qualified':    {color: '#0d9488', icon: '◇', label: 'Qualified'},
+    'inconclusive': {color: '#64748b', icon: '◐', label: 'Inconclusive'},
+    'refuted':      {color: '#dc2626', icon: '✗', label: 'Refuted'},
+  };
+  // Legacy verdict values fold into the four canonical ones (ontology decision:
+  // an honest negative is a refuted verdict, mixed is inconclusive).
+  var _VERDICT_ALIASES = {
+    'supported': 'supported', 'qualified': 'qualified',
+    'inconclusive': 'inconclusive', 'refuted': 'refuted',
+    'honest-negative': 'refuted', 'honest_negative': 'refuted', 'mixed': 'inconclusive',
+  };
+  // Shown in the Verdict pill when a study carries no (derivable) verdict yet.
+  var _VERDICT_PENDING = {color: '#94a3b8', icon: '·', label: 'pending'};
+  // Second-pill descriptor for a PARKED study: it is not awaiting a verdict, it is
+  // deliberately deferred — so show "future direction", never "pending".
+  var _VERDICT_PARKED = {color: '#7c3aed', icon: '◴', label: 'future direction'};
+  var _TIER_META = {
+    'conceptual_demonstration': {pips: 1, label: 'demonstration'},
+    'mechanistic_prediction':   {pips: 2, label: 'mechanistic'},
+    'calibrated':               {pips: 3, label: 'calibrated'},
+  };
+  function _studyVerdict(s) {
+    s = s || {};
+    return _VERDICT_ALIASES[String(s.verdict || '').trim().toLowerCase()] || null;
+  }
+  function _verdictMeta(s) {
+    var v = _studyVerdict(s);
+    if (!v) return null;  // null → render the pending pill
+    // Engine-derived (not authored/Applied): same look, flagged with a "*".
+    return s && s.verdict_source === 'derived'
+      ? Object.assign({}, _VERDICT_META[v], {derived: true}) : _VERDICT_META[v];
+  }
+  // Honesty gate for the "Finds:" headline — the SINGLE source every graph card
+  // shares. A study may surface its claim/finding under "Finds:" ONLY when it has
+  // actually produced evidence:
+  //   • recorded structured findings[],  OR
+  //   • a completed execution (the study ran),  OR
+  //   • an engine-DERIVED verdict (graded from its tests, carries verdict_source
+  //     'derived').
+  // A bare authored `claim:` on a planned / proposed / running study is a
+  // forward-looking PREDICTION, not a finding, so it is withheld here and the row
+  // reads "pending evidence" (or "future direction" for a parked study). This is
+  // what keeps the graph honest: the headline reflects EVIDENCE, never a
+  // hypothesis an author wrote down before any run existed.
+  //
+  // NOTE on the soft edges (both authored, not graded): a study hand-set to
+  // execution 'completed' or `confidence: accepted` with no runs, and a study
+  // with a hand-authored (non-derived) verdict, both still pass this gate. That
+  // matches today's two-axis display (an authored verdict shows in the pill
+  // without the derived "*"), and is the deliberately-narrow fix for the reported
+  // bug (planned studies showing a claim). Tightening those to require graded
+  // backing is a separate, data-touching decision — see the sweep write-up.
+  function _studyHasEvidence(s) {
+    if (_asFindings(s && s.findings).length > 0) return true;
+    if (_execState(s) === 'completed') return true;
+    var vm = _verdictMeta(s);
+    return !!(vm && vm.derived);
+  }
+  // A rounded two-axis pill: glyph + (optionally) label, tinted by the axis color.
+  // When `axis` ('progress' | 'verdict') is passed the pill becomes CLICKABLE and
+  // opens the breakdown popover (same interrogation the standalone study page
+  // offers on its header markers) — the card loop stashes the breakdown data on
+  // the node as `node._axisData[axis]`, wired up after innerHTML is set.
+  function _aigPill(meta, title, cls, compact, axis) {
+    var clickCls = axis ? ' aig-axis-pill' : '';
+    var cursor   = axis ? 'cursor:pointer;' : '';
+    var attrs    = axis ? ' data-axis="' + axis + '" role="button" tabindex="0"' : '';
+    var ttl      = axis ? (title + ' — click for the full breakdown') : title;
+    return '<span class="' + cls + clickCls + '"' + attrs + ' title="' + ttl + '" ' +
+      'style="display:inline-flex;align-items:center;gap:3px;font-size:0.6em;font-weight:700;' +
+      'white-space:nowrap;border-radius:9999px;padding:1px 7px;' + cursor + 'color:' + meta.color + ';' +
+      'background:' + meta.color + '14;border:1px solid ' + meta.color + '40">' +
+      '<span style="font-size:1.1em;line-height:1">' + meta.icon + '</span>' +
+      (compact ? '' : _esc(meta.label)) + (meta.derived ? '<sup title="derived">*</sup>' : '') + '</span>';
+  }
+
+  // Honesty marker for a COMPLETED card whose input dependencies are not done.
+  // The execution badge reflects only THIS study's own run; the server
+  // (investigation_graph_views) sets `upstream_incomplete` to the member studies
+  // it builds on (interface inputs / prerequisites) that are not themselves
+  // completed. So a study reading "Completed" while one of those is still
+  // Planned/Running is only *provisionally* complete — flag it with an amber chip
+  // instead of letting the clean "Completed" badge imply the chain is finished.
+  function _aigUpstreamIncompleteChip(slugs, compact) {
+    slugs = slugs || [];
+    if (!slugs.length) return '';
+    var ttl = 'Provisional — this study reads "Completed", but ' + slugs.length +
+      (slugs.length === 1 ? ' study it builds on has' : ' studies it builds on have') +
+      ' not finished: ' + slugs.join(', ');
+    var c = '#b45309';  // amber-700
+    return '<span class="aig-upstream-incomplete" title="' + _esc(ttl) + '" ' +
+      'style="display:inline-flex;align-items:center;gap:3px;font-size:0.6em;font-weight:700;' +
+      'white-space:nowrap;border-radius:9999px;padding:1px 7px;color:' + c + ';' +
+      'background:' + c + '14;border:1px solid ' + c + '40">' +
+      '<span style="font-size:1.05em;line-height:1">⚠</span>' +
+      (compact ? '' : 'upstream incomplete') + '</span>';
+  }
+
+  // ── Clickable axis-marker breakdown (graph cards) ────────────────────────────
+  // Mirrors study-detail.js's header markers so the SAME information is one click
+  // away on a graph card's Progress / Verdict pill: the underlying lifecycle /
+  // verdict signals AND the study's findings in FULL (the card preview clamps the
+  // one-line claim; this is where the whole thing is readable). A single shared,
+  // viewport-fixed popover is filled on demand from the clicked card's stashed
+  // `_axisData` — no per-card hidden DOM across a canvas of many cards.
+  function _aigProgressRows(s) {
+    var rows = [];
+    [['status', s.status], ['simulation_status', s.simulation_status],
+     ['evaluation_status', s.evaluation_status], ['gate_status', s.gate_status],
+     ['confidence', s.confidence]].forEach(function (r) {
+      if (r[1] != null && String(r[1]).trim() !== '') rows.push([r[0], String(r[1])]);
+    });
+    return rows;
+  }
+  function _aigVerdictRows(s) {
+    var rows = [];
+    if (s.verdict) rows.push(['verdict', String(s.verdict)]);
+    if (s.report && s.report.verdict) rows.push(['report.verdict', String(s.report.verdict)]);
+    var cv = (s.derived || {}).conclusion_verdicts || {};
+    [['regression_compatibility', 'regression'], ['biological_validation', 'biology'],
+     ['explanatory_gain', 'insight']].forEach(function (t) {
+      var trk = cv[t[0]];
+      if (trk && trk.result) rows.push([t[1], String(trk.result)]);
+    });
+    if (s.confidence) rows.push(['confidence', String(s.confidence)]);
+    return rows;
+  }
+  function _aigAxisFindingsHtml(findings) {
+    var fs = _asFindings(findings);
+    if (!fs.length) return '';
+    var body = fs.map(function (f, i) {
+      var txt = (f && (f.statement || f.summary || f.id)) || '';
+      if (!txt) return '';
+      var st = f && f.status ? String(f.status).trim() : '';
+      return '<div style="margin-top:7px">' +
+        '<span style="color:#64748b;font-weight:600">finding ' + (i + 1) + '</span>' +
+        (st ? ' <span style="color:#94a3b8;font-size:0.9em">· ' + _esc(st) + '</span>' : '') +
+        '<div style="margin-top:2px;line-height:1.45;color:#1e293b">' +
+          _esc(String(txt).replace(/\s+/g, ' ').trim()) + '</div></div>';
+    }).join('');
+    return body
+      ? '<div style="margin-top:8px;border-top:1px solid #eef2f7;padding-top:6px">' +
+          '<div style="color:#475569;font-weight:700;font-size:0.95em">Finds</div>' + body + '</div>'
+      : '';
+  }
+  function _aigAxisPopoverEl() {
+    var el = document.getElementById('aig-axis-popover');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'aig-axis-popover';
+      el.setAttribute('role', 'dialog');
+      el.style.cssText = 'display:none;position:fixed;z-index:9999;min-width:240px;max-width:360px;' +
+        'max-height:min(62vh,460px);overflow:auto;background:#fff;border:1px solid #e2e8f0;' +
+        'border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.16);padding:10px 12px;' +
+        'font-size:0.8rem;line-height:1.45;color:#334155;text-align:left;font-weight:400';
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function _aigAxisPopoverHtml(d) {
+    var meta = d.meta;
+    var rowsHtml = d.rows.length
+      ? d.rows.map(function (r) {
+          return '<div style="display:flex;gap:8px;justify-content:space-between;margin-top:4px">' +
+            '<span style="color:#64748b">' + _esc(r[0]) + '</span>' +
+            '<span style="font-family:ui-monospace,monospace">' + _esc(r[1]) + '</span></div>';
+        }).join('')
+      : '<div style="color:#94a3b8;margin-top:4px">No further signals recorded.</div>';
+    return '<div style="font-weight:700;color:' + meta.color + '">' + meta.icon + ' ' +
+      _esc(d.label) + ': ' + _esc(meta.label) + '</div>' + rowsHtml + (d.findingsHtml || '');
+  }
+  var _aigAxisPopoverPill = null;   // the pill element whose popover is open
+  function _aigToggleAxisPopover(pill, node, axis) {
+    var el = _aigAxisPopoverEl();
+    var d = node._axisData && node._axisData[axis];
+    var isOpen = (_aigAxisPopoverPill === pill && el.style.display === 'block');
+    if (!d || isOpen) { el.style.display = 'none'; _aigAxisPopoverPill = null; return; }
+    el.innerHTML = _aigAxisPopoverHtml(d);
+    el.style.display = 'block';
+    var r = pill.getBoundingClientRect();
+    var w = el.offsetWidth, h = el.offsetHeight;
+    var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 10));
+    var top = r.bottom + 6;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);   // flip up if no room below
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    _aigAxisPopoverPill = pill;
+  }
+  if (typeof window !== 'undefined' && !window._aigAxisPopoverWired) {
+    window._aigAxisPopoverWired = true;
+    var _closeAxisPop = function () {
+      var el = document.getElementById('aig-axis-popover');
+      if (el) { el.style.display = 'none'; }
+      _aigAxisPopoverPill = null;
+    };
+    // Outside-click (capture, so it runs before the pill's own handler re-opens).
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      if (t.closest && (t.closest('.aig-axis-pill') || t.closest('#aig-axis-popover'))) return;
+      _closeAxisPop();
+    }, true);
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') _closeAxisPop(); });
+    // The canvas scrolls; a viewport-fixed popover would detach from its pill, so
+    // close it when the underlying canvas scrolls. BUT the popover is itself a
+    // scroll container (overflow:auto) for long finding lists — scrolling INSIDE
+    // it (wheel OR dragging its scrollbar) must NOT dismiss it. Capture-phase
+    // scroll listeners on window also receive scrolls from descendants, so guard
+    // on the event target: ignore scrolls originating in the popover.
+    window.addEventListener('scroll', function (ev) {
+      if (!_aigAxisPopoverPill) return;
+      var el = document.getElementById('aig-axis-popover');
+      if (el && ev.target && (ev.target === el || (el.contains && el.contains(ev.target)))) return;
+      _closeAxisPop();
+    }, true);
+  }
+
+  // Legacy single-axis status model — still used by the rail dot, the sidebar,
+  // and the iset summary table (surfaces outside the investigation graph). The
+  // graph itself now uses the two-axis _EXEC_META × _VERDICT_META above. Kept so
+  // those surfaces render unchanged; a later pass can migrate them too.
+  var _STATUS_META = {
+    Accepted:      {color: '#16a34a', icon: '✓', label: 'Accepted'},
+    Investigating: {color: '#ca8a04', icon: '◐', label: 'Investigating'},
+    Planned:       {color: '#2563eb', icon: '○', label: 'Planned'},
+    Blocked:       {color: '#64748b', icon: '⊘', label: 'Blocked'},
+    Refuted:       {color: '#dc2626', icon: '✗', label: 'Refuted'},
+    Parked:        {color: '#7c3aed', icon: '◴', label: 'Parked'},
+  };
+  function _studyStatusState(s) {
+    s = s || {};
+    var gate = String(s.gate_status || '').trim().toLowerCase();
+    if (gate === 'passed' || gate === 'pass' || gate === 'accepted') return 'Accepted';
+    if (gate === 'failed' || gate === 'failed_evaluation' || gate === 'refuted') return 'Refuted';
+    if (gate === 'blocked') return 'Blocked';
+    if (gate === 'partial' || gate === 'needs_calibration' || gate === 'in_progress') return 'Investigating';
+    var life = String(s.effective_status || s.status || '').trim().toLowerCase();
+    if (life.indexOf('blocked') !== -1) return 'Blocked';
+    if (life.indexOf('fail') !== -1 || life === 'invalid' || life === 'refuted') return 'Refuted';
+    // Parked (deferred future direction) — distinct from in-flight work; beats
+    // the lifecycle/confidence fallbacks below but not a terminal gate verdict.
+    if (s.parked === true || life === 'parked') return 'Parked';
+    var conf = String(s.confidence || '').trim();
+    if (_STATUS_META[conf]) return conf;
+    if (['complete', 'completed', 'ran', 'passed', 'evaluated', 'decided'].indexOf(life) >= 0) return 'Accepted';
+    if (['running', 'analyzing', 'in_progress'].indexOf(life) >= 0) return 'Investigating';
+    return 'Planned';
+  }
+  function _studyStatusMeta(s) { return _STATUS_META[_studyStatusState(s)] || _STATUS_META.Planned; }
+  function _studyTier(s) { s = s || {}; return _TIER_META[s.evidence_tier] ? s.evidence_tier : null; }
+  function _tierPipsHtml(s) {
+    var t = _studyTier(s); if (!t) return '';
+    var n = _TIER_META[t].pips, lab = _TIER_META[t].label, out = '';
+    for (var i = 0; i < 3; i++) out += '<span style="color:' + (i < n ? '#334155' : '#cbd5e1') + '">●</span>';
+    return '<span class="aig-tier-pips" title="evidence: ' + lab + '" ' +
+      'style="font-size:0.6em;letter-spacing:1px;margin-left:2px">' + out + '</span>';
+  }
+
   function _humanizeStudyName(slug) {
     var m = /^([a-z]+-\d+[a-z]*)-(.+)$/.exec(slug);
     if (!m) return {chip: '', title: String(slug).replace(/-/g, ' ')};
@@ -28,6 +376,16 @@
   // Investigation DAG band state
   // -------------------------------------------------------------------------
   var aigBand = 1;                 // 0=far, 1=mid, 2=near (default = current detail)
+  // Card-width scale — independent of the zoom band. Lets the viewer widen or
+  // narrow the study cards to read the Asks/Finds text as needed. Multiplies the
+  // band's cardW; persisted per viewer in localStorage.
+  var AIG_WIDTH_MIN = 0.7, AIG_WIDTH_MAX = 3.0;
+  var aigWidthScale = (function () {
+    try {
+      var v = parseFloat(localStorage.getItem('aig-width-scale'));
+      return (v >= AIG_WIDTH_MIN && v <= AIG_WIDTH_MAX) ? v : 1;
+    } catch (e) { return 1; }
+  })();
   var _lastDagArgs = null;         // [studies, chainsBySlug] for re-render on band change
 
   // Layer-4 pull-or-compute: per-study cached/compute status for the current
@@ -39,36 +397,103 @@
 
   // -------------------------------------------------------------------------
   // Investigation DAG orientation (LR = left-to-right, TB = top-to-bottom).
-  // Auto-picked per investigation shape (see chooseGraphOrientation in
-  // aig-graph.js) unless the user has manually toggled it, in which case the
-  // choice is persisted per-investigation in localStorage and wins over auto.
   // -------------------------------------------------------------------------
-  function _graphOrientationKey(name) {
-    return 'aig-orientation:' + (name || 'default');
-  }
-  function _getStoredGraphOrientation(name) {
-    try {
-      var v = window.localStorage.getItem(_graphOrientationKey(name));
-      if (v === 'LR' || v === 'TB') return v;
-    } catch (e) { /* private mode / no localStorage */ }
-    return null;
+  // MODEL: AUTO by default. The orientation ANALYSES THE GRAPH and fits it to the
+  // pane: it lays the graph's dominant axis (breadth vs depth) along the pane's
+  // long axis so the cards fill the space instead of cramming into one line.
+  //   • breadth-heavy graph (a gallery — many cards, ~1 depth):
+  //       wide pane (inline/top/bottom dock) → TB  (cards in a row along the top)
+  //       tall pane (left/right dock)         → LR  (cards in a column)
+  //   • depth-heavy graph (a dependency chain):
+  //       wide pane → LR  (chain flows left→right)
+  //       tall pane → TB  (chain flows top→down)
+  // So the dock side only sets the pane's long axis; the graph shape decides which
+  // axis the cards spread along. (See _aigAutoOrient for the full table.)
+  // Auto is (re)applied on the INITIAL render AND on EVERY dock-position switch —
+  // the dock switch itself IS the "reset to auto", so there is no separate auto
+  // button. The ⇄/⇅ LAYOUT buttons are a TRANSIENT manual override that holds only
+  // within the current dock state (it survives zoom/band re-renders); the next
+  // dock switch clears it and re-autos. The manual choice is in-memory, not
+  // persisted — a reload re-autos too.
+  var _aigManualOrient = null;   // 'LR' | 'TB' manual override for the current dock, else null
+  var _aigUserLayout = false;    // true while a manual override is in effect (drives the toggle UI)
+  // Snap moved studies back into place: drop the saved manual drag POSITIONS so the next re-render
+  // re-aligns every card by the clean auto-layout. Card size (aigWidthScale) and zoom (aigZoom) are
+  // left untouched — only positions reset. This clears a POSITION override, NOT orientation (which
+  // stays in-memory in _aigManualOrient and is never persisted) — kept out of the orientation setters
+  // so they remain storage-free.
+  function _aigSnapPositionsToLayout() {
+    try { if (_aigPosKey) localStorage.removeItem(_aigPosKey); } catch (e) { /* ignore */ }
   }
   function _setGraphOrientation(o) {
     if (o !== 'LR' && o !== 'TB') return;
-    try { window.localStorage.setItem(_graphOrientationKey(window._currentIset), o); } catch (e) { /* ignore */ }
+    _aigManualOrient = o;        // transient manual override — holds until the next dock switch
+    _aigUserLayout = true;
+    // The alignment buttons also snap moved studies back into the clean auto-layout for the chosen
+    // orientation (position reset only — see _aigSnapPositionsToLayout).
+    _aigSnapPositionsToLayout();
     if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
   }
   window._setGraphOrientation = _setGraphOrientation;
+  // Clear the manual override → back to the aspect-derived auto. Called on dock
+  // close (return to inline) and reused by the dock-switch re-auto below.
   function _resetGraphOrientation() {
-    try { window.localStorage.removeItem(_graphOrientationKey(window._currentIset)); } catch (e) { /* ignore */ }
+    _aigManualOrient = null;
+    _aigUserLayout = false;
+    _aigSnapPositionsToLayout();  // snap moved studies back to auto-layout (position reset only)
     if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
   }
   window._resetGraphOrientation = _resetGraphOrientation;
-  // Reflect the active/override state on the toggle control, if present.
+  // A dock-position switch RE-AUTOS the orientation: clear any transient manual
+  // override so the aspect-derived default (computed in the render from the new
+  // dock side) applies. The `o` arg is advisory — the render recomputes from the
+  // live dock aspect — so a stale value can't fight the measured layout.
+  function _setGraphOrientationForDock(o) {
+    _aigManualOrient = null;
+    _aigUserLayout = false;
+    if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
+  }
+  window._setGraphOrientationForDock = _setGraphOrientationForDock;
+  // The aspect-derived AUTO direction for the current placement (from the inline
+  // container aspect). Returns null when nothing can be measured (caller falls
+  // back to the shape heuristic).
+  function _aigAutoOrient(depthCounts) {
+    // STEP 1 — the pane's LONG axis: is the available area wide (horizontal) or
+    // tall (vertical)? From the inline container's measured aspect.
+    var wide = null;
+    var fsEl = document.getElementById('investigation-dag-fs');
+    if (fsEl) {
+      var r = fsEl.getBoundingClientRect();
+      var availW = r.width || fsEl.clientWidth || 0;
+      var availH = Math.max(0, (window.innerHeight || 900) - r.top);
+      if (availW > 1 && availH > 1) wide = availW >= availH;
+    }
+    if (wide === null) return null;   // unmeasurable → caller falls back to the shape heuristic
+
+    // STEP 2 — the graph's SHAPE: breadth-heavy (gallery-like — many cards at few
+    // depths, i.e. a wide row of independent studies) vs depth-heavy (chain-like —
+    // a long dependency column). `depthCounts` maps depth level → node count.
+    var counts = depthCounts || {};
+    var levels = Object.keys(counts);
+    var maxDepth = levels.length || 1;                  // how DEEP (number of dependency levels)
+    var maxBreadth = 0;                                 // how WIDE (most cards at any one level)
+    levels.forEach(function (d) { var n = counts[d] || 0; if (n > maxBreadth) maxBreadth = n; });
+    var breadthHeavy = maxBreadth > maxDepth;
+
+    // STEP 3 — lay the graph's DOMINANT axis along the pane's LONG axis, so the
+    // cards fill the space instead of cramming into a single line. In this
+    // layout TB spreads same-depth cards HORIZONTALLY (a row) and stacks depth
+    // vertically; LR is the opposite.
+    //   breadth-heavy + wide pane → breadth horizontal → TB  (a row of cards along the top)
+    //   breadth-heavy + tall pane → breadth vertical   → LR  (a column — fits a side dock)
+    //   depth-heavy  + wide pane  → depth horizontal    → LR  (a chain flowing left→right)
+    //   depth-heavy  + tall pane  → depth vertical      → TB  (a chain flowing top→down)
+    return wide ? (breadthHeavy ? 'TB' : 'LR') : (breadthHeavy ? 'LR' : 'TB');
+  }
+  // Reflect the active (LR/TB) state on the toggle control, if present.
   function _syncGraphOrientToggleUI(orient, isOverride) {
     var lrBtn = document.getElementById('aig-orient-lr');
     var tbBtn = document.getElementById('aig-orient-tb');
-    var autoBtn = document.getElementById('aig-orient-auto');
     function _mark(btn, active) {
       if (!btn) return;
       btn.style.background = active ? '#e0e7ff' : 'transparent';
@@ -78,32 +503,86 @@
     }
     _mark(lrBtn, orient === 'LR');
     _mark(tbBtn, orient === 'TB');
-    if (autoBtn) autoBtn.style.visibility = isOverride ? 'visible' : 'hidden';
   }
 
   // -------------------------------------------------------------------------
   // Generic modal helpers
   // -------------------------------------------------------------------------
 
+  // Accessibility (issue #1618): remember what had focus before a dialog opened
+  // so it can be restored on close, and move focus into the dialog on open.
+  var _modalReturnFocus = null;
+
+  function _focusFirstInModal(el) {
+    // Prefer the first real text field (so you can type immediately — the
+    // audit's "focus stays on the page body" finding); fall back to any
+    // focusable control, then the dialog box itself.
+    var field = el.querySelector(
+      "input:not([type=hidden]):not([disabled]),textarea:not([disabled]),select:not([disabled])"
+    );
+    var target = field
+      || el.querySelector("button:not([disabled]),[href],[tabindex]:not([tabindex='-1'])")
+      || el.querySelector(".modal-box")
+      || el;
+    if (target) { try { target.focus(); } catch (e) { /* ignore */ } }
+  }
+
   function openModal(id) {
     var el = document.getElementById(id);
-    if (el) el.style.display = "flex";
+    if (!el) return;
+    _modalReturnFocus = document.activeElement;
+    el.style.display = "flex";
+    // Mark the dialog box for assistive tech and label it from its heading.
+    var box = el.querySelector(".modal-box") || el;
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    var heading = el.querySelector("h1,h2,h3,h4");
+    if (heading) {
+      if (!heading.id) heading.id = id + "-title";
+      box.setAttribute("aria-labelledby", heading.id);
+    }
+    _focusFirstInModal(el);
+  }
+
+  function _dismissModalEl(el) {
+    if (!el) return;
+    el.style.display = "none";
+    // Clear inline errors.
+    var errEl = el.querySelector(".form-error");
+    if (errEl) errEl.textContent = "";
+    // Restore focus to whatever held it before the dialog opened.
+    if (_modalReturnFocus && typeof _modalReturnFocus.focus === "function") {
+      try { _modalReturnFocus.focus(); } catch (e) { /* ignore */ }
+    }
+    _modalReturnFocus = null;
   }
 
   function closeModal(id) {
-    var el = document.getElementById(id);
-    if (el) {
-      el.style.display = "none";
-      // Clear inline errors.
-      var errEl = el.querySelector(".form-error");
-      if (errEl) errEl.textContent = "";
-    }
+    _dismissModalEl(document.getElementById(id));
   }
+
+  // Esc closes the top-most open dialog (audit: "Escape doesn't close them").
+  // No-op when no modal overlay is visible, so it never fights native controls
+  // or the inline-edit editor's own Esc-to-cancel.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" && e.keyCode !== 27) return;
+    var overlays = document.querySelectorAll(".modal-overlay");
+    for (var i = overlays.length - 1; i >= 0; i--) {
+      var o = overlays[i];
+      try {
+        if (getComputedStyle(o).display !== "none") {
+          _dismissModalEl(o);
+          e.preventDefault();
+          break;
+        }
+      } catch (err) { /* ignore */ }
+    }
+  });
 
   // Close modals when clicking the overlay background.
   document.addEventListener("click", function (e) {
     if (e.target && e.target.classList.contains("modal-overlay")) {
-      e.target.style.display = "none";
+      _dismissModalEl(e.target);
     }
   });
 
@@ -168,6 +647,13 @@
       window._ceLastRunId = ev.data.simulation_id || null;
       var bar = document.getElementById('ce-post-run-bar');
       if (bar) bar.style.display = 'flex';
+      // A just-completed run should appear in the Runs tab right away — without a
+      // manual reload or waiting the ~100s remote fetch. Re-pull the sim index: the
+      // Phase-1 local fetch picks up the new .pbg/composite-runs.db row fast
+      // (including a Cloud run's save_metadata row). The backed-off remote fetch
+      // (_maybeLoadRemoteSims) is not re-triggered, so this stays cheap.
+      if (typeof window._initSimulations === 'function') window._initSimulations(true);
+      if (typeof window._loadStudySims === 'function') window._loadStudySims(true);
     }
   });
 
@@ -291,7 +777,17 @@
     // '/studies/<name>' 404s there. Address the shell file explicitly in snapshot
     // mode. (The live server's /studies/<name> route is unaffected: mode is not
     // 'snapshot' there.)
-    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') href += '/index.html';
+    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') return href + '/index.html';
+    // The Study panel loads this href in an IFRAME — a plain document navigation
+    // that cannot send the X-VW-Session header, so under session-per-tab it would
+    // fall back to the browser-wide vw_session COOKIE, which another tab may have
+    // re-pointed → the iframe resolves to the WRONG workspace and 404s (the blank
+    // study panel). Carry this tab's own session id on the URL so the navigation
+    // resolves the right workspace without touching the shared cookie.
+    try {
+      var sid = window.vivSession && window.vivSession.ensureId && window.vivSession.ensureId();
+      if (sid) href += (href.indexOf('?') >= 0 ? '&' : '?') + 'vw_session=' + encodeURIComponent(sid);
+    } catch (e) { /* no session module (tests) — the cookie fallback still applies */ }
     return href;
   }
   window._studyHref = _studyHref;
@@ -318,12 +814,16 @@
         var pr = panel.getBoundingClientRect(), fr = frame.getBoundingClientRect();
         chrome = Math.max(0, Math.round(fr.top - pr.top));   // the embed's own header
       }
-      var h = Math.max(minH || 480, Math.round(window.innerHeight - chrome - 24));
+      // a bottom-docked AI panel takes height from the pane (published as --viv-ai-bottom)
+      var aiBottom = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--viv-ai-bottom')) || 0;
+      var h = Math.max(minH || 480, Math.round(window.innerHeight - chrome - 24 - aiBottom));
       frame.style.height = h + 'px';
     };
     fit();
     if (!frame._fitBound) {
       window.addEventListener('resize', fit);
+      window.addEventListener('viv:ai-layout', fit);      // the AI panel docked/undocked/resized
+      window.addEventListener('viv:panel-layout', fit);   // any dockable panel (chat OR code) changed
       frame._fitBound = true;
     }
   }
@@ -398,10 +898,37 @@
       try {
         var doc = frame.contentDocument;
         if (doc && doc.body && window.ResizeObserver && !frame._roFit) {
-          frame._roFit = new ResizeObserver(function () { fit(true); });
+          // Debounce the refit. A CONTINUOUS container resize — e.g. dragging the
+          // left rail, which reflows the content width every frame — would otherwise
+          // run fit() (a height:0 + scrollHeight measure + scroll-restore, i.e. two
+          // forced iframe reflows) on EVERY frame for EVERY visible embed, which is
+          // what makes the rail drag stutter. Coalesce to one fit ~80ms after the
+          // size settles; late async growth is still covered by the catch-up poll.
+          var _roFitT = 0;
+          frame._roFit = new ResizeObserver(function () {
+            if (_roFitT) clearTimeout(_roFitT);
+            _roFitT = setTimeout(function () { _roFitT = 0; fit(true); }, 80);
+          });
           frame._roFit.observe(doc.body);
+          // Observe documentElement too: a tab switch / async chart render can
+          // grow the document without changing body's observed box, so a
+          // body-only observer misses it and the porthole keeps its own
+          // scrollbar (the middle of the nested-scrollbar bug).
+          if (doc.documentElement) frame._roFit.observe(doc.documentElement);
         }
       } catch (_) { /* cross-origin */ }
+      // Bounded catch-up (~8s): the observer above can still miss content that
+      // grows well after load (lazy figure iframes finishing their own resize).
+      // Poll a refit so the porthole reaches full content height. Skipped while
+      // the landing scroll is active so it can't cancel the scroll-to-study.
+      if (frame._catchupTimer) { clearInterval(frame._catchupTimer); }
+      var _ticks = 0;
+      frame._catchupTimer = setInterval(function () {
+        if (!frame.isConnected) { clearInterval(frame._catchupTimer); frame._catchupTimer = null; return; }
+        if (window._embedLandingUntil && Date.now() < window._embedLandingUntil) return;
+        fit(false);
+        if (++_ticks >= 16) { clearInterval(frame._catchupTimer); frame._catchupTimer = null; }
+      }, 500);
     };
     frame.addEventListener('load', onload);
     try {
@@ -512,16 +1039,21 @@
   window._closeStudyEmbedded = _closeStudyEmbedded;
 
   // -------------------------------------------------------------------------
-  // UI feature flags (ui.composite_view)
+  // UI feature flags (ui.composite_view, ui.auto_results)
   // -------------------------------------------------------------------------
   window._uiConfig = null;
-  fetch('/api/ui-config').then(function(r) { return r.json(); }).then(function(cfg) {
+  // Guard the body parse: /api/ui-config is a LIVE-server endpoint not baked into
+  // the static snapshot, so it 404s there with an HTML page. Without the r.ok check
+  // a `.json()` on that HTML throws an UNCAUGHT SyntaxError rejection (no .catch),
+  // which cascades and leaves the UI half-wired in published bundles. Degrade to {}.
+  apiFetch('GET', '/api/ui-config').then(function(r) { return r && r.ok ? r.json() : null; }).then(function(cfg) {
     window._uiConfig = cfg || {};
     // Read-only / remote-only mode: hide authoring controls (.js-authoring) via
     // CSS; the Source panel reads this flag at render time to go remote-only.
     if (window._uiConfig.readonly) document.body.classList.add('readonly');
     _applyCompositeViewMode();
-  });
+    _applyAutoResultsCheckbox();
+  }).catch(function () { /* snapshot / offline: ui-config unavailable — use defaults */ });
 
   function _applyCompositeViewMode() {
     var cfg = window._uiConfig || {};
@@ -538,6 +1070,39 @@
     }
   }
   window._applyCompositeViewMode = _applyCompositeViewMode;
+
+  // Composite loom viewer chrome: a default-on checkbox mirroring the
+  // workspace's ui.auto_results setting (Task 7 — gates whether a composite
+  // run auto-runs its declared analyses/visualizations). Default checked when
+  // unset (cfg.auto_results !== false), matching build_ui_config's default.
+  function _applyAutoResultsCheckbox() {
+    var cfg = window._uiConfig || {};
+    var cb = document.getElementById('ui-auto-results-cb');
+    if (!cb) return;
+    cb.checked = cfg.auto_results !== false;
+  }
+  window._applyAutoResultsCheckbox = _applyAutoResultsCheckbox;
+
+  // Checkbox onchange handler: POST the new value to the settings endpoint.
+  // This is a mirror, not the source of truth — workspace.yaml stays that.
+  function _setAutoResults(checked) {
+    var cb = document.getElementById('ui-auto-results-cb');
+    apiFetch('POST', '/api/ui-config', { auto_results: !!checked }).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function() {
+      window._uiConfig = window._uiConfig || {};
+      window._uiConfig.auto_results = !!checked;
+    }).catch(function(err) {
+      // Revert the checkbox on failure so it doesn't silently drift from the
+      // persisted workspace setting.
+      if (cb) cb.checked = !checked;
+      if (typeof console !== 'undefined' && console.error) {
+        console.error('Failed to persist ui.auto_results:', err);
+      }
+    });
+  }
+  window._setAutoResults = _setAutoResults;
 
   // -------------------------------------------------------------------------
   // Form submission helper
@@ -561,11 +1126,7 @@
 
     var data = dataFn ? dataFn(form) : _formToObj(form);
 
-    fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    })
+    apiFetch('POST', endpoint, data)
       .then(function (res) {
         return res.json().then(function (json) {
           return { ok: res.ok, status: res.status, json: json };
@@ -587,7 +1148,7 @@
         if (next) msg += "\n\nNext terminal step:\n  " + next;
         if (note) msg += "\n\n" + note;
         // Re-render then reload (strip updates on reload).
-        fetch("/api/render", { method: "POST" }).finally(function () {
+        apiFetch('POST', "/api/render").finally(function () {
           alert(msg);
           location.reload();
         });
@@ -614,11 +1175,7 @@
   }
 
   function _postPhaseAction(endpoint, data) {
-    fetch("/api/" + endpoint, {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(data),
-    })
+    apiFetch('POST', "/api/" + endpoint, data)
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], json = parts[1];
@@ -627,7 +1184,7 @@
           return;
         }
         var msg = "Done! Branch: " + (json.branch || "?");
-        fetch("/api/render", {method: "POST"}).finally(function() {
+        apiFetch('POST', "/api/render").finally(function() {
           _refreshGitStatus();
           alert(msg);
           location.reload();
@@ -642,14 +1199,17 @@
   // -------------------------------------------------------------------------
 
   function _switchPage(pageId) {
-    pageId = pageId || 'workspace-inputs';
+    pageId = pageId || 'resources';
+    // Back-compat: the former "Inputs" page (#workspace-inputs) was merged into
+    // the unified "Resources" tab. Old hashes/links resolve to it.
+    if (pageId === 'workspace-inputs') pageId = 'resources';
     // Snapshot mode: redirect authoring-only tabs to the investigations view.
     // composite-explore needs live composite resolution (build_core) which is
     // unavailable in a static bundle → redirect to simulation-setup (composites list).
     if (document.body.classList.contains('snapshot')) {
       // 'github' (Source page) IS available in snapshot now — it's the published
-      // workspace switcher (repo navigator + Sync-to-local). Only 'studies'
-      // (the legacy flat list) redirects to the investigations view.
+      // workspace switcher (repo navigator + Sync-to-local). 'studies' (the legacy
+      // flat list) redirects to the investigations view.
       if (pageId === 'studies') {
         pageId = 'investigations';
       }
@@ -661,19 +1221,22 @@
     if (page) page.classList.add('active');
     if (link) link.classList.add('active');
     // Load the faceted Market on switch, and the build_core() registry on
-    // Modules / Simulation Setup / Visualizations.
+    // Modules / Simulation Setup.
     if (pageId === 'market') {
       _loadMarket();
     }
-    if (pageId === 'modules' || pageId === 'simulation-setup' || pageId === 'visualizations') {
+    if (pageId === 'modules' || pageId === 'simulation-setup') {
       if (!window._registryLoaded) {
         window._registryLoaded = true;
         _loadRegistry(false);
       }
     }
-    // Analyses page: always refresh from /api/visualization-classes on navigate.
-    if (pageId === 'visualizations') {
-      _loadAnalysesPage();
+    // Resources page: one scrolling page — Datasets / References / Expert docs
+    // (/api/inputs) + the structured science sections (/api/structured-resources).
+    // _loadResources fetches the manifest, renders the science gallery, and then
+    // (re)renders the inputs so paper-references fold into the References list.
+    if (pageId === 'resources') {
+      _loadResources();
     }
     // Branch page: render the Source (Scope Local/Remote, repo, branch) section on
     // every navigation, so it's populated from the first visit instead of relying
@@ -719,9 +1282,6 @@
       if (typeof _closeInvestigationDetail === 'function') _closeInvestigationDetail();
       _loadInvestigationSets();
     }
-    if (pageId === 'workspace-inputs') {
-      _loadInputs();
-    }
     if (pageId === 'audit' && typeof window._loadAudit === 'function') {
       _loadAudit();
     }
@@ -735,8 +1295,8 @@
     if (focus) {
       var _snapshot = document.body.classList.contains('snapshot');
       var validPages = _snapshot
-        ? ['workspace-inputs', 'simulation-setup', 'modules', 'market', 'investigations', 'simulations', 'visualizations', 'audit', 'composite-explore', 'github', 'about']
-        : ['workspace-inputs', 'simulation-setup', 'visualizations', 'modules', 'market', 'investigations', 'studies', 'simulations', 'audit', 'composite-explore', 'github', 'about'];
+        ? ['workspace-inputs', 'simulation-setup', 'modules', 'market', 'investigations', 'simulations', 'resources', 'audit', 'composite-explore', 'github', 'about']
+        : ['workspace-inputs', 'simulation-setup', 'resources', 'modules', 'market', 'investigations', 'studies', 'simulations', 'audit', 'composite-explore', 'github', 'about'];
       if (validPages.indexOf(focus) >= 0) {
         document.body.classList.add('focus-mode', 'focus-' + focus);
         _switchPage(focus);
@@ -767,9 +1327,14 @@
         var h = (window.location.hash || '').replace(/^#/, '');
         var _snap = document.body.classList.contains('snapshot');
         var validPages = _snap
-          ? ['workspace-inputs', 'modules', 'market', 'simulation-setup', 'investigations', 'simulations', 'visualizations', 'audit', 'composite-explore', 'github', 'about']
-          : ['workspace-inputs', 'modules', 'market', 'simulation-setup', 'visualizations', 'investigations', 'studies', 'simulations', 'audit', 'composite-explore', 'github', 'about'];
-        _switchPage(validPages.indexOf(h) >= 0 ? h : 'workspace-inputs');
+          ? ['workspace-inputs', 'modules', 'market', 'simulation-setup', 'investigations', 'simulations', 'resources', 'audit', 'composite-explore', 'github', 'about']
+          : ['workspace-inputs', 'modules', 'market', 'simulation-setup', 'resources', 'investigations', 'studies', 'simulations', 'audit', 'composite-explore', 'github', 'about'];
+        // Page-mode plugins register their page id here (plugin-loader.js makePageView),
+        // so #plugin-<id> is a valid hash instead of falling back to investigations.
+        validPages = validPages.concat(window.__vivPluginPages || []);
+        // Default landing view is Studies (the #investigations page) when there's
+        // no (or an unknown) hash.
+        _switchPage(validPages.indexOf(h) >= 0 ? h : 'investigations');
       }
       window.addEventListener('hashchange', fromHash);
       fromHash();
@@ -808,6 +1373,23 @@
       };
       setTimeout(attemptOpen, 50);
     }
+
+    // ?study=<slug> → auto-open that study's detail view (mirrors ?investigation=;
+    // the hub's /<ws>/studies/<slug> pretty path redirects here). The retry covers
+    // the race where page-studies / the study list isn't mounted yet.
+    var qStudy = new URLSearchParams(window.location.search).get('study');
+    if (qStudy) {
+      if (!focusedPage) _switchPage('studies');
+      var sTries = 0;
+      var attemptOpenStudy = function() {
+        if (document.getElementById('study-detail-panel') && typeof _openStudyEmbedded === 'function') {
+          _openStudyEmbedded(qStudy);
+        } else if (sTries++ < 20) {
+          setTimeout(attemptOpenStudy, 100);
+        }
+      };
+      setTimeout(attemptOpenStudy, 50);
+    }
   }
 
   window._switchPage = _switchPage;
@@ -836,43 +1418,23 @@
   function _loadInputs() {
     var el = document.getElementById('inputs-api-render');
     if (!el) return;
-    el.innerHTML = '<p class="muted" style="font-style:italic">Loading inputs…</p>';
-    // Prefer the Sources-page picker selection over the git-branch-current slug.
-    var _slug = window._inputsSelectedSlug || window._currentIsetSlug || '';
+    el.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading resources…') : '<p class="muted" style="font-style:italic">Loading resources…</p>';
+    // One repo-wide resource set: always load the global inputs (no slug). The
+    // server folds every investigation's declared resources into this block.
     var _pInputs = window.DataSource
-      ? window.DataSource.loadInputs(_slug)
-      : (function() {
-          var _url = '/api/inputs' + (_slug ? ('?investigation=' + encodeURIComponent(_slug)) : '');
-          return fetch(_url).then(function(r) { return r.json(); });
-        })();
-    // Also load the investigation list so the panel can offer a picker when no
-    // investigation is branch-current — the user chooses which investigation to
-    // load sources INTO (its own sources, not the repo-wide shared sources).
-    var _pList = fetch(_api('/api/investigation-summaries'))
-      .then(function(r) { return r.json(); })
-      .then(function(d) { return (d && d.investigations) || []; })
-      .catch(function() { return []; });
-    Promise.all([_pInputs, _pList])
-      .then(function (arr) {
-        var data = arr[0] || {};
-        data._investigations = arr[1] || [];
-        _renderInputs(el, data);
+      ? window.DataSource.loadInputs('')
+      : fetch('/api/inputs').then(function(r) { return r.json(); });
+    _pInputs
+      .then(function (data) {
+        _renderInputs(el, data || {});
       })
       .catch(function (err) {
-        el.innerHTML = '<p style="color:#c00">Could not load inputs: ' +
+        el.innerHTML = '<p style="color:#c00">Could not load resources: ' +
           _esc(String(err)) +
           ' <button class="action-btn" onclick="_loadInputs()">Retry</button></p>';
       });
   }
   window._loadInputs = _loadInputs;
-
-  // Sources-page investigation picker: set the selected slug and reload so the
-  // panel shows that investigation's sources + investigation-scoped +Add buttons.
-  function _inputsSelectInvestigation(slug) {
-    window._inputsSelectedSlug = slug || '';
-    _loadInputs();
-  }
-  window._inputsSelectInvestigation = _inputsSelectInvestigation;
 
   // A reference entry is either a bare bib key (investigation.references) or a
   // parsed bib-entry dict (global.references). Normalize to a display label.
@@ -884,6 +1446,36 @@
 
   function _inputsNone() {
     return '<p class="muted" style="font-style:italic;margin:4px 0">none</p>';
+  }
+
+  // "Cited by" chips: one pill per study that cites this resource, linking to
+  // the study page (snapshot-safe via _studyHref). cited_by is
+  // [{slug, title, investigation}], attached server-side by build_inputs from
+  // the studies' `cites:` fields. Returns '' when nothing cites the resource.
+  function _inputsCitedByHtml(citedBy) {
+    if (!citedBy || !citedBy.length) return '';
+    var chips = citedBy.map(function (c) {
+      c = c || {};
+      var slug = c.slug || c.name || '';
+      if (!slug) return '';
+      var label = c.title || c.slug || slug;
+      var href = (typeof _studyHref === 'function')
+        ? _studyHref(slug) : ('/studies/' + encodeURIComponent(slug));
+      // Open IN the workbench (keeps the left menu + SPA chrome) via the shared
+      // study router, exactly like the Studies rail. The real href is kept as a
+      // graceful fallback (middle-click / router missing / no-JS).
+      return '<a href="' + _esc(href) + '" ' +
+        'onclick="if(window._openStudyEmbeddedNewTab){_openStudyEmbeddedNewTab(\'' +
+        _esc(slug) + '\');return false;}" ' +
+        'title="Open study in workbench: ' + _esc(label) + '" ' +
+        'style="display:inline-block;font-size:0.68em;line-height:1.4;padding:0 7px;' +
+        'margin:0 3px 2px 0;border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;' +
+        'border-radius:9px;text-decoration:none">' + _esc(label) + '</a>';
+    }).join('');
+    if (!chips) return '';
+    return '<div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:baseline">' +
+      '<span class="muted" style="font-size:0.65em;margin-right:5px;letter-spacing:0.02em;' +
+      'text-transform:uppercase">Cited by</span>' + chips + '</div>';
   }
 
   // A download link to a workspace-relative path.
@@ -906,6 +1498,85 @@
       _esc(label || 'Download') + '</a>';
   }
 
+  // The file URL for a workspace-relative path — same resolution as the download
+  // link (snapshot → GitHub raw base; live → '/' + path), but WITHOUT the download
+  // attribute, so it can be viewed inline.
+  function _inputsFileUrl(path) {
+    var cfg = window.__DASH_CONFIG__ || {};
+    var rel = String(path || '').replace(/^\/+/, '');
+    return (cfg.mode === 'snapshot' && cfg.inputsDownloadBase)
+      ? String(cfg.inputsDownloadBase).replace(/\/+$/, '') + '/' + rel
+      : '/' + rel;
+  }
+
+  // A "View" button that opens the file in an in-page modal (args URL-encoded so
+  // quotes/HTML in names never break the inline handler).
+  function _inputsViewBtn(path, name) {
+    if (!path) return '';
+    var u = encodeURIComponent(_inputsFileUrl(path));
+    var n = encodeURIComponent(String(name || path));
+    return '<button class="action-btn" style="font-size:0.8em;padding:1px 8px;' +
+      'margin-right:5px" onclick="_viewResource(\'' + u + '\',\'' + n + '\')">👁 View</button>';
+  }
+
+  // Extensions we can render inline as text; PDFs go in an <iframe>; anything else
+  // falls back to Download / open-in-new-tab.
+  var _RES_TEXT_EXT = ['xml', 'sbml', 'ant', 'txt', 'json', 'csv', 'tsv', 'bib',
+    'md', 'yaml', 'yml', 'html', 'log', 'py', 'r', 'csl'];
+
+  window._viewResource = function (encUrl, encName) {
+    _openResourceModal(decodeURIComponent(encUrl), decodeURIComponent(encName));
+  };
+
+  function _openResourceModal(url, name) {
+    var d = document;
+    var ext = (String(name || url).split('.').pop() || '').toLowerCase();
+    // raw.githubusercontent.com sends `access-control-allow-origin: *`; the snapshot's
+    // github.com/<o>/<r>/raw/<ref>/<path> base 302-redirects there but drops CORS on
+    // the redirect, so a cross-origin fetch/embed of it fails ("Load failed"). Hit the
+    // raw host directly. (Download / New-tab keep the original url — navigation needs no CORS.)
+    var srcUrl = String(url).replace(
+      /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/raw\/(.+)$/,
+      'https://raw.githubusercontent.com/$1/$2/$3');
+    var overlay = d.createElement('div');
+    overlay.className = 'res-view-overlay';
+    var close = function () { if (overlay.parentNode) d.body.removeChild(overlay); d.removeEventListener('keydown', onKey); };
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+
+    var head = '<div class="res-view-head"><strong class="res-view-title">' + _esc(name) + '</strong>' +
+      '<span style="flex:1"></span>' +
+      '<a class="action-btn" href="' + _esc(url) + '" download style="text-decoration:none">⬇ Download</a>' +
+      '<a class="action-btn" href="' + _esc(url) + '" target="_blank" rel="noopener" style="text-decoration:none">↗ New tab</a>' +
+      '<button class="action-btn res-view-close" title="Close (Esc)">✕</button></div>';
+    var body;
+    if (ext === 'pdf') {
+      body = '<iframe class="res-view-frame" src="' + _esc(srcUrl) + '" title="' + _esc(name) + '"></iframe>';
+    } else if (_RES_TEXT_EXT.indexOf(ext) !== -1) {
+      body = '<pre class="res-view-pre">Loading…</pre>';
+    } else {
+      body = '<div class="res-view-note">No inline preview for <code>.' + _esc(ext) +
+        '</code> — use Download or open in a new tab.</div>';
+    }
+    var panel = d.createElement('div');
+    panel.className = 'res-view-panel';
+    panel.innerHTML = head + '<div class="res-view-body">' + body + '</div>';
+    overlay.appendChild(panel);
+    d.body.appendChild(overlay);
+    panel.querySelector('.res-view-close').addEventListener('click', close);
+    d.addEventListener('keydown', onKey);
+
+    if (_RES_TEXT_EXT.indexOf(ext) !== -1) {
+      var pre = panel.querySelector('.res-view-pre');
+      fetch(srcUrl).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+        .then(function (t) { pre.textContent = t; })
+        .catch(function (err) {
+          pre.textContent = 'Could not load this file in the browser (' + err.message +
+            '). Use Download or “New tab”.';
+        });
+    }
+  }
+
   // Render a datasets list (name + path + download) as a compact table, or a
   // "none" line.
   function _inputsDatasetsHtml(datasets) {
@@ -915,11 +1586,12 @@
       var name = _esc(ds.name || ds.path || '(unnamed)');
       var path = ds.path || '';
       var src = ds.path || ds.url || '';
+      var view = path ? _inputsViewBtn(path, ds.name || ds.path) : '';
       var dl = path ? _inputsDownloadLink(path, 'Download') :
         (ds.url ? '<a href="' + _esc(ds.url) + '" target="_blank" rel="noopener" ' +
           'class="action-btn" style="font-size:0.8em;padding:1px 8px;text-decoration:none">↗ Source</a>' : '');
-      return '<tr><td><code>' + name + '</code></td><td><small class="muted">' +
-        _esc(src) + '</small></td><td style="text-align:right">' + dl + '</td></tr>';
+      return '<tr class="res-item"><td><code>' + name + '</code></td><td><small class="muted">' +
+        _esc(src) + '</small></td><td style="text-align:right;white-space:nowrap">' + view + dl + '</td></tr>';
     }).join('');
     return '<table><thead><tr><th>Name</th><th>Source</th><th></th></tr></thead><tbody>' +
       rows + '</tbody></table>';
@@ -931,7 +1603,10 @@
   // references. Unmatched bare keys render as a labeled stub.
   function _inputsRefsHtml(refs) {
     if (!refs || !refs.length) return _inputsNone();
-    return '<div style="display:flex;flex-direction:column;gap:10px">' +
+    // Dense scannable list: thin dividers between rows instead of tall bordered
+    // cards with gaps, so many more references fit per screen.
+    return '<div class="res-reflist" style="display:flex;flex-direction:column;' +
+      'border-top:1px solid #e2e8f0">' +
       refs.map(_inputsRefCardHtml).join('') + '</div>';
   }
 
@@ -941,7 +1616,7 @@
     var key = ref.key || ref.bib_key || '';
 
     if (ref._unmatched) {
-      return '<div style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px">' +
+      return '<div class="res-item" style="border-bottom:1px solid #e2e8f0;padding:5px 2px">' +
         '<code>' + _esc(key || _inputsRefLabel(ref)) + '</code> ' +
         '<small class="muted">(no bib entry)</small></div>';
     }
@@ -956,28 +1631,29 @@
 
     var titleHtml = link
       ? '<a href="' + _esc(link) + '" target="_blank" rel="noopener" ' +
-        'style="font-weight:600">' + _esc(title) + '</a> ' +
+        'style="font-weight:600;font-size:0.9em">' + _esc(title) + '</a> ' +
         '<small class="muted">↗</small>'
-      : '<strong>' + _esc(title) + '</strong>';
+      : '<strong style="font-size:0.9em">' + _esc(title) + '</strong>';
 
     var metaParts = [];
     if (ref.author) metaParts.push(_esc(ref.author));
     if (ref.year) metaParts.push(_esc(ref.year));
     if (ref.journal) metaParts.push(_esc(ref.journal));
     var meta = metaParts.length
-      ? '<div class="muted" style="font-size:0.85em;margin-top:2px">' +
+      ? '<div class="muted" style="font-size:0.8em;margin-top:1px">' +
         metaParts.join(' · ') + '</div>'
       : '';
 
     var actions = '';
-    if (ref.pdf_path) actions += ' ' + _inputsDownloadLink(ref.pdf_path, 'PDF');
+    if (ref.pdf_path) actions += ' ' + _inputsViewBtn(ref.pdf_path, (ref.title || key || 'reference') + '.pdf') +
+      _inputsDownloadLink(ref.pdf_path, 'PDF');
 
     var bibtex = ref.bibtex || '';
     var bibBlock = '';
     if (bibtex) {
       var bibId = 'bibtex-' + (key || Math.random().toString(36).slice(2));
-      bibBlock = '<details style="margin-top:6px">' +
-        '<summary style="cursor:pointer;font-size:0.82em;color:#475569">BibTeX</summary>' +
+      bibBlock = '<details style="margin-top:3px">' +
+        '<summary style="cursor:pointer;font-size:0.75em;color:#475569">BibTeX</summary>' +
         // Wrap instead of scroll: a BibTeX entry's `title = {…}` line runs
         // 200-400px past the panel, and overflow:auto turned every reference
         // into its own horizontal scrollbar. Wrapping costs a line and removes
@@ -993,11 +1669,44 @@
 
     // Show the note as a sub-line only when it isn't already the headline.
     var noteHtml = (ref.note && ref.note !== title)
-      ? '<div class="muted" style="font-size:0.85em;margin-top:2px;font-style:italic">' + _esc(ref.note) + '</div>'
+      ? '<div class="muted" title="' + _esc(ref.note) + '" ' +
+        'style="font-size:0.8em;margin-top:1px;font-style:italic;' +
+        'white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _esc(ref.note) + '</div>'
       : '';
 
-    return '<div style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 10px">' +
-      '<div>' + titleHtml + actions + '</div>' + meta + noteHtml + bibBlock + '</div>';
+    var citedHtml = _inputsCitedByHtml(ref.cited_by);
+
+    // A structured paper-reference folded in from the vg_data manifest (it is
+    // NOT in papers.bib) — mark it so the provenance is honest, and still show
+    // its bibdata rather than dropping it.
+    var foldFlag = ref._structured
+      ? ' <span class="res-flag res-flag-warn" title="From the structured-resources manifest; not in papers.bib">not in papers.bib</span>'
+      : '';
+
+    // Anchor by bib key so lipid/reaction citation cross-links (_resScrollToRef)
+    // resolve to this References entry.
+    var anchor = key ? ' id="res-ref-' + _esc(String(key)) + '" class="res-item res-ref-anchor"' : ' class="res-item"';
+
+    return '<div' + anchor + ' style="border-bottom:1px solid #e2e8f0;padding:6px 2px">' +
+      '<div style="line-height:1.3">' + titleHtml + foldFlag + actions + '</div>' +
+      meta + noteHtml + bibBlock + citedHtml + '</div>';
+  }
+
+  // Adapt a structured-resources paper-reference entry to the inputs reference
+  // card shape so a manifest paper not in papers.bib can be folded into the
+  // unified References list (inline bibdata) instead of a separate section.
+  function _structuredPaperToRef(p) {
+    p = p || {};
+    return {
+      key: p.bibtex_key || p.id || '',
+      title: p.title || p.name || '',
+      author: p.authors || '',
+      year: p.year || '',
+      journal: p.venue || '',
+      doi: p.doi || '',
+      note: (p.summary && p.summary !== (p.title || p.name)) ? p.summary : '',
+      _structured: true
+    };
   }
 
   // Copy the text content of a <pre> to the clipboard; flash the button label.
@@ -1032,8 +1741,13 @@
         doc = doc || {};
         var name = _esc(doc.name || doc.path || '(unnamed)');
         var path = doc.path ? ' <small class="muted">' + _esc(doc.path) + '</small>' : '';
-        var dl = doc.path ? ' ' + _inputsDownloadLink(doc.path, 'Download') : '';
-        return '<li><strong>' + name + '</strong>' + path + dl + '</li>';
+        var dl = doc.path ? ' ' + _inputsViewBtn(doc.path, doc.name || doc.path) +
+          _inputsDownloadLink(doc.path, 'Download') : '';
+        var desc = doc.description
+          ? '<div class="muted" style="font-size:0.85em;margin-top:2px">' +
+            _esc(doc.description) + '</div>'
+          : '';
+        return '<li class="res-item"><strong>' + name + '</strong>' + path + dl + desc + '</li>';
       }).join('') + '</ul>';
   }
 
@@ -1055,16 +1769,11 @@
     reader.readAsDataURL(file);
   }
 
-  // POST an investigation-scoped input upload, then refresh the page.
+  // POST a workspace-wide input upload (no `investigation` → the server writes
+  // to the repo-wide store), then refresh the Resources page.
   function _inputsPost(endpoint, body) {
     body = body || {};
-    var slug = window._inputsSelectedSlug || window._currentIsetSlug || '';
-    if (slug) body.investigation = slug;
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    })
+    apiFetch('POST', endpoint, body)
       .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (res) {
         if (!res.ok || (res.d && res.d.error)) {
@@ -1092,11 +1801,9 @@
     inp.click();
   }
 
-  // Entry point for the "+ Add" buttons on the investigation inputs panel.
+  // Entry point for the "+ Add" buttons on the Resources panel. Uploads go to
+  // the repo-wide store (no investigation scope).
   function _inputsAdd(category) {
-    var slug = window._inputsSelectedSlug || window._currentIsetSlug || '';
-    if (!slug) { alert('Select an investigation first (Load sources into: …).'); return; }
-
     if (category === 'dataset') {
       var dsName = window.prompt('Dataset name?');
       if (!dsName) return;
@@ -1157,8 +1864,6 @@
   function _inputsDrop(e) {
     e.preventDefault(); e.stopPropagation();
     _inputsDzHi(e.currentTarget, false);
-    var slug = window._inputsSelectedSlug || window._currentIsetSlug || '';
-    if (!slug) { alert('Select an investigation first (Load sources into: …).'); return; }
     var files = (e.dataTransfer && e.dataTransfer.files)
       ? Array.prototype.slice.call(e.dataTransfer.files) : [];
     files.forEach(_inputsUploadDropped);
@@ -1186,98 +1891,221 @@
   window._inputsDrop = _inputsDrop;
   window._inputsUploadDropped = _inputsUploadDropped;
 
+  // Section header with an inline "+ Add" button and a short caption. One
+  // consistent treatment across References / Datasets / Expert docs so the
+  // unified Resources page reads cleanly.
+  function _inputsSection(title, caption, category, body) {
+    return '<section style="margin:0 0 22px">' +
+      '<div style="display:flex;align-items:baseline;gap:8px;' +
+      'border-bottom:1px solid #e2e8f0;padding-bottom:5px;margin-bottom:10px">' +
+      '<h4 style="margin:0;font-size:1.02em">' + _esc(title) + '</h4>' +
+      _inputsAddBtn(category) +
+      (caption ? '<span class="muted" style="font-size:0.78em;margin-left:auto">' +
+        _esc(caption) + '</span>' : '') +
+      '</div>' + body + '</section>';
+  }
+
   function _renderInputs(el, data) {
-    var inv = data.investigation || {};
-    var glob = data.global || {};
-    var current = data.current || null;
-    // Keep the selected-slug in sync with the investigation actually shown, so
-    // the drop zone + "+ Add" buttons resolve the right target even before the
-    // user touches the "Load sources into" dropdown (data.current reflects the
-    // git branch / last selection). Without this, dropping a file falsely
-    // reported "Select an investigation first".
-    if (current) window._inputsSelectedSlug = current;
+    // One repo-wide resource set. The global block already folds in every
+    // investigation's declared datasets + expert_docs (back-compat, done
+    // server-side in build_inputs), so there is no separate per-investigation
+    // section — everything shows together as workspace resources. Defensively
+    // fall back to the investigation block if an older server returns only that.
+    var glob = data.global || data.investigation || {};
+    // Uploads now target the workspace (repo-wide), not an investigation.
+    window._inputsSelectedSlug = '';
 
-    var invList = data._investigations || [];
+    var refs = (glob.references || []).slice();
+    var datasets = glob.datasets || [];
+    var experts = glob.expert_docs || [];
 
-    var html = '';
-
-    // --- This investigation's inputs (top) ---
-    var invHeading = 'This investigation’s sources';
-    if (current) invHeading += ' — ' + _esc(current);
-    html += '<div class="panel">';
-    html += '<h3>' + invHeading + '</h3>';
-
-    // Investigation picker. One dashboard per repo, but a repo can hold several
-    // investigations and the Sources page isn't always opened from inside one
-    // (git-branch detection may yield no current). Let the user choose which
-    // investigation to view and load sources INTO — its own sources, not the
-    // repo-wide shared sources below.
-    if (invList.length) {
-      var opts = '<option value="">— select an investigation —</option>' +
-        invList.map(function (it) {
-          var slug = it.name || it.slug || '';
-          var label = it.title || slug;
-          var sel = (slug === current) ? ' selected' : '';
-          return '<option value="' + _esc(slug) + '"' + sel + '>' + _esc(label) + '</option>';
-        }).join('');
-      html += '<div style="margin:4px 0 12px;display:flex;align-items:center;gap:6px">' +
-        '<label style="font-size:0.85em;color:#475569">Load sources into:</label>' +
-        '<select onchange="_inputsSelectInvestigation(this.value)" ' +
-        'style="font-size:0.9em;padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px">' +
-        opts + '</select></div>';
+    // Fold the structured manifest's paper-references into this one References
+    // list, deduped by bib key: a paper already in papers.bib keeps its richer
+    // inputs card; one that ISN'T (no matching key) is appended inline so it is
+    // surfaced, not dropped. (Lipid/reaction citation cross-links resolve to
+    // these entries via their res-ref-<key> anchors.)
+    var _foldedPaperKeys = [];
+    var _haveRefKeys = {};
+    refs.forEach(function (r) {
+      var k = (r && (r.key || r.bib_key)) || (typeof r === 'string' ? r : '');
+      if (k) _haveRefKeys[String(k).toLowerCase()] = true;
+    });
+    var _sr = window._resStructured;
+    if (_sr && _sr.references_by_id) {
+      Object.keys(_sr.references_by_id).forEach(function (id) {
+        var p = _sr.references_by_id[id] || {};
+        var key = p.bibtex_key || p.id || id;
+        if (!key || _haveRefKeys[String(key).toLowerCase()]) return;
+        refs.push(_structuredPaperToRef(p));
+        _haveRefKeys[String(key).toLowerCase()] = true;
+        _foldedPaperKeys.push(key);
+      });
     }
+    // Expose the folded (not-in-papers.bib) keys for diagnostics/reporting.
+    window._resFoldedPaperKeys = _foldedPaperKeys;
 
-    if (!current) {
-      html += '<p class="muted" style="font-style:italic">' +
-        (invList.length
-          ? 'Select an investigation above to view and add its sources.'
-          : 'No investigation loaded.') + '</p>';
-    } else {
-      if (inv._repo_fallback) {
-        html += '<p class="muted" style="font-style:italic;font-size:0.85em">' +
-          'migrating: showing repo-level inputs</p>';
-      }
-      // Drag-and-drop upload zone: drop files straight in — no name prompt,
-      // no file picker. Category is inferred from the extension and the name
-      // from the filename (the "+ Add" buttons below remain for manual naming).
-      html += '<div id="inputs-dropzone" ' +
-        'ondragover="_inputsDragOver(event)" ondragleave="_inputsDragLeave(event)" ondrop="_inputsDrop(event)" ' +
-        'style="border:2px dashed #cbd5e1;border-radius:8px;padding:16px 14px;text-align:center;' +
-        'color:#64748b;font-size:0.9em;margin:10px 0 6px;background:#f8fafc;transition:background .12s,border-color .12s">' +
-        '<div style="font-weight:600;color:#475569">⬆ Drag datasets or expert docs here to upload</div>' +
-        '<div style="font-size:0.78em;color:#94a3b8;margin-top:3px">' +
-          'PDFs → references · .md / .txt / .docx → expert docs · everything else → datasets' +
-        '</div></div>';
-      html += '<h4 style="margin:12px 0 4px">Datasets ' +
-        _inputsAddBtn('dataset') + '</h4>' +
-        _inputsDatasetsHtml(inv.datasets);
-      html += '<h4 style="margin:12px 0 4px">References ' +
-        _inputsAddBtn('reference') + '</h4>' +
-        _inputsRefsHtml(inv.references);
-      html += '<h4 style="margin:12px 0 4px">Expert docs ' +
-        _inputsAddBtn('expert') + '</h4>' +
-        _inputsExpertDocsHtml(inv.expert_docs);
-    }
-    html += '</div>';
+    // Counts per formalized resource category, for the tab badges. Structured
+    // data comes from the structured-resources manifest (already loaded into
+    // window._resStructured by _loadResources before this runs).
+    var _rs = window._resStructured;
+    var structAvail = !!(_rs && _rs.type_order && _rs.type_order.length);
+    var structCount = 0;
+    if (structAvail) (_rs.type_order || []).forEach(function (t) {
+      structCount += ((_rs.groups || {})[t] || []).length;
+    });
+    var dsCount = (datasets || []).length;
+    var refCount = (refs || []).length;
+    var expCount = (experts || []).length;
+    var totalCount = dsCount + refCount + expCount + structCount;
 
-    // --- Repo-wide data sources (below) ---
-    html += '<div class="panel">';
-    html += '<h3>Repo-wide data sources</h3>';
-    // Data-source bundle (workspace.yaml dashboard.data_sources provider).
-    // Populated asynchronously; the host is hidden until sources arrive so
-    // workspaces without a provider see no extra UI. Rendered FIRST (above the
-    // shared datasets/references) as the primary repo-wide source.
-    html += '<div id="data-sources-host" style="display:none;margin-bottom:16px"></div>';
-    html += '<h4 style="margin:12px 0 4px">Datasets</h4>' +
-      _inputsDatasetsHtml(glob.datasets);
-    html += '<h4 style="margin:12px 0 4px">References</h4>' +
-      _inputsRefsHtml(glob.references);
+    // One segmented tab, matching the study/investigation detail tabs so it fits
+    // the rest of the workbench (same .investigation-detail-tab classes + count
+    // badge). Clicking a tab shows just that category — no scrolling a long page.
+    var _resTabBtn = function (id, label, count) {
+      return '<button type="button" class="investigation-detail-tab res-tab" ' +
+        'data-restab="' + id + '" role="tab" onclick="_resTab(\'' + id + '\')">' +
+        '<span class="tab-label">' + label + '</span>' +
+        (count != null ? '<span class="tab-count-badge">' + count + '</span>' : '') +
+        '</button>';
+    };
+
+    var html = '<div>';
+    html += '<h3 style="margin:0 0 2px">Resources</h3>';
+    html += '<p class="muted" style="font-size:0.85em;margin:0 0 14px">' +
+      'Papers, datasets, expert docs, and structured data for this workspace. Each ' +
+      'reference shows the studies that cite it — click a study to open it.</p>';
+
+    // Drag-and-drop upload zone (live/authoring only; category inferred from the
+    // dropped file's extension). Files land in the workspace-wide store.
+    html += '<div id="inputs-dropzone" class="js-authoring" ' +
+      'ondragover="_inputsDragOver(event)" ondragleave="_inputsDragLeave(event)" ondrop="_inputsDrop(event)" ' +
+      'style="border:2px dashed #cbd5e1;border-radius:8px;padding:16px 14px;text-align:center;' +
+      'color:#64748b;font-size:0.9em;margin:0 0 14px;background:#f8fafc;transition:background .12s,border-color .12s">' +
+      '<div style="font-weight:600;color:#475569">⬆ Drag papers, datasets, or expert docs here to upload</div>' +
+      '<div style="font-size:0.78em;color:#94a3b8;margin-top:3px">' +
+        'PDFs → references · .md / .txt / .docx → expert docs · everything else → datasets' +
+      '</div></div>';
+
+    // Category nav + search. The tabs route to the four formalized categories
+    // (Datasets / References / Expert docs / Structured data), each with a live
+    // count; "All" shows everything. The search box filters across every
+    // category at once, revealing matches wherever they live.
+    html += '<div class="res-controls">' +
+      '<div class="investigation-detail-tabs res-tabs" role="tablist">' +
+        _resTabBtn('all', 'All', totalCount) +
+        _resTabBtn('datasets', 'Datasets', dsCount) +
+        _resTabBtn('references', 'References', refCount) +
+        _resTabBtn('expert', 'Expert docs', expCount) +
+        (structAvail ? _resTabBtn('structured', 'Structured data', structCount) : '') +
+      '</div>' +
+      '<input type="search" id="res-search" class="res-search" placeholder="Search resources…" ' +
+        'oninput="_resSearch(this.value)" aria-label="Search resources">' +
+      '</div>';
+
+    // One pane per category (the structured gallery lives in the sibling
+    // #resources-gallery and is adopted as the "structured" pane below).
+    // Datasets — provider-backed bundle (if any) renders into this host first,
+    // then the declared datasets.
+    var dsBody = '<div id="data-sources-host" style="display:none;margin-bottom:12px"></div>' +
+      _inputsDatasetsHtml(datasets);
+    html += '<div class="investigation-detail-panel res-pane" data-restab="datasets">' +
+      _inputsSection('Datasets', 'data files', 'dataset', dsBody) + '</div>';
+
+    // References (papers) — the richest category, with cited-by study chips and
+    // the folded-in manifest paper-references.
+    html += '<div class="investigation-detail-panel res-pane" data-restab="references">' +
+      _inputsSection('References', 'papers · BibTeX · PDFs', 'reference', _inputsRefsHtml(refs)) + '</div>';
+
+    // Expert docs — source dossiers / background the workspace draws on.
+    html += '<div class="investigation-detail-panel res-pane" data-restab="expert">' +
+      _inputsSection('Expert docs', 'dossiers · notes', 'expert', _inputsExpertDocsHtml(experts)) + '</div>';
+
+    html += '<div id="res-empty" class="muted" style="display:none;font-style:italic;' +
+      'padding:18px 2px">No resources match your search.</div>';
     html += '</div>';
 
     el.innerHTML = html;
 
+    // Adopt the structured science gallery as the "structured" pane, then apply
+    // the active tab (persisted across reloads) and any live search.
+    _resAdoptStructuredPane();
+    _resTab(window._resActiveTab || 'all');
+
     _loadDataSources();
   }
+
+  // Give the sibling structured-science gallery (#resources-gallery) the pane
+  // classes so _resTab / _resSearch treat it as the "Structured data" category.
+  function _resAdoptStructuredPane() {
+    var g = document.getElementById('resources-gallery');
+    if (!g) return;
+    g.classList.add('investigation-detail-panel', 'res-pane');
+    g.setAttribute('data-restab', 'structured');
+  }
+
+  // Switch the visible resource category. 'all' shows every pane; otherwise only
+  // the matching one. Re-applies an active search so a filter survives tab
+  // changes. Mirrors _invDetailTab's active-class toggling.
+  function _resTab(tab) {
+    window._resActiveTab = tab;
+    document.querySelectorAll('.res-tab').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-restab') === tab);
+    });
+    var search = document.getElementById('res-search');
+    var q = search ? (search.value || '').trim() : '';
+    if (q) { _resSearch(q); return; }  // search owns visibility while active
+    // No active search: undo any search-time per-item hiding, then show the pane(s).
+    document.querySelectorAll('.res-pane .res-item, .res-pane .res-grid > *, .res-pane .res-section')
+      .forEach(function (it) { it.style.display = ''; });
+    document.querySelectorAll('.res-pane').forEach(function (p) {
+      // Explicit display (not just the .active class): the structured pane carries
+      // its own .resources-gallery display rule that would otherwise keep it shown.
+      var show = tab === 'all' || p.getAttribute('data-restab') === tab;
+      p.classList.toggle('active', show);
+      p.style.display = show ? '' : 'none';
+    });
+    var empty = document.getElementById('res-empty');
+    if (empty) empty.style.display = 'none';
+  }
+  window._resTab = _resTab;
+
+  // Filter resource items across every category by substring. While a query is
+  // active, all panes are revealed so matches surface wherever they live; each
+  // item (dataset row / reference card / expert doc / structured card) toggles
+  // on its text, and panes/sections with no match collapse. Clearing restores
+  // the active tab.
+  function _resSearch(q) {
+    q = (q || '').toLowerCase().trim();
+    var panes = Array.prototype.slice.call(document.querySelectorAll('.res-pane'));
+    if (!q) { _resTab(window._resActiveTab || 'all'); return; }
+    var anyMatch = false;
+    panes.forEach(function (p) {
+      p.classList.add('active');  // reveal all panes while searching
+      var structured = p.getAttribute('data-restab') === 'structured';
+      var items = structured
+        ? p.querySelectorAll('.res-grid > *')
+        : p.querySelectorAll('.res-item');
+      var paneMatch = false;
+      Array.prototype.forEach.call(items, function (it) {
+        var hit = (it.textContent || '').toLowerCase().indexOf(q) !== -1;
+        it.style.display = hit ? '' : 'none';
+        if (hit) paneMatch = true;
+      });
+      if (structured) {
+        // Hide a structured sub-section whose cards are all filtered out.
+        p.querySelectorAll('.res-section').forEach(function (sec) {
+          var vis = Array.prototype.slice.call(sec.querySelectorAll('.res-grid > *'))
+            .some(function (c) { return c.style.display !== 'none'; });
+          sec.style.display = vis ? '' : 'none';
+        });
+      }
+      p.style.display = paneMatch ? '' : 'none';
+      if (paneMatch) anyMatch = true;
+    });
+    var empty = document.getElementById('res-empty');
+    if (empty) empty.style.display = anyMatch ? 'none' : 'block';
+  }
+  window._resSearch = _resSearch;
 
   // -------------------------------------------------------------------------
   // Repo-wide data sources — provider-backed bundle (workspace.yaml hook).
@@ -1297,7 +2125,7 @@
     if (!host) return;
     var _p = window.DataSource
       ? window.DataSource.loadDataSources()
-      : fetch('/api/data-sources').then(function(r) { return r.json(); });
+      : apiFetch('GET', '/api/data-sources').then(function(r) { return r.json(); });
     _p
       .then(function(j) {
         var sources = (j && j.sources) || [];
@@ -1397,7 +2225,7 @@
     var dlEl = document.getElementById('ds-preview-download');
     if (titleEl) titleEl.textContent = key;
     if (dlEl) dlEl.setAttribute('href', url);
-    if (bodyEl) bodyEl.textContent = 'Loading…';
+    if (bodyEl) bodyEl.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml() : 'Loading…';
     openModal('modal-ds-preview');
     fetch(url)
       .then(function(r) {
@@ -1562,40 +2390,49 @@
 
   function _render3dVizCard(v) {
     // Snapshot base-path: in a hosted read-only bundle (e.g. /v2ecoli/dashboard)
-    // both the parsimony viewer assets and the saved pack live under the base
+    // both the viewer assets and the saved pack live under the base
     // path, so prefix both. basePath is "" in local mode, leaving URLs unchanged.
     var base = (window.DataSource && window.DataSource.basePath)
       ? window.DataSource.basePath()
       : ((window.__DASH_CONFIG__ && window.__DASH_CONFIG__.basePath) || "");
     var packUrl = base + v.pack_url;
     // An external viewer_url (e.g. assets hosted on Cloudflare R2) overrides the
-    // bundled gh-pages viewer + pack — used to dodge GitHub Pages rate-limiting
-    // for heavy packs. Configured via ui.viz_viewer_urls in workspace.yaml.
+    // bundled viewer + pack — used to dodge GitHub Pages rate-limiting for heavy
+    // packs. Configured via ui.viz_viewer_urls in workspace.yaml. Otherwise, if
+    // the workspace declares a local 3D-viewer bundle package (ui.viz_viewer_bundle
+    // → viewer_bundle_package), point the generic contributed-viewer route at the
+    // pack. The workbench names no specific viewer.
     var src = v.viewer_url
       ? v.viewer_url
-      : (base + '/parsimony-viewer/index.html?file=' + encodeURIComponent(packUrl));
+      : (v.viewer_bundle_package
+          ? (base + '/contributed-viewer/' + encodeURIComponent(v.viewer_bundle_package) +
+             '/index.html?file=' + encodeURIComponent(packUrl))
+          : null);
     var meta = [];
     if (v.study) meta.push('study: ' + _esc(v.study));
     if (v.n_placed) meta.push(Number(v.n_placed).toLocaleString() + ' instances');
-    // How the model was built. Server may supply a per-pack `description`;
-    // otherwise fall back to the default E. coli structural-model blurb.
+    // The contributing workspace/viewer supplies the real description; the
+    // workbench core keeps only a generic fallback blurb.
     var desc = v.description ||
-      'Generated from <strong>v2ecoli</strong>\'s whole-cell molecular state: the ' +
-      'simulated copy number of each protein and complex sets how many copies are ' +
-      'placed in the cell. Each species is mapped to a real 3D structure &mdash; ' +
-      'AlphaFold-predicted monomers plus curated experimental assemblies (e.g. the ' +
-      '70S ribosome and RNA polymerase) &mdash; and packed into a capsule-shaped ' +
-      'cell volume by the <strong>parsimony</strong> engine, a Rust cellPACK-style ' +
-      'packer (via pbg-parsimony). Colors group molecules by functional category.';
+      'A 3D molecular packing of the cell: each species’ simulated copy number ' +
+      'sets how many copies are placed, mapped to real 3D structures and packed ' +
+      'into the cell volume. Colors group molecules by functional category.';
+    // No viewer_url and no declared local bundle → the pack exists but there is
+    // no viewer to render it; show the card without a dead Open link / blank iframe.
+    var body = src
+      ? ('<iframe class="viz-embed" src="' + _esc(src) + '" loading="lazy" ' +
+         'style="width:100%;height:460px;border:1px solid #2a313c;border-radius:6px;background:#0e1116"></iframe>')
+      : ('<p class="muted" style="font-size:0.82em">No 3D viewer is configured for this ' +
+         'workspace. Set <code>ui.viz_viewer_urls</code> (hosted) or ' +
+         '<code>ui.viz_viewer_bundle</code> (a local viewer package) in workspace.yaml.</p>');
     return '<div class="analyses-card">' +
       '<div class="analyses-card-head">' +
         '<strong>' + _esc(v.name || '3D model') + '</strong>' +
-        '<a class="btn-mini" href="' + _esc(src) + '" target="_blank" rel="noopener" title="Open full-window in a new tab">Open &#8599;</a>' +
+        (src ? ('<a class="btn-mini" href="' + _esc(src) + '" target="_blank" rel="noopener" title="Open full-window in a new tab">Open &#8599;</a>') : '') +
       '</div>' +
       (meta.length ? '<div class="muted" style="font-size:0.82em;margin:2px 0 6px">' + meta.join(' &middot; ') + '</div>' : '') +
       '<p class="muted" style="font-size:0.85em;line-height:1.45;margin:2px 0 8px">' + desc + '</p>' +
-      '<iframe class="viz-embed" src="' + _esc(src) + '" loading="lazy" ' +
-        'style="width:100%;height:460px;border:1px solid #2a313c;border-radius:6px;background:#0e1116"></iframe>' +
+      body +
     '</div>';
   }
 
@@ -1662,9 +2499,9 @@
           ? '<a class="btn-mini" href="' + _esc(_openHref) + '" target="_blank" rel="noopener">Open ↗</a>'
           : (_isSnapshot
           ? '<span class="muted" style="font-size:0.8em">Launch from the local workbench</span>'
-          : '<button class="btn-mini" onclick="_launchViewer(\'' + _esc(v.uid) + '\',\'' + _esc(t.study) + '\')">Launch</button>');
+          : '<button class="btn-mini" onclick="_launchViewer(\'' + _esc(v.uid) + '\',\'' + _esc(t.study || '') + '\',\'' + _esc(t.run || '') + '\')">Launch</button>');
         return '<div class="picker-row">' +
-          '<div class="picker-row-main"><strong>' + _esc(t.label || t.study) + '</strong>' +
+          '<div class="picker-row-main"><strong>' + _esc(t.label || t.study || t.run) + '</strong>' +
             (t.detail ? ' <span class="muted" style="font-size:0.82em">' + _esc(t.detail) + '</span>' : '') + '</div>' +
           '<div class="picker-row-actions">' + action + '</div>' +
         '</div>';
@@ -1681,7 +2518,7 @@
     return html;
   }
 
-  function _launchViewer(uid, study) {
+  function _launchViewer(uid, study, run) {
     // The read-only snapshot has no launch backend to call. Bail with a clear
     // message rather than fetch a 404 HTML page and throw a JSON-parse error.
     if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') {
@@ -1689,8 +2526,11 @@
             'when running the workbench locally.');
       return;
     }
-    var url = '/api/analysis-viewer/' + encodeURIComponent(uid) + '/launch' +
-      (study ? '?study=' + encodeURIComponent(study) : '');
+    // A target is keyed by `study` (a local study's exports) or `run` (a landed
+    // run's exports, e.g. a remote compose analysis) — forward whichever is set.
+    var q = study ? '?study=' + encodeURIComponent(study)
+          : (run ? '?run=' + encodeURIComponent(run) : '');
+    var url = '/api/analysis-viewer/' + encodeURIComponent(uid) + '/launch' + q;
     fetch(url).then(function(r) {
       return r.text().then(function(t) {
         var d = {};
@@ -1722,142 +2562,542 @@
     return (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
   }
 
-  // Build the parsimony-viewer src for a matched 3D study. Prefer a hosted
-  // viewer_url (assets on R2, dodging Pages rate-limits); else the bundled
-  // viewer pointed at the study's 3D models manifest.
-  function _build3dSrc(m) {
-    var base = _analysesBase();
-    var ref = m.ref || m.study || '';
-    return m.viewer_url
-      ? m.viewer_url
-      : base + '/parsimony-viewer/index.html?models=' +
-          encodeURIComponent(base + '/api/study/' + encodeURIComponent(ref) + '/3d/models.json');
+  // ── Resources tab ──────────────────────────────────────────────────────────
+  // Curated structured scientific resources (lipid structures, reaction
+  // pathways, paper references, imported engines) read from a workspace's
+  // structured_resources vg_data manifest (GET /api/structured-resources).
+  // Grouped by `type`; every `references: [id]` cross-links to the matching
+  // paper-reference card via an in-page scroll (NOT a #hash, which would trip
+  // the page router). The whole tab — rail link + page — stays hidden unless the
+  // active workspace ships the manifest, so it's purely additive.
+
+  var _RES_TYPE_LABEL = {
+    'sbml-model':       'SBML models',
+    'lipid-structure':  'Lipid structures',
+    'reaction-pathway': 'Reaction pathways',
+    'evidence-dataset': 'Evidence datasets',
+    'imported-engine':  'Imported engines',
+    'paper-reference':  'Paper references'
+  };
+
+  function _resTypeLabel(t) { return _RES_TYPE_LABEL[t] || String(t || ''); }
+
+  function _resV(v) { return (v === null || v === undefined || v === '') ? '' : String(v); }
+
+  // One compact "label: value" row (short scalars only), omitted when empty.
+  function _resKV(label, value) {
+    var v = _resV(value);
+    if (!v) return '';
+    return '<div class="res-kv"><span class="res-kv-k">' + _esc(label) +
+      '</span><span class="res-kv-v">' + _esc(v) + '</span></div>';
   }
 
-  function _buildSimulariumSrc(m) {
-    var base = _analysesBase();
-    var trajs = (m && m.trajectories) || [];
-    var url = trajs.length ? trajs[0].url : '';
-    return base + '/simularium-viewer.html?traj=' + encodeURIComponent(url);
+  // A stacked prose field: label line, then the full-width value beneath. Use
+  // this (not _resKV) for anything that can run long — prose and numeric
+  // summaries — so the value never wraps one character per line in a narrow
+  // grid column. Omitted entirely when the value is empty.
+  function _resField(label, value) {
+    var v = _resV(value);
+    if (!v) return '';
+    return '<div class="res-field"><span class="res-field-k">' + _esc(label) +
+      '</span><span class="res-field-v">' + _esc(v) + '</span></div>';
   }
 
-  // Human-readable label for a matched run/study in a card's result dropdown.
-  function _toolItemLabel(m) {
-    m = m || {};
-    var label = m.label || m.study || m.ref || m.run_id || '(result)';
-    return m.detail ? label + ' — ' + m.detail : label;
+  // Scroll to (and briefly flash) a paper-reference card. Used instead of a raw
+  // href="#..." so the SPA hash router doesn't treat the citation jump as a page
+  // switch.
+  function _resScrollToRef(id) {
+    var el = document.getElementById('res-ref-' + id);
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    el.classList.add('res-ref-flash');
+    setTimeout(function () { el.classList.remove('res-ref-flash'); }, 1600);
   }
+  window._resScrollToRef = _resScrollToRef;
 
-  function _toolItems(t) {
-    return (t && t.matched && t.matched.length)
-      ? t.matched
-      : ((t && t.targets && t.targets.length) ? t.targets : []);
-  }
-
-  // id -> tool descriptor, populated by _loadAnalysesPage; read by _openTool to
-  // build the right full-window URL for the card's currently-selected result.
-  var _TOOLS_BY_ID = {};
-
-  // One compact tool card: title, a small description, a result selector
-  // (dropdown when several results match, a static line for one), and an Open
-  // button that launches the viewer FULL-WINDOW in a new tab for the selected
-  // result. No inline embeds — the tab stays a lightweight launcher that scales
-  // as viewers are added.
-  function _renderToolCard(t) {
-    t = t || {};
-    var items = _toolItems(t);
-    var head = '<div class="tool-head"><strong>' + _esc(t.title || t.id || 'Tool') + '</strong>' +
-      ((t.requires && t.requires.length)
-        ? '<span class="tool-need muted">needs ' + _esc(t.requires.join(', ')) + '</span>' : '') +
-      '</div>';
-    var desc = t.description
-      ? '<p class="tool-desc muted">' + _esc(t.description) + '</p>' : '';
-    var id = _esc(String(t.id || ''));
-    var body;
-    if (!items.length) {
-      body = '<div class="tool-foot"><span class="muted tool-empty">' +
-        _esc(t.unmatched_reason || 'No compatible results.') + '</span></div>';
-    } else {
-      var control;
-      if (items.length > 1) {
-        control = '<select class="tool-select" id="tool-sel-' + id + '">' +
-          items.map(function(m, i) {
-            return '<option value="' + i + '">' + _esc(_toolItemLabel(m)) + '</option>';
-          }).join('') + '</select>';
-      } else {
-        control = '<span class="tool-one muted">' + _esc(_toolItemLabel(items[0])) + '</span>';
+  // Citation chips for a resource's references:[id] list. A known id links to its
+  // card (cross-link); an unknown id renders as a plain muted chip so a dangling
+  // reference is visible rather than silently dropped.
+  function _resRefChips(ids, refsById) {
+    if (!ids || !ids.length) return '';
+    var chips = ids.map(function (id) {
+      var ref = refsById[id];
+      if (ref) {
+        var label = ref.name || ref.bibtex_key || id;
+        return '<a class="res-cite" data-ref="' + _esc(id) +
+          '" onclick="_resScrollToRef(\'' + _esc(String(id)) + '\');return false;" ' +
+          'title="' + _esc(ref.title || label) + '">' + _esc(label) + '</a>';
       }
-      body = '<div class="tool-foot">' + control +
-        '<button class="btn-mini tool-open" onclick="_openTool(\'' + id + '\', this)">' +
-        'Open &#8599;</button></div>';
-    }
-    return '<div class="analyses-card tool-card" data-tool="' + id + '">' +
-      head + desc + body + '</div>';
+      return '<span class="res-cite res-cite-missing" title="Unresolved reference">' +
+        _esc(id) + '</span>';
+    }).join('');
+    return '<div class="res-cites"><span class="res-cites-lbl">Cites</span>' + chips + '</div>';
   }
 
-  // Open a tool's selected result full-window in a new tab. Per kind:
-  //   embed-3d       -> the (hosted or bundled) parsimony viewer for the study
-  //   launcher       -> the target's external href, else the live launch endpoint
-  function _openTool(toolId, btn) {
-    var t = _TOOLS_BY_ID[toolId]; if (!t) return;
-    var items = _toolItems(t);
-    var card = (btn && btn.closest) ? btn.closest('.tool-card') : null;
-    var sel = card ? card.querySelector('.tool-select') : null;
-    var idx = sel ? (parseInt(sel.value, 10) || 0) : 0;
-    var m = items[idx] || items[0]; if (!m) return;
-    if (t.kind === 'embed-3d') {
-      window.open(_build3dSrc(m), '_blank', 'noopener');
-    } else if (t.kind === 'embed-simularium') {
-      window.open(_buildSimulariumSrc(m), '_blank', 'noopener');
-    } else if (m.href) {
-      window.open(m.href, '_blank', 'noopener');
+  function _resCardHead(r) {
+    var badge = r.lipid_class || r.pathway || r.engine || '';
+    var abbr = r.abbreviation ? ' <span class="res-abbr">' + _esc(r.abbreviation) + '</span>' : '';
+    return '<div class="res-card-head">' +
+      '<strong class="res-card-name">' + _esc(r.name || r.id || '') + '</strong>' + abbr +
+      (badge ? '<span class="res-badge">' + _esc(badge) + '</span>' : '') +
+      '</div>' +
+      (r.summary ? '<p class="res-summary muted">' + _esc(r.summary) + '</p>' : '');
+  }
+
+  // lipid-structure → identity, chain/headgroup/charge, and the Martini CG mapping.
+  function _resLipidCard(r, refsById) {
+    // Lead with the identity: formula (monospace) + chemical name, so the reader
+    // sees WHAT the molecule is before the detail grid. (class/type is the badge
+    // in the head.) Formula/chemical name are hoisted here, not repeated below.
+    var ident = [];
+    if (r.formula) ident.push('<span class="res-formula">' + _esc(_resV(r.formula)) + '</span>');
+    if (r.chemical_name) ident.push('<span class="res-chemname">' + _esc(_resV(r.chemical_name)) + '</span>');
+    var identLine = ident.length ? '<div class="res-identity">' + ident.join('') + '</div>' : '';
+    var kv = [
+      _resKV('Chains', r.n_chains),
+      _resKV('Chain length', r.chain_length),
+      _resKV('Headgroup', r.headgroup),
+      _resKV('Charge', r.charge_state),
+      _resKV('Role', r.role),
+      _resKV('SMILES', r.smiles)
+    ].join('');
+    // Martini CG mapping: a compact collapsed <details> so its grid + bead list
+    // don't dominate the card; one click reveals the full mapping.
+    var martini = '';
+    var m = r.martini;
+    if (m && typeof m === 'object') {
+      var beads = (m.bead_mapping && m.bead_mapping.length)
+        ? '<ol class="res-beads">' + m.bead_mapping.map(function (b) {
+            return '<li>' + _esc(_resV(b)) + '</li>'; }).join('') + '</ol>'
+        : '';
+      martini = '<details class="res-martini">' +
+        '<summary class="res-sub">Martini coarse-grained mapping</summary>' +
+        '<div class="res-kv-grid">' +
+          _resKV('Version', m.version) + _resKV('Model', m.model) +
+          _resKV('Beads/chain', m.n_beads_per_chain) + _resKV('Source ITP', m.source_itp) +
+        '</div>' + beads + '</details>';
+    }
+    return '<div class="res-card res-lipid">' + _resCardHead(r) + identLine +
+      '<div class="res-kv-grid">' + kv + '</div>' + martini +
+      (r.notes ? '<p class="res-notes">' + _esc(r.notes) + '</p>' : '') + '</div>';
+  }
+
+  // reaction-pathway → network_summary from a generated universe + keystone rules
+  // + PROMINENT verbatim honesty caveats + provenance footer. Optional legacy
+  // `reactions` table rendered when present.
+  function _resPathwayCard(r, refsById) {
+    var head = _resCardHead(r);
+    var role = '';
+    if (r.role_in_campaign || r.campaign_tie) {
+      role = _resField('Role in campaign', r.role_in_campaign) +
+        _resField('Campaign tie', r.campaign_tie);
+    }
+    if (r.description) head += '<p class="res-desc">' + _esc(r.description) + '</p>';
+
+    // network_summary block
+    var net = '';
+    var ns = r.network_summary;
+    if (ns && typeof ns === 'object') {
+      var span = ns.energetic_span_kj_mol || {};
+      var th = ns.thermo || {};
+      var cc = ns.catalyst_classes || {};
+      var headline = [];
+      if (ns.n_reactions != null) headline.push(_resV(ns.n_reactions) + ' reactions');
+      if (ns.n_species != null) headline.push(_resV(ns.n_species) + ' species');
+      if (ns.max_carbons != null) headline.push('C≤' + _resV(ns.max_carbons));
+      // Only render the Rule-family table when there are actual rows — never an
+      // empty table-with-headers shell. Drop rows that carry no family name AND
+      // no count so a populated-but-empty list can't produce a headers-only table.
+      var ruleRows = (ns.rule_families && ns.rule_families.length)
+        ? ns.rule_families.filter(function (f) {
+            return f && (_resV(f.name || f.rule) || _resV(f.n_reactions)); })
+        : [];
+      var families = ruleRows.length
+        ? '<table class="res-table"><thead><tr><th>Rule family</th><th>#rxns</th></tr></thead><tbody>' +
+          ruleRows.map(function (f) {
+            return '<tr><td>' + _esc(_resV(f.name || f.rule)) + '</td><td>' +
+              _esc(_resV(f.n_reactions)) + '</td></tr>'; }).join('') +
+          '</tbody></table>'
+        : '';
+      var spanLine = (span.min != null || span.max != null || span.mean != null)
+        ? _resField('ΔG′ span (kJ/mol)',
+            'min ' + _resV(span.min) + ', max ' + _resV(span.max) + ', mean ' + _resV(span.mean))
+        : '';
+      var catLine = (cc.mineral != null || cc.base != null || cc.none != null)
+        ? _resField('Catalyst classes',
+            'mineral ' + _resV(cc.mineral) + ', base ' + _resV(cc.base) + ', none ' + _resV(cc.none))
+        : '';
+      var thermo = (th.p_h != null || th.ionic_strength_M != null || th.temperature_K != null || th.engine)
+        ? _resField('Thermo conditions',
+            'pH ' + _resV(th.p_h) + ', I ' + _resV(th.ionic_strength_M) + ' M, T ' +
+            _resV(th.temperature_K) + ' K' + (th.engine ? ' (' + _resV(th.engine) + ')' : ''))
+        : '';
+      net = '<div class="res-network"><div class="res-sub">Generated reaction universe</div>' +
+        (headline.length ? '<div class="res-headline">' + _esc(headline.join(' · ')) + '</div>' : '') +
+        spanLine + catLine + thermo +
+        families + '</div>';
+    }
+
+    // keystone_rules table
+    var keystone = '';
+    if (r.keystone_rules && r.keystone_rules.length) {
+      keystone = '<div class="res-sub">Keystone rules</div>' +
+        '<table class="res-table"><thead><tr><th>Rule</th><th>#rxns</th><th>Catalyst</th>' +
+        '<th>Role</th><th>Note</th></tr></thead><tbody>' +
+        r.keystone_rules.map(function (k) {
+          return '<tr><td>' + _esc(_resV(k.rule)) + '</td><td>' + _esc(_resV(k.n_reactions)) +
+            '</td><td>' + _esc(_resV(k.catalyst)) + '</td><td>' + _esc(_resV(k.role)) +
+            '</td><td>' + _esc(_resV(k.note)) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
+
+    // honesty_notes — rendered PROMINENTLY and VERBATIM as caveats.
+    var caveats = '';
+    if (r.honesty_notes && r.honesty_notes.length) {
+      caveats = '<div class="res-caveats"><div class="res-caveats-lbl">⚠ Caveats</div><ul>' +
+        r.honesty_notes.map(function (n) { return '<li>' + _esc(_resV(n)) + '</li>'; }).join('') +
+        '</ul></div>';
+    }
+
+    // optional legacy curated reactions table
+    var reactions = '';
+    if (r.reactions && r.reactions.length) {
+      reactions = '<div class="res-sub">Curated reactions</div>' +
+        '<table class="res-table"><thead><tr><th>Name</th><th>Equation</th><th>ΔG (kJ/mol)</th>' +
+        '<th>Note</th></tr></thead><tbody>' +
+        r.reactions.map(function (rx) {
+          var dg = (rx.delta_g_kjmol != null)
+            ? _resV(rx.delta_g_kjmol) + (rx.delta_g_type ? ' (' + _esc(rx.delta_g_type) + ')' : '') : '';
+          return '<tr><td>' + _esc(_resV(rx.name)) + '</td><td class="res-eq">' + _esc(_resV(rx.equation)) +
+            '</td><td>' + dg + '</td><td>' + _esc(_resV(rx.note)) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
+
+    // provenance footer
+    var prov = '';
+    var ds = r.data_source;
+    if (ds && typeof ds === 'object') {
+      var bits = [];
+      if (ds.package) bits.push(_esc(_resV(ds.package)));
+      if (ds.path) bits.push(_esc(_resV(ds.path)));
+      if (ds.generated_by) bits.push('generated by ' + _esc(_resV(ds.generated_by)));
+      if (bits.length) prov = '<div class="res-prov muted">Source: ' + bits.join(' · ') + '</div>';
+    }
+
+    return '<div class="res-card res-pathway">' + head + role + net + keystone +
+      caveats + reactions + prov + '</div>';
+  }
+
+  // imported-engine → engine/wraps/viva_package/role/used_by.
+  function _resEngineCard(r, refsById) {
+    var usedBy = (r.used_by && r.used_by.length)
+      ? '<div class="res-kv"><span class="res-kv-k">Used by</span><span class="res-kv-v">' +
+        r.used_by.map(function (u) { return '<span class="res-tag">' + _esc(_resV(u)) + '</span>'; }).join(' ') +
+        '</span></div>'
+      : '';
+    return '<div class="res-card res-engine">' + _resCardHead(r) +
+      '<div class="res-kv-grid">' +
+        _resKV('Engine', r.engine) + _resKV('Wraps', r.wraps) +
+        _resKV('viva package', r.viva_package) + _resKV('Role', r.role) +
+      '</div>' + usedBy + '</div>';
+  }
+
+  // paper-reference → a citation card, anchored by id so other resources'
+  // Cites chips can cross-link to it.
+  function _resPaperCard(r) {
+    var meta = [];
+    if (r.authors) meta.push(_esc(r.authors));
+    if (r.year) meta.push('(' + _esc(_resV(r.year)) + ')');
+    var line = meta.join(' ');
+    var venue = r.venue ? '<span class="res-venue">' + _esc(r.venue) + '</span>' : '';
+    var links = '';
+    if (r.doi) links += '<a class="res-link" href="https://doi.org/' + encodeURIComponent(r.doi) +
+      '" target="_blank" rel="noopener">doi:' + _esc(r.doi) + '</a>';
+    if (r.url) links += '<a class="res-link" href="' + _esc(r.url) + '" target="_blank" rel="noopener">link</a>';
+    var tags = (r.tags && r.tags.length)
+      ? '<div class="res-tags">' + r.tags.map(function (t) {
+          return '<span class="res-tag">' + _esc(_resV(t)) + '</span>'; }).join('') + '</div>'
+      : '';
+    var flags = '';
+    if (r.in_papers_bib) flags += '<span class="res-flag res-flag-ok">in papers.bib</span>';
+    if (r.needs_verification) flags += '<span class="res-flag res-flag-warn">needs verification</span>';
+    return '<div class="res-card res-paper" id="res-ref-' + _esc(String(r.id || '')) + '">' +
+      '<div class="res-card-head"><strong class="res-card-name">' + _esc(r.name || r.title || r.id || '') +
+      '</strong>' + flags + '</div>' +
+      (line ? '<p class="res-authors">' + line + '</p>' : '') +
+      (r.title ? '<p class="res-title">' + _esc(r.title) + '</p>' : '') +
+      (venue ? '<p>' + venue + '</p>' : '') +
+      (links ? '<div class="res-links">' + links + '</div>' : '') +
+      tags + '</div>';
+  }
+
+  // A study-slug chip that opens the study (feeds_into + model_prediction.study).
+  // Falls back to a plain chip when study navigation isn't available (snapshot).
+  function _resStudyChip(slug) {
+    var s = _resV(slug);
+    if (!s) return '';
+    return '<a class="res-tag res-study-chip" title="Open study ' + _esc(s) + '" ' +
+      'onclick="if(window._openStudyEmbeddedNewTab){_openStudyEmbeddedNewTab(\'' +
+      _esc(String(s)) + '\');}return false;">' + _esc(s) + '</a>';
+  }
+
+  // evidence-dataset → a provenance-chain card: original measurement vs model
+  // prediction (or a "prediction pending" marker), the condition vector, the
+  // caution (verbatim), and provenance/status badges. The whole chain is meant
+  // to read at a glance.
+  function _resEvidenceCard(r, refsById) {
+    // Badges row: provenance_class + status.
+    var badges = '';
+    if (r.provenance_class) {
+      badges += '<span class="res-ev-badge res-ev-prov" data-prov="' +
+        _esc(_resV(r.provenance_class)) + '">' + _esc(_resV(r.provenance_class)) + '</span>';
+    }
+    if (r.status) {
+      badges += '<span class="res-ev-badge res-ev-status" data-status="' +
+        _esc(_resV(r.status)) + '">' + _esc(_resV(r.status)) + '</span>';
+    }
+    var head = '<div class="res-card-head">' +
+      '<strong class="res-card-name">' + _esc(r.name || r.id || '') + '</strong>' +
+      (badges ? '<span class="res-ev-badges">' + badges + '</span>' : '') +
+      '</div>' +
+      (r.summary ? '<p class="res-summary muted">' + _esc(r.summary) + '</p>' : '');
+
+    // Citation line: bibtex_key + DOI link.
+    var cite = '';
+    var c = r.citation;
+    if (c && typeof c === 'object' && (c.bibtex_key || c.doi)) {
+      var parts = [];
+      if (c.bibtex_key) parts.push('<span class="res-ev-bibkey">' + _esc(_resV(c.bibtex_key)) + '</span>');
+      if (c.doi) parts.push('<a class="res-link" href="https://doi.org/' + encodeURIComponent(c.doi) +
+        '" target="_blank" rel="noopener">doi:' + _esc(c.doi) + '</a>');
+      cite = '<div class="res-ev-cite">' + parts.join(' · ') + '</div>';
+    }
+
+    // Provenance chain: original measurement vs model prediction (or pending).
+    var om = r.original_measurement;
+    var measBody = '';
+    if (om && typeof om === 'object') {
+      var val = _resV(om.value);
+      if (val !== '' && om.units) val += ' ' + _resV(om.units);
+      measBody =
+        _resKV('Quantity', om.quantity) +
+        (val !== '' ? _resKV('Value', val) : '') +
+        _resKV('Normalized', om.value_normalized) +
+        _resKV('Uncertainty / detection', om.uncertainty_or_detection_limit);
+    }
+    var measCol = '<div class="res-ev-col res-ev-measured"><div class="res-sub">Original measurement</div>' +
+      (measBody ? '<div class="res-kv-grid res-ev-kv">' + measBody + '</div>'
+                : '<p class="res-ev-none muted">—</p>') + '</div>';
+
+    var mp = r.model_prediction;
+    var predCol;
+    if (mp && typeof mp === 'object' && _resV(mp.status).toLowerCase() === 'pending') {
+      predCol = '<div class="res-ev-col res-ev-predicted res-ev-pending">' +
+        '<div class="res-sub">Model prediction</div>' +
+        '<div class="res-ev-pending-mark">⏳ prediction pending</div></div>';
+    } else if (mp && typeof mp === 'object' && (mp.study || mp.output || mp.value != null)) {
+      var pval = _resV(mp.value);
+      if (pval !== '' && mp.units) pval += ' ' + _resV(mp.units);
+      var studyLine = mp.study
+        ? '<div class="res-kv"><span class="res-kv-k">Study</span><span class="res-kv-v">' +
+          _resStudyChip(mp.study) + '</span></div>'
+        : '';
+      predCol = '<div class="res-ev-col res-ev-predicted"><div class="res-sub">Model prediction</div>' +
+        '<div class="res-kv-grid res-ev-kv">' +
+          studyLine + _resKV('Output', mp.output) +
+          (pval !== '' ? _resKV('Value', pval) : '') +
+        '</div></div>';
     } else {
-      // Contributed launcher viewers are keyed by full uid (package::id) at the
-      // launch endpoint; t.id is the bare id, so prefer t.uid.
-      _launchViewer(t.uid || t.id, m.study || m.ref || '');  // resolves via endpoint / snapshot note
+      predCol = '<div class="res-ev-col res-ev-predicted"><div class="res-sub">Model prediction</div>' +
+        '<p class="res-ev-none muted">—</p></div>';
+    }
+    var chain = '<div class="res-ev-chain">' + measCol + predCol + '</div>';
+
+    // Condition vector — compact key:value row, null/empty keys skipped.
+    var cond = '';
+    var cv = r.condition_vector;
+    if (cv && typeof cv === 'object') {
+      var CV_LABELS = {
+        pH: 'pH', T: 'T', P: 'P', ionic_strength: 'ionic strength',
+        mineral_comp: 'mineral', concentrations: 'conc.'
+      };
+      var bits = Object.keys(cv).map(function (k) {
+        var v = cv[k];
+        if (v === null || v === undefined || v === '') return '';
+        if (typeof v === 'object') { try { v = JSON.stringify(v); } catch (e) { v = String(v); } }
+        var lbl = CV_LABELS[k] || k;
+        return '<span class="res-ev-cvpair"><span class="res-ev-cvk">' + _esc(lbl) +
+          '</span>' + _esc(_resV(v)) + '</span>';
+      }).filter(Boolean).join('');
+      if (bits) cond = '<div class="res-ev-cond"><span class="res-sub">Condition vector</span>' +
+        '<div class="res-ev-cvrow">' + bits + '</div></div>';
+    }
+
+    // Species chips.
+    var species = (r.species && r.species.length)
+      ? '<div class="res-kv"><span class="res-kv-k">Species</span><span class="res-kv-v">' +
+        r.species.map(function (s) { return '<span class="res-tag res-ev-species">' + _esc(_resV(s)) + '</span>'; }).join(' ') +
+        '</span></div>'
+      : '';
+
+    // Secondary provenance metadata.
+    var metaKv = [
+      species,
+      _resKV('Source fig/table', r.source_figure_table),
+      _resKV('Control arm', r.control_arm),
+      _resKV('Digitization', r.digitization_provenance),
+      _resKV('License / access', r.license_access)
+    ].join('');
+    // source_asset_link: render DOI/URL as a link, otherwise plain text.
+    var asset = '';
+    if (r.source_asset_link) {
+      var sal = _resV(r.source_asset_link);
+      var href = /^(https?:)?\/\//.test(sal) ? sal
+        : (/^10\.\d/.test(sal) ? 'https://doi.org/' + sal : '');
+      asset = href
+        ? '<div class="res-kv"><span class="res-kv-k">Source asset</span><span class="res-kv-v">' +
+          '<a class="res-link" href="' + _esc(href) + '" target="_blank" rel="noopener">' + _esc(sal) + '</a></span></div>'
+        : _resKV('Source asset', sal);
+    }
+    var meta = (metaKv + asset)
+      ? '<div class="res-kv-grid res-ev-meta">' + metaKv + asset + '</div>' : '';
+
+    // feeds_into study chips.
+    var feeds = (r.feeds_into && r.feeds_into.length)
+      ? '<div class="res-ev-feeds"><span class="res-cites-lbl">Feeds into</span>' +
+        r.feeds_into.map(function (s) { return _resStudyChip(s); }).join('') + '</div>'
+      : '';
+
+    // caution — rendered PROMINENTLY and VERBATIM (like honesty_notes).
+    var caution = r.caution
+      ? '<div class="res-caveats res-ev-caution"><div class="res-caveats-lbl">⚠ Caution</div>' +
+        '<p class="res-ev-caution-text">' + _esc(_resV(r.caution)) + '</p></div>'
+      : '';
+
+    return '<div class="res-card res-evidence">' + head + cite + chain + cond + meta +
+      feeds + caution + _resRefChips(r.references, refsById) + '</div>';
+  }
+
+  // Generic fallback for an unknown resource type — never drop it silently.
+  function _resGenericCard(r, refsById) {
+    var kv = Object.keys(r).filter(function (k) {
+      return ['id', 'type', 'name', 'summary', 'references'].indexOf(k) < 0 &&
+        (typeof r[k] === 'string' || typeof r[k] === 'number');
+    }).map(function (k) { return _resKV(k, r[k]); }).join('');
+    return '<div class="res-card res-generic">' + _resCardHead(r) +
+      '<div class="res-kv-grid">' + kv + '</div>' +
+      _resRefChips(r.references, refsById) + '</div>';
+  }
+
+  // sbml-model → count chips, source, used-by study chips, and the FULL
+  // Antimony in a scrollable monospace block (large multi-organ models scroll
+  // instead of blowing out the card).
+  function _resModelCard(r, refsById) {
+    var chips = [];
+    if (_resV(r.n_species)) chips.push('<span class="res-tag">' + _esc(_resV(r.n_species)) + ' species</span>');
+    if (_resV(r.n_reactions)) chips.push('<span class="res-tag">' + _esc(_resV(r.n_reactions)) + ' reactions</span>');
+    var counts = chips.length ? '<div class="res-tags">' + chips.join(' ') + '</div>' : '';
+    var usedBy = (r.used_by && r.used_by.length)
+      ? '<div class="res-kv"><span class="res-kv-k">Used by</span><span class="res-kv-v">' +
+        r.used_by.map(_resStudyChip).join(' ') + '</span></div>'
+      : '';
+    var antimony = _resV(r.antimony)
+      ? '<pre class="res-antimony" style="max-height:28em;overflow:auto;margin:.5em 0 0;padding:.6em .8em;' +
+        'font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8em;line-height:1.4;' +
+        'white-space:pre;background:rgba(127,127,127,.1);border-radius:4px;">' + _esc(String(r.antimony)) + '</pre>'
+      : '';
+    return '<div class="res-card res-model">' + _resCardHead(r) + counts +
+      '<div class="res-kv-grid">' + _resKV('Source', r.source) + '</div>' +
+      usedBy + antimony + '</div>';
+  }
+
+  function _resRenderCard(r, refsById) {
+    switch (r.type) {
+      case 'sbml-model':       return _resModelCard(r, refsById);
+      case 'lipid-structure':  return _resLipidCard(r, refsById);
+      case 'reaction-pathway': return _resPathwayCard(r, refsById);
+      case 'evidence-dataset': return _resEvidenceCard(r, refsById);
+      case 'imported-engine':  return _resEngineCard(r, refsById);
+      case 'paper-reference':  return _resPaperCard(r);
+      default:                 return _resGenericCard(r, refsById);
     }
   }
-  window._openTool = _openTool;
 
-  function _loadAnalysesPage() {
-    var container = document.getElementById('analyses-gallery');
-    var countEl   = document.getElementById('viz-count');
-    if (!container) return;
-    // Tools-first Analysis Tools tab, backed by GET /api/analysis-tools: built-in
-    // tools (Parsimony Viewer) + external contributed viewers, each
-    // capability-matched to the runs/studies that satisfy its `requires`. Snapshot
-    // mode reads the static api/analysis-tools.json bundle file; live mode hits the
-    // endpoint. Parse defensively via text() so a missing/HTML response degrades to
-    // an empty tools list instead of throwing a JSON SyntaxError into the page.
+  function _resRenderPage(container, data) {
+    var order = data.type_order || [];
+    var groups = data.groups || {};
+    var refsById = data.references_by_id || {};
+    // No big "Resources" title here — the page already leads with one (from the
+    // inputs block above). Keep only the manifest description as a slim lead.
+    var header = (data.description)
+      ? '<div class="res-manifest-head"><p class="res-manifest-desc muted">' +
+        _esc(data.description) + '</p></div>'
+      : '';
+    // The evidence-dataset group carries a one-time QA-rule banner, rendered
+    // ONCE above its cards (never per-card).
+    var qaRule = _resV(data.evidence_dataset_qa_rule);
+    var sections = order.map(function (t) {
+      var items = groups[t] || [];
+      if (!items.length) return '';
+      var cards = items.map(function (r) { return _resRenderCard(r, refsById); }).join('');
+      var banner = (t === 'evidence-dataset' && qaRule)
+        ? '<div class="res-ev-qa-banner"><span class="res-ev-qa-lbl">QA rule</span>' +
+          '<span class="res-ev-qa-text">' + _esc(qaRule) + '</span></div>'
+        : '';
+      return '<section class="res-section" data-res-type="' + _esc(t) + '">' +
+        '<h3 class="res-section-title">' + _esc(_resTypeLabel(t)) +
+        ' <span class="res-count">' + items.length + '</span></h3>' +
+        banner +
+        '<div class="res-grid">' + cards + '</div></section>';
+    }).join('');
+    container.innerHTML = header + sections;
+  }
+
+  // The last-loaded structured-resources manifest, so _renderInputs can fold the
+  // manifest's paper-references into the unified References list (and resolve the
+  // lipid/reaction citation cross-links). null when the workspace ships none.
+  window._resStructured = null;
+
+  // Load the structured manifest, render the science gallery (lipid / reaction /
+  // evidence — paper-references and imported-engines are excluded server-side),
+  // then (re)render the inputs so paper-references fold into References. Always
+  // renders the inputs, manifest or not.
+  function _loadResources() {
+    var container = document.getElementById('resources-gallery');
     var _base = _analysesBase();
-    var _toolsUrl = _analysesSnapshot()
-      ? _base + '/api/analysis-tools.json'
-      : '/api/analysis-tools';
-    fetch(_toolsUrl)
-      .then(function(r) { return r.text(); })
-      .then(function(t) {
+    var _url = _analysesSnapshot()
+      ? _base + '/api/structured-resources.json'
+      : '/api/structured-resources';
+    fetch(_url)
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
         var data = {};
         try { data = t ? JSON.parse(t) : {}; } catch (e) { data = {}; }
         return data;
       })
-      .then(function(data) {
+      .then(function (data) {
         data = data || {};
-        var tools = data.tools || [];
-        if (!tools.length) {
-          container.innerHTML = '<p class="empty-state">No analysis tools for this workspace. Tools are built-in (Parsimony Viewer) or contributed by the repo (a package\'s <code>workbench_viewers</code> module).</p>';
-          if (countEl) countEl.textContent = '';
-          return;
+        var hasManifest = !!(data.available);
+        window._resStructured = hasManifest ? data : null;
+        if (container) {
+          if (hasManifest && data.type_order && data.type_order.length) {
+            _resRenderPage(container, data);
+          } else {
+            container.innerHTML = '';  // no science sections; inputs still render
+          }
         }
-        _TOOLS_BY_ID = {};
-        tools.forEach(function(t) { if (t && t.id != null) _TOOLS_BY_ID[t.id] = t; });
-        container.innerHTML = tools.map(_renderToolCard).join('');
-        if (countEl) countEl.textContent = '(' + tools.length + ')';
       })
-      .catch(function(err) {
-        container.innerHTML = '<p class="empty-state" style="color:#991b1b">Error loading analysis tools: ' + _esc(String(err)) + '</p>';
+      .catch(function () {
+        window._resStructured = null;
+        if (container) container.innerHTML = '';
+      })
+      .then(function () {
+        // Render (or re-render) the inputs with whatever manifest we resolved so
+        // the References fold is consistent, regardless of fetch outcome.
+        if (typeof _loadInputs === 'function') _loadInputs();
       });
   }
-  window._loadAnalysesPage = _loadAnalysesPage;
+  window._loadResources = _loadResources;
 
   // Source-rank for picker sort: in_workspace classes are the ones the user
   // can act on directly (they live in this workspace's package or an
@@ -1973,7 +3213,10 @@
     if (v === null || v === undefined) return '';
     if (typeof v === 'string') return v;
     if (typeof v === 'object') {
-      if (v._type) return String(v._type);
+      // Show the physical unit beside the type ("float · volt") so a port /
+      // config param reads with its units, not a bare "float". _units is the
+      // schema metadata the processes declare.
+      if (v._type) return v._units ? String(v._type) + ' · ' + String(v._units) : String(v._type);
       var keys = Object.keys(v).filter(function (k) { return k.charAt(0) !== '_'; });
       if (keys.length) return '{' + keys.slice(0, 4).join(', ') + (keys.length > 4 ? ', …' : '') + '}';
       return 'store';
@@ -1993,7 +3236,10 @@
   // Persists in localStorage.
   window._registryZoom = (function () {
     var z; try { z = localStorage.getItem('viv.registryZoom'); } catch (e) { z = null; }
-    return (z === 'table' || z === 'grid' || z === 'full') ? z : 'grid';
+    // Only the two lower views remain as browse modes; the "full" in-place zoom
+    // was replaced by the single-card Process view (reached via "Explore"), so a
+    // stored 'full' coerces to the Cards grid.
+    return (z === 'table' || z === 'grid') ? z : 'grid';
   })();
 
   // ── Cards-grid column control (shared: registry / composites / modules) ──
@@ -2037,7 +3283,7 @@
       registry: (window._registryZoom === 'grid'),
       composites: ((window._compositesZoom || 'cards') === 'cards'),
       modules: ((window._catalogZoom || 'cards') === 'cards'),
-      market: ((window._marketZoom || 'cards') === 'cards'),
+      market: ((window._marketZoom || 'list') === 'cards'),
       isets: ((window._isetZoom || 'cards') === 'cards'),
     };
     Object.keys(show).forEach(function (s) {
@@ -2100,6 +3346,51 @@
     else document.addEventListener('DOMContentLoaded', sync);
   })();
 
+  // ── Settings popover (the rail gear) ────────────────────────────────────
+  // The gear opens a small popover of app settings; the light/dark theme switch
+  // lives inside it (same #viv-theme-toggle id, so _setTheme/_toggleTheme drive
+  // it unchanged). The popover is position:fixed and anchored to the gear on open
+  // so it escapes the rail's overflow clip in the expanded state. Close with the
+  // gear, Escape, or a click outside.
+  function _vivCloseSettings() {
+    var pop = document.getElementById('viv-settings-popover');
+    var btn = document.getElementById('viv-settings-toggle');
+    if (pop) pop.setAttribute('hidden', '');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  window._vivCloseSettings = _vivCloseSettings;
+  function _vivAnchorSettings() {
+    var pop = document.getElementById('viv-settings-popover');
+    var btn = document.getElementById('viv-settings-toggle');
+    if (!pop || pop.hasAttribute('hidden') || !btn) return;
+    var r = btn.getBoundingClientRect();
+    pop.style.left = (r.right + 8) + 'px';
+    pop.style.bottom = (window.innerHeight - r.bottom) + 'px';
+    pop.style.top = 'auto';
+    pop.style.right = 'auto';
+  }
+  window._vivAnchorSettings = _vivAnchorSettings;
+  function _vivToggleSettings(ev) {
+    if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var pop = document.getElementById('viv-settings-popover');
+    var btn = document.getElementById('viv-settings-toggle');
+    if (!pop) return;
+    if (!pop.hasAttribute('hidden')) { _vivCloseSettings(); return; }
+    pop.removeAttribute('hidden');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    _vivAnchorSettings();
+  }
+  window._vivToggleSettings = _vivToggleSettings;
+  (function () {
+    document.addEventListener('click', function (e) {
+      var pop = document.getElementById('viv-settings-popover');
+      if (!pop || pop.hasAttribute('hidden')) return;
+      if (e.target.closest && (e.target.closest('#viv-settings-popover') || e.target.closest('#viv-settings-toggle'))) return;
+      _vivCloseSettings();
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') _vivCloseSettings(); });
+  })();
+
   function _syncRegistryToolbar() {
     // Scoped to [data-zoom] — .reg-zoom-btn is shared with the Investigations/
     // Studies zoom toolbar (data-izoom), which must not be touched here.
@@ -2154,6 +3445,15 @@
       (isStep ? 'Step — dataflow node, runs to fixed point (no timestep)'
               : 'Temporal — a Process that advances state over a timestep') +
       '">' + (isStep ? 'Step' : 'Temporal') + '</span>';
+  }
+  // Marks a vivarium-BRIDGE process: a vivarium-core Step injected into the
+  // whole-cell engine via the topology bridge (not a pbg-native process). Shown
+  // alongside the kind badge so it's clear it runs inside the WCM engine.
+  function _procBridgeBadge(p) {
+    if (!p || !p.bridge) return '';
+    return '<span class="proc-kind-badge proc-kind-other" ' +
+      'title="Bridge — a vivarium-core process injected into the whole-cell engine ' +
+      'via the topology bridge (not pbg-native; runs inside the WCM)">bridge</span>';
   }
 
   // Config-schema + ports body, revealed by a per-card "config & ports" dropdown
@@ -2229,8 +3529,14 @@
     var w = pop.getBoundingClientRect().width || 300;
     pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - w - 12)) + window.scrollX) + 'px';
     pop.style.top = Math.round(r.bottom + 6 + window.scrollY) + 'px';
-    var close = function (ev) { if (pop.contains(ev.target)) return; pop.remove(); document.removeEventListener('mousedown', close); window.removeEventListener('scroll', close, true); };
-    setTimeout(function () { document.addEventListener('mousedown', close); window.addEventListener('scroll', close, true); }, 0);
+    // The popover is position:absolute (anchored to the document), so a page
+    // scroll moves it WITH its anchor — no need to dismiss on scroll, and doing
+    // so broke reading a tall popover (the user scrolls the page to see more and
+    // it vanishes). Close only on an outside mousedown or Escape; a tall popover
+    // scrolls internally (max-height in .reg-infopop CSS).
+    var close = function (ev) { if (ev && ev.target && pop.contains(ev.target)) return; pop.remove(); document.removeEventListener('mousedown', close); document.removeEventListener('keydown', onKey); };
+    function onKey(ev) { if (ev.key === 'Escape') close(); }
+    setTimeout(function () { document.addEventListener('mousedown', close); document.addEventListener('keydown', onKey); }, 0);
   }
   window._regInfoPop = _regInfoPop;
 
@@ -2336,13 +3642,17 @@
       ? '<button type="button" class="reg-cfgports-btn" onclick="event.stopPropagation();_showConfigPorts(event,\'' + addr + '\')" title="See config &amp; ports">' +
         'config &amp; ports <span class="reg-mid-sum">' + nCfg + ' config · ' + nIn + ' in · ' + nOut + ' out</span></button>'
       : '';
+    var codeBtnGrid = (/^(process|step)$/.test(p.kind || 'process') && p.address)
+      ? '<button type="button" class="reg-cfgports-btn js-code-btn" title="View / edit this process\'s source"' +
+        ' onclick="event.stopPropagation();window.ProcessCode&&ProcessCode.open(\'' + addr + '\')">&lt;/&gt; Code</button>'
+      : '';
     var selCls = (window._registrySelected && window._registrySelected === p.address) ? ' reg-selected' : '';
     return '<div class="registry-card' + selCls + '"' + sourceAttr + ' data-address="' + addr + '"' +
-        ' onclick="_selectRegistryEntry(\'' + addr + '\')" ondblclick="_zoomInOn(\'' + addr + '\')"' +
-        ' title="Double-click to zoom in on this ' + (p.kind || 'process') + '">' +
+        ' onclick="_selectRegistryEntry(\'' + addr + '\')" ondblclick="_showRegistryCard(\'' + addr + '\',\'' + esc(p.kind || 'process') + '\')"' +
+        ' title="Double-click to Explore (open the full card)">' +
       '<div class="reg-card-row">' +
         '<div class="reg-card-main">' +
-          '<div class="reg-card-head"><strong class="reg-card-name">' + esc(p.name) + '</strong>' + _procKindBadge(p.kind) + defaultBadge + _regUseBadge(p) + '</div>' +
+          '<div class="reg-card-head"><strong class="reg-card-name">' + esc(p.name) + '</strong>' + _procKindBadge(p.kind) + _procBridgeBadge(p) + defaultBadge + _regUseBadge(p) + '</div>' +
           '<code class="reg-card-addr">' + addr + '</code>' +
           (short ? '<p class="reg-card-desc">' + esc(short) + '</p>' : '') +
         '</div>' +
@@ -2350,6 +3660,10 @@
       '</div>' +
       _successBar(sp) +
       cfgPortsBtn +
+      '<div class="reg-card-actions" style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">' +
+        '<button type="button" class="reg-explore-btn" onclick="event.stopPropagation();_showRegistryCard(\'' + addr + '\',\'' + esc(p.kind || 'process') + '\')" title="Open the full card in the Process view">🔍 Explore</button>' +
+        codeBtnGrid +
+      '</div>' +
       _runCmdChip(p.run_command) +
     '</div>';
   }
@@ -2425,9 +3739,9 @@
       ? window.DataSource.apiUrl.bind(window.DataSource) : function (p) { return p; };
     // chrome=off → a view-only share: just the bigraph graph + toolbar, no tab
     // strip / left Config panel / bottom run bar (matches the loom Share button).
-    var rel = document.body.classList.contains('snapshot')
+    var rel = (document.body.classList.contains('snapshot')
       ? apiUrl('/bigraph-loom/index.html') + '?static=1&chrome=off&stateUrl=' + encodeURIComponent(_compositeStateUrl(id))
-      : apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id) + '&chrome=off';
+      : apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id) + '&chrome=off') + '&v=' + _LOOM_V;
     var url;
     try { url = new URL(rel, window.location.href).href; } catch (e) { url = rel; }
     var flash = function () {
@@ -2439,48 +3753,40 @@
     } else { window.prompt('Copy this link:', url); }
   }
   window._shareCompositeFromHeader = _shareCompositeFromHeader;
-  function _toggleCompositeJson(btn) {
+  // _toggleCompositeJson / _copyCompositeJson now live in composite-card.js
+  // (loaded before this file) so the "{ } JSON" button works on every page the
+  // card mounts on, including the Study Detail Model tab. Bare references below
+  // resolve to those globals.
+  // Wiring-audit panel toggle — mirrors _toggleCompositeJson. The audit is
+  // expensive (it builds the composite's core), so it's fetched lazily on first
+  // open from /api/composite-contract-audit.
+  function _toggleCompositeContract(btn) {
     var card = btn.closest('.registry-entry-full'); if (!card) return;
-    var panel = card.querySelector('[data-role="composite-json"]'); if (!panel) return;
+    var panel = card.querySelector('[data-role="composite-contract"]'); if (!panel) return;
     var show = panel.hidden;
     panel.hidden = !show;
     btn.classList.toggle('active', show);
     if (!show || panel._loaded) return;
     panel._loaded = true;
     var id = card.getAttribute('data-address');
-    var body = panel.querySelector('.pcard-json-body');
-    if (body) body.innerHTML = '<span class="muted" style="font-size:0.85em">Resolving composite JSON…</span>';
-    var url = (typeof _compositeStateUrl === 'function')
-      ? _compositeStateUrl(id)
-      : '/api/composite-resolve?id=' + encodeURIComponent(id);
-    fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-      var doc = (j && j.state) ? j.state : j;
-      if (body) {
-        body.innerHTML =
-          '<div class="pcard-json-toolbar">' +
-            '<button class="btn-mini" type="button" onclick="_copyCompositeJson(this)">⧉ Copy</button>' +
-            '<a class="btn-mini" href="' + _esc(url) + '" target="_blank" rel="noopener">Raw ↗</a>' +
-          '</div>' +
-          (typeof _jsonViewer === 'function' ? _jsonViewer(doc) : '<pre>' + _esc(JSON.stringify(doc, null, 2)) + '</pre>') +
-          '<pre class="pcard-json-raw" hidden>' + _esc(JSON.stringify(doc, null, 2)) + '</pre>';
-      }
-      panel._json = doc;
-    }).catch(function (e) {
-      if (body) body.innerHTML = '<span class="loom-run-err">Failed to load JSON: ' + _esc(String(e)) + '</span>';
-      panel._loaded = false;
-    });
+    var body = panel.querySelector('.pcard-contract-body');
+    if (body) body.innerHTML = '<span class="muted" style="font-size:0.85em">Auditing composite wiring… (building the core)</span>';
+    fetch('/api/composite-contract-audit?id=' + encodeURIComponent(id))
+      .then(function (r) { return r.json(); })
+      .then(function (a) {
+        if (body) {
+          body.innerHTML = (typeof _compositeContractPanelBody === 'function')
+            ? _compositeContractPanelBody(a)
+            : '<pre>' + _esc(JSON.stringify(a, null, 2)) + '</pre>';
+        }
+        panel._audit = a;
+      })
+      .catch(function (e) {
+        if (body) body.innerHTML = '<span class="loom-run-err">Audit failed: ' + _esc(String(e)) + '</span>';
+        panel._loaded = false;
+      });
   }
-  window._toggleCompositeJson = _toggleCompositeJson;
-  function _copyCompositeJson(btn) {
-    var panel = btn.closest('[data-role="composite-json"]');
-    var pre = panel && panel.querySelector('.pcard-json-raw');
-    if (!pre) return;
-    var txt = pre.textContent || '';
-    var done = function () { var o = btn.textContent; btn.textContent = '✓ Copied'; setTimeout(function () { btn.textContent = o; }, 1200); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(done);
-    else done();
-  }
-  window._copyCompositeJson = _copyCompositeJson;
+  window._toggleCompositeContract = _toggleCompositeContract;
 
   // In a ?popcard= window: strip the shell to just the single requested card.
   function _enterPopcardMode(address, kind) {
@@ -2519,10 +3825,10 @@
           _bi.onclick = function (ev) { ev.stopPropagation(); _popCardBackIn(address, kind); };
           _hdr.appendChild(_bi);
         }
-        // For composites, auto-open Explore so the loom is visible immediately
-        // (via the header Explore button so its label stays in sync).
+        // For composites (popped-out single card), auto-open the loom so it's
+        // visible immediately — via the single graph bar that toggles it.
         if (isComposite) {
-          var expBtn = host.querySelector('.pcard-explore-btn');
+          var expBtn = host.querySelector('.pcard-graph-bar');
           if (expBtn && typeof _toggleLoomCard === 'function') _toggleLoomCard(expBtn);
         }
         return;
@@ -2574,6 +3880,75 @@
     })();
   }
   window._enterMaxcardMode = _enterMaxcardMode;
+
+  // ── "Process" page focus mode (driven by the Registry panel) ───────────────
+  // Show a SINGLE registry item as a full semantic-zoom card in the main Process
+  // view (#page-modules), hiding the full-list browser. Mirrors the investigation
+  // detail ↔ list pattern: a "Back to full registry" control returns to the list.
+  // Reuses the same card renderers + lazy hydration as _enterMaxcardMode.
+  function _showRegistryCard(address, kind) {
+    if (!address) return;
+    function _escAddr(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var page = document.getElementById('page-modules');
+    if (page) page.classList.add('registry-focus');
+    window._registrySelected = address;
+    if (typeof _switchPage === 'function') _switchPage('modules');
+    var isComposite = (kind === 'composite');
+    var host = document.getElementById('registry-focus-host');
+    if (!host) return;
+    host.innerHTML = '<div class="viv-loading"><span class="viv-loading-spin" aria-hidden="true"></span><span>Loading…</span></div>';
+    var tries = 0;
+    (function attempt() {
+      // the card may be requested before the registry/composites load completes;
+      // (re)trigger the loader and retry, exactly as the popcard/maxcard paths do.
+      var html = null;
+      if (isComposite) {
+        var c = (window._compositesById || {})[address];
+        if (c) html = _renderCompositeCardFull(c);
+      } else {
+        var e = _registryEntryByAddress(address);
+        if (e) html = _renderRegistryEntryFull(e);
+      }
+      if (html) {
+        var bar = '<div class="registry-focus-bar">' +
+          '<button type="button" class="btn-link registry-back-all" onclick="_registryBrowseAll()" title="Show the full registry list">◂ Back to full registry</button>' +
+          '<span class="registry-focus-crumb" title="' + _escAddr(address) + '">' + _escAddr(address) + '</span></div>';
+        host.innerHTML = bar + '<div class="reg-cards reg-cards-full popcard-single">' + html + '</div>';
+        if (typeof _observeRunnableCards === 'function') _observeRunnableCards(host);
+        if (isComposite) {
+          // Open with the bigraph graph fully showing (not the compact run/outputs
+          // strip): data-graph="open" → the loom mounts with ?graph=open. The user
+          // can still collapse it. Mirrors the "fill the pane" / pop-out behavior.
+          var lembed = host.querySelector('.ccard-loom-embed');
+          if (lembed) lembed.setAttribute('data-graph', 'open');
+          var expBtn = host.querySelector('.pcard-graph-bar');
+          if (expBtn && typeof _toggleLoomCard === 'function') _toggleLoomCard(expBtn);
+        }
+        try { host.scrollIntoView({ block: 'start' }); } catch (e2) { /* ignore */ }
+        return;
+      }
+      if (tries % 6 === 0) {
+        if (isComposite) { if (typeof _loadComposites === 'function') _loadComposites(); }
+        else { window._registryLoaded = false; if (typeof _loadRegistry === 'function') _loadRegistry(false); }
+      }
+      if (tries++ < 120) setTimeout(attempt, 200);
+    })();
+  }
+  window._showRegistryCard = _showRegistryCard;
+
+  // Leave focus mode → the classic full-registry list browser (all items). The
+  // "go back to full registry" affordance the Process page keeps.
+  function _registryBrowseAll() {
+    var page = document.getElementById('page-modules');
+    if (page) page.classList.remove('registry-focus');
+    // the full in-place zoom was replaced by the single-card Process view, so the
+    // browse list only ever shows one of the two lower views.
+    if (window._registryZoom === 'full') window._registryZoom = 'grid';
+    if (typeof _switchPage === 'function') _switchPage('modules');
+    if (!window._registryLoaded && typeof _loadRegistry === 'function') _loadRegistry(false);
+    if (typeof _loadComposites === 'function') _loadComposites();
+  }
+  window._registryBrowseAll = _registryBrowseAll;
 
   // "Pop back in" from a pop-out window: return to the full workbench (rail
   // visible) with this composite maximized. Prefer navigating the opener so the
@@ -2659,6 +4034,7 @@
           '<div class="pcard-header pcard-title" onclick="_pinCardTop(this)" title="Click to pin to top">' +
             '<span class="loom-name">' + _esc(p.name) + '</span>' + kindBadge + _regUseBadge(p) +
             '<code class="loom-addr">' + _esc(p.address || kind) + '</code>' +
+            (/^(process|step)$/.test(kind) ? _processCodeBtn(p.address) : '') +
             _cardPopoutBtn(p.address || kind, kind) +
           '</div>' +
           '<div class="pcard-summary">' +
@@ -2694,17 +4070,22 @@
       var np = (c.parameters && typeof c.parameters === 'object') ? Object.keys(c.parameters).length : 0;
       var nr = (c.requires && c.requires.processes) ? c.requires.processes.length : 0;
       var sel = (window._registrySelected === c.id) ? ' reg-selected' : '';
-      return '<tr class="reg-tr' + sel + '" data-address="' + _esc(c.id) + '" onclick="_selectRegistryEntry(\'' + _esc(c.id) + '\')" ondblclick="_setRegistryZoom(\'full\')" title="Double-click to open the full card">' +
+      return '<tr class="reg-tr' + sel + '" data-address="' + _esc(c.id) + '" onclick="_selectRegistryEntry(\'' + _esc(c.id) + '\')" ondblclick="_showRegistryCard(\'' + _esc(c.id) + '\',\'composite\')" title="Double-click to Explore (open the full card)">' +
         '<td class="reg-td-name"><strong>' + _esc(c.name) + '</strong> <code>' + _esc(c.id) + '</code></td>' +
         '<td>' + _esc(mod(c)) + '</td>' +
         '<td class="num">' + np + '</td>' +
         '<td class="num">' + nr + '</td>' +
         '<td class="num">' + (sp.studies || 0) + '</td>' +
         '<td class="num">' + _successCell(sp) + '</td>' +
+        '<td class="reg-td-actions">' +
+          '<button type="button" class="reg-explore-btn-sm" title="Open the full card in the Process view"' +
+            ' onclick="event.stopPropagation();_showRegistryCard(\'' + _esc(c.id) + '\',\'composite\')">🔍 Explore</button>' +
+          '<button type="button" class="reg-cfgports-btn js-code-btn" title="View / edit this composite\'s source"' +
+            ' onclick="event.stopPropagation();_openCompositeCode(\'' + _esc(c.id) + '\')">&lt;/&gt; Code</button></td>' +
       '</tr>';
     }).join('');
     return '<div class="registry-table-wrap"><table class="registry-table"><thead><tr>' +
-      '<th>Name</th><th>Module</th><th class="num">Params</th><th class="num">Needs</th><th class="num">Studies</th><th class="num">Success</th>' +
+      '<th>Name</th><th>Module</th><th class="num">Params</th><th class="num">Needs</th><th class="num">Studies</th><th class="num">Success</th><th>Actions</th>' +
       '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
@@ -2736,7 +4117,7 @@
     card._pollRun = runId;   // guard: a newer run supersedes this poll
     var tick = function () {
       if (card._pollRun !== runId) return;   // superseded
-      fetch(_api('/api/composite-run/' + encodeURIComponent(runId) + '/status'))
+      apiFetch('GET', '/api/composite-run/' + encodeURIComponent(runId) + '/status')
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (res) {
           if (card._pollRun !== runId) return;
@@ -2816,6 +4197,11 @@
         if (host) host.innerHTML = '<div class="loom-run-err" style="padding:10px">✗ ' + _esc(String(msg)) + '</div>';
         return;   // do NOT reload the loom — it would show a stale/default graph
       }
+      // Update the card's "· N processes" meta from the re-resolved bigraph —
+      // if the applied config structurally changed the process set, it reflects it.
+      if (j.state && window._setCompositeProcCount && window._countCompositeProcs) {
+        try { window._setCompositeProcCount(card, window._countCompositeProcs(j.state)); } catch (e) {}
+      }
       if (embed) {
         embed._overrides = JSON.stringify(cfg);
         embed._loomLoaded = false;
@@ -2854,12 +4240,12 @@
   // Composite Explorer Test Run panel) -- before a remote-pinned deployment
   // dispatches to AWS Batch, fetch the server-resolved
   // repo/branch/commit/simulator_id and require explicit confirmation
-  // (mirrors study-detail.js's _dispatchRemotePinned), so a workspace-
+  // (mirrors _dispatchRemotePinned in the launch plugin script), so a workspace-
   // identity mismatch is caught here, before money gets spent, not
   // discovered afterward via aws batch describe-jobs. A plain local-engine
   // run (unchanged, pre-existing behavior) fires with no confirm.
   function _confirmRemoteDispatchThen(fireFn, cancelFn) {
-    fetch(_api('/api/remote-run-config')).then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (cfg) {
+    apiFetch('GET', '/api/remote-run-config').then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (cfg) {
       cfg = cfg || {};
       if (cfg.pinned) {
         var msg = 'Dispatch to AWS Batch:\n\n' +
@@ -2910,7 +4296,7 @@
     _confirmRemoteDispatchThen(function () {
       btn.disabled = true; btn.textContent = 'Launching…';
       if (status) { status.classList.remove('pcard-apply-err'); status.textContent = 'launching run…'; }
-      fetch(_api('/api/composite-test-run'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      apiFetch('POST', '/api/composite-test-run', payload)
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
         .then(function (res) {
           var rid = res.j && res.j.run_id;
@@ -3475,21 +4861,50 @@
     var orig = btn.textContent;
     btn.disabled = true; btn.textContent = 'Running…';
     out.innerHTML = '<div class="muted" style="font-size:0.85em">Running…</div>';
-    fetch('/api/registry/run-process', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ address: address, config: config, inputs: inputs, interval: interval }),
-    })
+    apiFetch('POST', '/api/registry/run-process', { address: address, config: config, inputs: inputs, interval: interval })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         btn.disabled = false; btn.textContent = orig;
         if (j && j.ok) {
           card._lastOutputs = j.outputs;
           if (typeof _ensureOutputsOpen === 'function') _ensureOutputsOpen(card);
-          var dl = card.querySelector('.pcard-dl'); if (dl) { dl.disabled = false; dl.title = 'Download outputs (JSON)'; }
-          out.innerHTML = '<div class="loom-run-ok">✓ ran — outputs' +
-            '<button class="btn-mini loom-copy-btn" onclick="_copyRunOutput(this)" title="Copy outputs JSON">⧉ Copy</button></div>' +
-            _jsonViewer(j.outputs) +
-            '<pre class="loom-run-raw" hidden>' + _esc(JSON.stringify(j.outputs, null, 2)) + '</pre>';
+          // Distinguish a run that produced actual VALUES from one that returned
+          // only structure. A single isolated update() on the default empty
+          // state is common for multi-entity processes: they return a delta
+          // keyed per agent/cell/field entry, so with zero agents/cells the
+          // output is a "shell" like {agents:{}} / {cells:{}} / {fields:{}} —
+          // ok:true, non-empty at the top level, but with no leaf data. A bare
+          // Object.keys()==0 check misses those shells, so walk for any leaf: a
+          // scalar (incl. 0 / false / "") is data; an empty container is not.
+          var _hasData = function (v) {
+            if (v === null || v === undefined) return false;
+            if (Array.isArray(v)) return v.some(_hasData);
+            if (typeof v === 'object') return Object.keys(v).some(function (k) { return _hasData(v[k]); });
+            return true;
+          };
+          var _o = j.outputs;
+          if (!_hasData(_o)) {
+            // Shell (e.g. {agents:{}}) vs literal {}/null/[] — show the shell's
+            // structure in a collapsible so the user sees WHAT came back empty.
+            var _literalEmpty = (_o === null || _o === undefined) ||
+              (Array.isArray(_o) ? _o.length === 0 :
+                (typeof _o === 'object' ? Object.keys(_o).length === 0 : false));
+            var _rawDetails = _literalEmpty ? '' :
+              '<details style="margin-top:4px"><summary style="cursor:pointer">raw output</summary>' +
+              '<pre style="font-size:0.8em;white-space:pre-wrap;margin:4px 0 0">' +
+              _esc(JSON.stringify(_o, null, 2)) + '</pre></details>';
+            out.innerHTML = '<div class="loom-run-ok">✓ ran — no data produced</div>' +
+              '<div class="muted" style="font-size:0.85em;margin-top:4px">The process ran but returned no values. ' +
+              'Many processes emit a delta keyed per agent/cell/field entry, so a single run on the default empty ' +
+              'state has nothing to populate — seed state (agents, a sized field) in Configure, or run it inside ' +
+              'its composite. This is expected, not an error.' + _rawDetails + '</div>';
+          } else {
+            var dl = card.querySelector('.pcard-dl'); if (dl) { dl.disabled = false; dl.title = 'Download outputs (JSON)'; }
+            out.innerHTML = '<div class="loom-run-ok">✓ ran — outputs' +
+              '<button class="btn-mini loom-copy-btn" onclick="_copyRunOutput(this)" title="Copy outputs JSON">⧉ Copy</button></div>' +
+              _jsonViewer(j.outputs) +
+              '<pre class="loom-run-raw" hidden>' + _esc(JSON.stringify(j.outputs, null, 2)) + '</pre>';
+          }
         } else {
           var stage = (j && j.stage) ? '[' + j.stage + '] ' : '';
           out.innerHTML = '<div class="loom-run-err">✗ ' + _esc(stage) + _esc((j && j.error) || 'run failed') + '</div>' +
@@ -3504,37 +4919,9 @@
   window._runRegistryProcess = _runRegistryProcess;
 
   // Copy the run output's JSON to the clipboard.
-  // Collapsible JSON viewer — objects/arrays are <details> nodes (top two
-  // levels open); scalars are typed leaves. Big/nested run outputs stay
-  // navigable instead of a wall of pretty-printed text.
-  function _jsonNode(key, val, depth) {
-    var keyHtml = (key !== null) ? '<span class="jt-key">' + _esc(key) + '</span><span class="jt-colon">:</span> ' : '';
-    if (val === null) return '<div class="jt-row">' + keyHtml + '<span class="jt-null">null</span></div>';
-    if (Array.isArray(val)) {
-      if (!val.length) return '<div class="jt-row">' + keyHtml + '<span class="jt-punct">[ ]</span></div>';
-      var ob = depth < 2 ? ' open' : '';
-      var ab = val.map(function (v, i) { return _jsonNode(String(i), v, depth + 1); }).join('');
-      return '<details class="jt-branch"' + ob + '><summary>' + keyHtml +
-        '<span class="jt-punct">[</span><span class="jt-count">' + val.length + '</span><span class="jt-punct">]</span></summary>' +
-        '<div class="jt-children">' + ab + '</div></details>';
-    }
-    if (typeof val === 'object') {
-      var keys = Object.keys(val);
-      if (!keys.length) return '<div class="jt-row">' + keyHtml + '<span class="jt-punct">{ }</span></div>';
-      var oo = depth < 2 ? ' open' : '';
-      var ob2 = keys.map(function (k) { return _jsonNode(k, val[k], depth + 1); }).join('');
-      return '<details class="jt-branch"' + oo + '><summary>' + keyHtml +
-        '<span class="jt-punct">{</span><span class="jt-count">' + keys.length + '</span><span class="jt-punct">}</span></summary>' +
-        '<div class="jt-children">' + ob2 + '</div></details>';
-    }
-    var t = typeof val;
-    var cls = t === 'number' ? 'jt-num' : (t === 'boolean' ? 'jt-bool' : 'jt-str');
-    var disp = t === 'string' ? '"' + _esc(val) + '"' : _esc(String(val));
-    return '<div class="jt-row">' + keyHtml + '<span class="' + cls + '">' + disp + '</span></div>';
-  }
-  function _jsonViewer(value) {
-    return '<div class="json-viewer">' + _jsonNode(null, value, 0) + '</div>';
-  }
+  // _jsonNode / _jsonViewer (the collapsible JSON viewer) now live in
+  // composite-card.js (loaded before this file); _jsonViewer is exported as a
+  // global, so bare references here keep resolving.
 
   function _copyRunOutput(btn) {
     var out = btn.closest('.loom-run-output');
@@ -3576,10 +4963,10 @@
       return sortDir === 'desc' ? -c : c;
     });
     // Per-column widths (%), persisted across re-renders so a resize sticks.
-    var COLS = ['name', 'kind', 'module', 'use', 'studies', 'success', 'in', 'out', 'source'];
+    var COLS = ['name', 'kind', 'module', 'use', 'studies', 'success', 'in', 'out', 'source', 'code'];
     var W = (window._registryColWidths && window._registryColWidths.length === COLS.length)
       ? window._registryColWidths
-      : [30, 9, 13, 8, 9, 10, 6, 6, 9];
+      : [24, 9, 13, 8, 9, 10, 6, 6, 7, 8];
     window._registryColWidths = W;
     var colgroup = '<colgroup>' + W.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup>';
     function th(key, label, cls, idx) {
@@ -3595,10 +4982,10 @@
     var body = rows.map(function (p) {
       var sel = (window._registrySelected && window._registrySelected === p.address) ? ' reg-selected' : '';
       return '<tr class="reg-tr' + sel + '" data-source="' + _esc(p.source || '') + '" data-address="' + _esc(p.address || '') +
-          '" onclick="_selectRegistryEntry(\'' + _esc(p.address || '') + '\')" ondblclick="_zoomInOn(\'' + _esc(p.address || '') + '\')"' +
-          ' title="Click to select · double-click to zoom in on this process">' +
+          '" onclick="_selectRegistryEntry(\'' + _esc(p.address || '') + '\')" ondblclick="_showRegistryCard(\'' + _esc(p.address || '') + '\',\'' + _esc(p.kind || 'process') + '\')"' +
+          ' title="Click to select · double-click to Explore (open the full card)">' +
         '<td class="reg-td-name" title="' + _esc(p.address || p.name || '') + '"><strong>' + _esc(p.name) + '</strong> <code>' + _esc(p.address || '') + '</code></td>' +
-        '<td class="reg-td-kind">' + (_procKindBadge(p.kind) || _esc(_procKindLabel(p.kind))) + '</td>' +
+        '<td class="reg-td-kind">' + (_procKindBadge(p.kind) || _esc(_procKindLabel(p.kind))) + _procBridgeBadge(p) + '</td>' +
         '<td title="' + _esc(mod(p)) + '">' + _esc(mod(p)) + '</td>' +
         '<td class="num">' + (p.use_count || 0) + '</td>' +
         '<td class="num">' + ((p.study_participation || {}).studies || 0) + '</td>' +
@@ -3606,12 +4993,19 @@
         '<td class="num">' + _nPorts(p.inputs) + '</td>' +
         '<td class="num">' + _nPorts(p.outputs) + '</td>' +
         '<td class="reg-td-src">' + _esc(p.source || '') + '</td>' +
+        '<td class="reg-td-actions">' +
+          (p.address ? '<button type="button" class="reg-explore-btn-sm" title="Open the full card in the Process view"' +
+            ' onclick="event.stopPropagation();_showRegistryCard(\'' + _esc(p.address) + '\',\'' + _esc(p.kind || 'process') + '\')">🔍 Explore</button>' : '') +
+          (/^(process|step)$/.test(p.kind || 'process') && p.address
+            ? '<button type="button" class="reg-cfgports-btn js-code-btn" title="View / edit this process\'s source"' +
+              ' onclick="event.stopPropagation();window.ProcessCode&&ProcessCode.open(\'' + _esc(p.address) + '\')">&lt;/&gt; Code</button>'
+            : '') + '</td>' +
       '</tr>';
     }).join('');
     el.innerHTML = '<div class="registry-table-wrap"><table class="registry-table reg-table-fill">' + colgroup + '<thead><tr>' +
       th('name', 'Name', '', 0) + th('kind', 'Type', '', 1) + th('module', 'Module', '', 2) + th('use', 'Uses', 'num', 3) +
       th('studies', 'Studies', 'num', 4) + th('success', 'Success', 'num', 5) +
-      th('in', 'In', 'num', 6) + th('out', 'Out', 'num', 7) + th('source', 'Source', '', 8) +
+      th('in', 'In', 'num', 6) + th('out', 'Out', 'num', 7) + th('source', 'Source', '', 8) + th('code', 'Actions', '', 9) +
       '</tr></thead><tbody>' + body + '</tbody></table></div>';
   }
 
@@ -3727,6 +5121,9 @@
   function _renderRegistryGrid(containerId, entries) {
     // In a pop-out window the single card owns its container — don't clobber it.
     if (document.body.classList.contains('popcard-mode')) return;
+    // The browse list keeps only the two lower views (table / grid); the full
+    // in-place zoom is now the single-card Process view (via "Explore").
+    if (window._registryZoom === 'full') window._registryZoom = 'grid';
     var el = document.getElementById(containerId);
     if (!el) return;
     if (!entries || !entries.length) {
@@ -3760,24 +5157,37 @@
     var _sortKey = window._registrySort || 'use';
     var primary = inWs.concat(framework).sort(function(a, b) { return _registryGridCmp(a, b, _sortKey); });
     envOnly.sort(function(a, b) { return _registryGridCmp(a, b, _sortKey); });
+    var _hasEnv = envOnly.length > 0;
     if (primary.length) {
+      // Only label the workspace group when there's also an environment group to
+      // separate it from — a single group needs no header.
+      if (_hasEnv) {
+        html += '<div class="reg-section-header" style="margin:2px 0 8px;font-size:0.82em;' +
+          'font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#475569">' +
+          'Declared in this workspace <span style="color:#9ca3af;font-weight:600">' + primary.length + '</span></div>';
+      }
       html += '<div class="' + cardsCls + '">' + primary.map(_renderRegistryEntry).join('') + '</div>';
     } else {
       html += '<p class="empty-state muted" style="font-size:0.9em">No workspace-declared entries of this kind.</p>';
     }
 
-    // Environment-only entries: collapsible section, dimmed.
-    if (envOnly.length) {
+    // Environment entries: a clearly-labeled, always-visible section rendered at
+    // FULL opacity and equally interactive. (Previously dimmed via opacity:0.6
+    // AND collapsed behind a <details>, which hid e.g. EcoliWCM and made imported
+    // processes second-class.) Kept visually separated from the workspace-declared
+    // entries by a header + a top rule — not by fading them out.
+    if (_hasEnv) {
       html +=
-        '<details class="registry-env-section" style="margin-top:12px">' +
-        '<summary style="cursor:pointer;color:#6b7280;font-size:0.9em;padding:4px 0">' +
-        'Also available in environment (' + envOnly.length + ') — not declared in workspace.yaml' +
-        '</summary>' +
-        '<div class="' + cardsCls + '" style="opacity:0.6;margin-top:6px">' +
-        envOnly.map(_renderRegistryEntry).join('') +
-        '</div>' +
-        '<p style="font-size:0.8em;color:#9ca3af;margin:4px 0 0">Run <code>/pbg-install &lt;pkg&gt;</code> to add a package to this workspace\'s imports.</p>' +
-        '</details>';
+        '<div class="registry-env-section" style="margin-top:18px;padding-top:12px;' +
+        'border-top:1px solid var(--border,#e5e7eb)">' +
+        '<div class="reg-section-header" style="margin:0 0 8px;font-size:0.82em;font-weight:700;' +
+        'text-transform:uppercase;letter-spacing:0.04em;color:#475569">' +
+        'Available in environment <span style="color:#9ca3af;font-weight:600">' + envOnly.length + '</span>' +
+        '<span style="font-weight:500;text-transform:none;letter-spacing:0;color:#9ca3af;font-size:0.92em">' +
+        ' — installed but not declared in this workspace’s <code>imports:</code></span></div>' +
+        '<div class="' + cardsCls + '">' + envOnly.map(_renderRegistryEntry).join('') + '</div>' +
+        '<p style="font-size:0.8em;color:#9ca3af;margin:8px 0 0">Run <code>/pbg-install &lt;pkg&gt;</code> to add a package to this workspace\'s imports.</p>' +
+        '</div>';
     }
 
     el.innerHTML = html;
@@ -3817,7 +5227,17 @@
     var entries = vizEntries || [];
     var analyses = entries.filter(function(c) { return c.kind === 'analysis'; })
       .map(function (c) { return { name: c.name, address: c.address, description: c.doc || '', kind: 'analysis', source: 'framework' }; });
-    var vizzes   = entries.filter(function(c) { return c.kind !== 'analysis'; });
+    // Merge the address-classified workspace analyses (kind=step under ….analyses.…,
+    // which /api/visualization-classes doesn't enumerate) so they render in the
+    // Analyses tab instead of Processes. Dedupe by name (viz-classes entry wins).
+    var _seenA = {};
+    analyses.forEach(function (a) { _seenA[(a.name || '').trim()] = true; });
+    (window._addrClassifiedAnalyses || []).forEach(function (a) {
+      var nm = (a.name || '').trim();
+      if (nm && !_seenA[nm]) { _seenA[nm] = true; analyses.push(a); }
+    });
+    var cards    = entries.filter(function(c) { return c.kind === 'report_card' || c.kind === 'test'; });
+    var vizzes   = entries.filter(function(c) { var k = c.kind; return k !== 'analysis' && k !== 'report_card' && k !== 'test'; });
 
     // Analyses tab — same card renderers as everything else (grid/full/table),
     // and registered so semantic-zoom re-renders pick them up.
@@ -3836,14 +5256,42 @@
       .map(function(c) {
         return { name: c.name, address: c.address, source: 'framework', aliases: [] };
       });
+    // Union of build_core viz entries + catalog-only ones. Re-render (source
+    // grouping) when there are extras, and — symmetrically with the Analyses
+    // count above — keep the Visualizations count badge in sync. The initial
+    // setCount ran off build_core's registry (byKind.visualization, often 0);
+    // the real viz classes arrive here via /api/visualization-classes.
+    var current = (window._registryVizEntries || []);
+    var union = current.concat(extra);
     if (extra.length) {
       var container = document.getElementById('registry-visualizations-container');
-      if (container) {
-        // Re-render with the union so source grouping stays correct.
-        var current = (window._registryVizEntries || []);
-        _renderRegistryGrid('registry-visualizations-container', current.concat(extra));
-      }
+      if (container) _renderRegistryGrid('registry-visualizations-container', union);
     }
+    window._registryVizEntries = union;
+    var vCount = document.getElementById('registry-visualization-count');
+    if (vCount) vCount.textContent = union.length;
+
+    // Tests tab (report cards) — merge the framework TEST_REGISTRY / report-card
+    // classes from the catalog with any build_core-registered ones, and keep the
+    // count in sync, symmetrically with Analyses + Visualizations above. Without
+    // this the report-card classes never surface (build_core's report_card kind
+    // is usually empty) and the "Tests" count stays 0.
+    var rcExisting = {};
+    document.querySelectorAll('#registry-report_cards-container .registry-entry strong')
+      .forEach(function(s) { rcExisting[(s.textContent || '').trim()] = true; });
+    var rcExtra = cards.filter(function(c) { return !rcExisting[(c.name || '').trim()]; })
+      .map(function(c) {
+        return { name: c.name, address: c.address, description: c.doc || '', source: 'framework', kind: 'report_card' };
+      });
+    var rcCurrent = ((window._registryByKind || {})['registry-report_cards-container'] || []);
+    var rcUnion = rcCurrent.concat(rcExtra);
+    if (rcExtra.length) {
+      (window._registryByKind = window._registryByKind || {})['registry-report_cards-container'] = rcUnion;
+      var rcContainer = document.getElementById('registry-report_cards-container');
+      if (rcContainer) _renderRegistryGrid('registry-report_cards-container', rcUnion);
+    }
+    var rcCount = document.getElementById('registry-report_card-count');
+    if (rcCount) rcCount.textContent = rcUnion.length;
   }
   window._enrichRegistryWithVizClasses = _enrichRegistryWithVizClasses;
 
@@ -3874,8 +5322,25 @@
     // Re-apply filter to the now-visible panel.
     var q = (document.getElementById('registry-search') || {value: ''}).value;
     _filterRegistry(q);
+    _renderRegistryNewActions(kind);
   }
   window._setRegistryTab = _setRegistryTab;
+
+
+  // Context-aware "+ New" buttons for the active sub-tab. Only process/step and
+  // composite/generator are authorable from here (emitters/viz/types/tests are
+  // framework- or discovery-defined).
+  function _renderRegistryNewActions(kind) {
+    var host = document.getElementById('registry-new-actions');
+    if (!host || !window.ProcessCode) { if (host) host.innerHTML = ''; return; }
+    var btn = function (k, label) {
+      return '<button type="button" class="reg-new-btn" onclick="ProcessCode.openNew(\'' + k + '\')">+ New ' + label + '</button>';
+    };
+    if (kind === 'process') host.innerHTML = btn('process', 'process') + btn('step', 'step');
+    else if (kind === 'composite') host.innerHTML = btn('spec', 'composite') + btn('generator', 'generator');
+    else host.innerHTML = '';
+  }
+  window._renderRegistryNewActions = _renderRegistryNewActions;
 
   // Data-driven filter: store the query and re-render so it works uniformly
   // across the Table / Cards / Full layouts (the old per-.registry-entry DOM
@@ -3919,19 +5384,26 @@
   }
 
   // Composite ordering for the Sort control. Composites carry study info under
-  // `studies` (an object with .studies/.success_pct) and `workspace_local`
-  // instead of a process's `study_participation`/`source`, and have no
-  // Temporal/Step kind or use-count — so they get their own comparator.
+  // `studies` (an object with .studies/.success_pct) instead of a process's
+  // `study_participation`, and have no Temporal/Step kind or use-count — so they
+  // get their own comparator.
+  //
+  // Workspace-vs-imported: `workspace_local` is unreliable (the API reports it
+  // False even for a workspace's own composite), so editable-vs-imported is read
+  // off `read_only` (imported modules are read-only) — with workspace_local as an
+  // OR fallback. "Most used" ranks by study count (ecoli_baseline, with the most
+  // studies, floats to the top) rather than merely keeping workspace entries first.
   function _compositeSortCmp(a, b, key) {
     function studies(c) { return ((c.study_participation || c.studies || {}).studies) || 0; }
     function succ(c) { var s = (c.study_participation || c.studies || {}).success_pct; return s == null ? -1 : s; }
+    function wsRank(c) { return ((c.workspace_local === true) || (c.read_only === false)) ? 0 : 1; }
     var byName = String(a.name || '').localeCompare(String(b.name || ''));
-    var wsFirst = (a.workspace_local ? 0 : 1) - (b.workspace_local ? 0 : 1);
+    var wsFirst = wsRank(a) - wsRank(b);   // workspace/editable composites before imported
     if (key === 'name') return byName;
-    if (key === 'studies') return (studies(b) - studies(a)) || byName;
-    if (key === 'success') return (succ(b) - succ(a)) || byName;
+    if (key === 'studies') return (studies(b) - studies(a)) || wsFirst || byName;
+    if (key === 'success') return (succ(b) - succ(a)) || wsFirst || byName;
     if (key === 'source') return wsFirst || byName;
-    return wsFirst || byName;   // 'use' (default) / 'kind' — keep workspace-first, then name
+    return (studies(b) - studies(a)) || wsFirst || byName;   // 'use' (default) — most-referenced (by studies) first
   }
 
   function _registryEntryMatches(p) {
@@ -3987,7 +5459,7 @@
     if (status) status.textContent = '';
     var _p = window.DataSource
       ? window.DataSource.loadRegistry(refresh)
-      : fetch('/api/registry' + (refresh ? '?refresh=1' : '')).then(function(r) { return r.json(); });
+      : apiFetch('GET', '/api/registry' + (refresh ? '?refresh=1' : '')).then(function(r) { return r.json(); });
     _p
       .then(function(data) {
         if (status) {
@@ -4014,14 +5486,38 @@
         // Processes and Steps share one "Processes" tab — both are Processes
         // (edges); each card/row is badged Temporal vs Step (_procKindBadge).
         var procsAndSteps = byKind.process.concat(byKind.step);
+        // Analysis/visualization classes are mechanically Steps (they subclass
+        // Step), so build_core reports them as kind=step and they'd otherwise pile
+        // into the Processes tab even though they each have their own tab. Route
+        // them by the module-path convention (….analyses.… / ….visualizations.…)
+        // so a class shows under exactly one tab; genuine processes/steps stay put.
+        // (/api/visualization-classes only enumerates framework analyses, not the
+        // workspace's own sms_modules.analyses.* — hence the path-based split here.)
+        var _addrCat = function (e) {
+          var s = '.' + String(e.address || '').toLowerCase() + '.';
+          if (s.indexOf('.analyses.') >= 0 || s.indexOf('.analysis.') >= 0) return 'analysis';
+          if (s.indexOf('.visualizations.') >= 0 || s.indexOf('.visualization.') >= 0) return 'visualization';
+          return 'process';
+        };
+        var realProcs = [], addrAnalyses = [], addrViz = [];
+        procsAndSteps.forEach(function (p) {
+          var c = _addrCat(p);
+          if (c === 'analysis') addrAnalyses.push(Object.assign({}, p, {kind: 'analysis'}));
+          else if (c === 'visualization') addrViz.push(p);
+          else realProcs.push(p);
+        });
+        byKind.visualization = byKind.visualization.concat(addrViz);
+        // Stashed for _enrichRegistryWithVizClasses to merge into the Analyses tab
+        // (deduped by name) alongside the /api/visualization-classes analyses.
+        window._addrClassifiedAnalyses = addrAnalyses;
         window._registryByKind = {
-          'registry-processes-container': procsAndSteps,
+          'registry-processes-container': realProcs,
           'registry-emitters-container': byKind.emitter,
           'registry-visualizations-container': byKind.visualization,
           'registry-report_cards-container': byKind.report_card,
         };
         // Render tabbed Registry browser (Registry page).
-        _renderRegistryGrid('registry-processes-container', procsAndSteps);
+        _renderRegistryGrid('registry-processes-container', realProcs);
         _renderRegistryGrid('registry-emitters-container', byKind.emitter);
         window._registryVizEntries = byKind.visualization;
         _renderRegistryGrid('registry-visualizations-container', byKind.visualization);
@@ -4050,7 +5546,7 @@
             ? total + ' total'
             : wsCount + ' from this workspace, ' + (total - wsCount) + ' from environment';
         };
-        setCount('registry-process-count', procsAndSteps);
+        setCount('registry-process-count', realProcs);
         setCount('registry-emitter-count', byKind.emitter);
         setCount('registry-visualization-count', byKind.visualization);
         setCount('registry-report_card-count', byKind.report_card);
@@ -4085,10 +5581,6 @@
           }
         }
 
-        // Note: the Analyses page (viz-picker-container) is now populated by
-        // _loadAnalysesPage() (called from _switchPage), which fetches
-        // /api/visualization-classes and renders two groups (Analyses + Visualizations).
-
         // Composites live as a peer tab on this page — load + render them too.
         if (typeof _loadComposites === 'function') _loadComposites();
       })
@@ -4121,7 +5613,7 @@
     det._loomLive = true;
     var id = det.getAttribute('data-id');
     var apiUrl = (window.DataSource && window.DataSource.apiUrl) ? window.DataSource.apiUrl.bind(window.DataSource) : function (p) { return p; };
-    var liveUrl = apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id) + '&chrome=off';
+    var liveUrl = apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id) + '&chrome=off' + '&v=' + _LOOM_V;
     var iframe = det.querySelector('.ccard-loom-iframe');
     if (iframe) iframe.src = liveUrl;         // already open → swap in place
     else { det._loomLoaded = false; _openCompositeLoomInline(det); }  // not open yet → load live
@@ -4131,135 +5623,11 @@
   window._enableInlineLoomRun = _enableInlineLoomRun;
 
 
-  // The static composite-state URL the loom fetches. In a PUBLISHED snapshot the
-  // live /api/composite-resolve endpoint doesn't exist — the pre-resolved state
-  // is a static file at /api/composite-state/<id>.json — so point there; in live
-  // mode use the resolve endpoint. (Without this, "View" 404'd in the snapshot.)
-  function _compositeStateUrl(id, overrides) {
-    var apiUrl = (window.DataSource && window.DataSource.apiUrl)
-      ? window.DataSource.apiUrl.bind(window.DataSource) : function (p) { return p; };
-    if (document.body.classList.contains('snapshot')) {
-      return apiUrl('/api/composite-state/' + encodeURIComponent(id) + '.json');
-    }
-    return apiUrl('/api/composite-resolve?id=' + encodeURIComponent(id)) +
-      (overrides ? '&overrides=' + encodeURIComponent(overrides) : '');
-  }
-
-  // "Pop out" — open this composite's loom in a separate window directly (live,
-  // full config + run), bypassing the standalone explorer page. In a published
-  // snapshot there's no live API, so open the static (?static=1&stateUrl=) URL.
-  function _popoutCompositeLoom(id) {
-    var apiUrl = (window.DataSource && window.DataSource.apiUrl)
-      ? window.DataSource.apiUrl.bind(window.DataSource) : function (p) { return p; };
-    var url;
-    if (document.body.classList.contains('snapshot')) {
-      url = apiUrl('/bigraph-loom/index.html') + '?static=1&stateUrl=' + encodeURIComponent(_compositeStateUrl(id));
-    } else {
-      url = apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id);
-    }
-    var w = window.open(url, '_blank',
-      'width=1280,height=860,menubar=no,toolbar=no,location=no,resizable=yes,scrollbars=yes');
-    if (!w) alert('Popup blocked. Allow popups from this site to pop out the composite.');
-  }
-  window._popoutCompositeLoom = _popoutCompositeLoom;
-
-
-
-  function _openCompositeLoomInline(det) {
-    if (!det || det._loomLoaded) return;
-    // <details> embeds only mount when open; a plain container (the ProcessCard
-    // Explore section) has no `.open` and mounts as soon as it's asked to.
-    if (det.tagName === 'DETAILS' && !det.open) return;
-    det._loomLoaded = true;
-    var id = det.getAttribute('data-id');
-    var host = det.querySelector('.ccard-loom-frame');
-    if (!host) return;
-    host.innerHTML = '<p class="muted" style="padding:10px;font-size:0.85em">Resolving composite (this can take a moment)…</p>';
-    var apiUrl = (window.DataSource && window.DataSource.apiUrl) ? window.DataSource.apiUrl.bind(window.DataSource) : function (p) { return p; };
-    // Live mode (user hit "Enable running") loads the same URL as the pop-out
-    // (?id=<ref>) so config is editable and Run works; otherwise a read-only
-    // static render pointed at live composite-resolve.
-    // chrome=off → embedded (no breadcrumb/tab strip). An optional data-view
-    // (e.g. "visualizations"/"results"/"document") selects which loom tab the
-    // embed shows — used by the card's Outputs section.
-    var tabParam = det.getAttribute('data-view') ? '&tab=' + encodeURIComponent(det.getAttribute('data-view')) : '';
-    // On a live dashboard the view-only loom still carries the composite id +
-    // live=1 so drilling into an inner Composite (a Composite Process like
-    // EcoliWCM) resolves via the live /api/composite-inner-state endpoint —
-    // static=1 alone (a published snapshot) would look for a pre-built file that
-    // only a snapshot ships. Omit both under body.snapshot (truly no server).
-    var liveInner = document.body.classList.contains('snapshot')
-      ? '' : '&id=' + encodeURIComponent(id) + '&live=1';
-    // `data-surface="full"` → the WHOLE stacked loom surface (Configure/Inputs +
-    // bigraph + Run/Step + Outputs), header hidden (the card names the composite).
-    // It runs LIVE (id-based) so Run + Apply work; the card no longer wraps its
-    // own Configure/Run/Outputs. Everything else keeps the chrome=off bigraph-only
-    // preview.
-    var fullSurface = det.getAttribute('data-surface') === 'full';
-    var isSnapshot = document.body.classList.contains('snapshot');
-    var chromeParam = fullSurface ? '&header=off' : '&chrome=off';
-    var loomUrl = (det._loomLive || (fullSurface && !isSnapshot))
-      ? apiUrl('/bigraph-loom/index.html') + '?id=' + encodeURIComponent(id) +
-          (det._overrides ? '&overrides=' + encodeURIComponent(det._overrides) : '') + chromeParam + tabParam
-      : apiUrl('/bigraph-loom/index.html') + '?static=1&stateUrl=' +
-          encodeURIComponent(_compositeStateUrl(id, det._overrides)) + liveInner + chromeParam + tabParam;
-    var f = document.createElement('iframe');
-    f.className = 'ccard-loom-iframe' + (fullSurface ? ' ccard-loom-iframe-full' : '');
-    f.setAttribute('title', 'Loom — ' + id);
-    f.src = loomUrl;
-    host.innerHTML = '';
-    // Restore a previously dragged height (shared across all loom embeds); the
-    // full surface needs more room by default (four stacked zones).
-    var savedH = 0;
-    try { savedH = parseInt(localStorage.getItem('viv.loomFrameH') || '', 10) || 0; } catch (e) { /* private mode */ }
-    if (!savedH && fullSurface) savedH = Math.round(window.innerHeight * 0.72);
-    if (savedH) host.style.height = Math.max(fullSurface ? 480 : 220, Math.min(Math.round(window.innerHeight * 0.92), savedH)) + 'px';
-    host.appendChild(f);
-    _wireLoomResize(host, f);
-  }
-  window._openCompositeLoomInline = _openCompositeLoomInline;
-
-  // Drag-to-resize the embedded loom panel. A full-width grip below the iframe
-  // grows/shrinks the frame; the card grows with it. Height persists across
-  // embeds via localStorage. Pointer events are disabled on the iframe mid-drag
-  // so the gesture keeps tracking when the cursor moves over the loom.
-  function _wireLoomResize(frame, iframe) {
-    var grip = document.createElement('div');
-    grip.className = 'ccard-loom-resize';
-    grip.title = 'Drag to resize';
-    frame.appendChild(grip);
-    var startY = 0, startH = 0;
-    function pointY(e) { return e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY; }
-    function onMove(e) {
-      var maxH = Math.round(window.innerHeight * 0.92);
-      var h = Math.max(220, Math.min(maxH, startH + (pointY(e) - startY)));
-      frame.style.height = h + 'px';
-      if (e.cancelable) e.preventDefault();
-      try { localStorage.setItem('viv.loomFrameH', String(Math.round(h))); } catch (err) { /* private mode */ }
-    }
-    function onUp() {
-      document.removeEventListener('mousemove', onMove);
-      document.removeEventListener('mouseup', onUp);
-      document.removeEventListener('touchmove', onMove);
-      document.removeEventListener('touchend', onUp);
-      if (iframe) iframe.style.pointerEvents = '';
-      frame.classList.remove('is-resizing');
-    }
-    function onDown(e) {
-      startY = pointY(e);
-      startH = frame.getBoundingClientRect().height;
-      if (iframe) iframe.style.pointerEvents = 'none';
-      frame.classList.add('is-resizing');
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onUp);
-      document.addEventListener('touchmove', onMove, { passive: false });
-      document.addEventListener('touchend', onUp);
-      if (e.cancelable) e.preventDefault();
-    }
-    grip.addEventListener('mousedown', onDown);
-    grip.addEventListener('touchstart', onDown, { passive: false });
-  }
-  window._wireLoomResize = _wireLoomResize;
+  // The loom embed glue — _compositeStateUrl / _openCompositeLoomInline /
+  // _wireLoomAutoHeight — is defined ONCE in loom-embed.js (loaded before this
+  // file in the SPA, and standalone in the study-detail iframe). It installs
+  // window globals; the bare calls in this file resolve to them. Keeping a
+  // single copy avoids the byte-identical-duplication drift this used to carry.
 
 
   // Lazily fetch a composite's process/store counts when its "structure"
@@ -4271,7 +5639,7 @@
     if (!body || body.getAttribute('data-loaded') === '1') return;
     body.setAttribute('data-loaded', '1');
     body.textContent = 'building…';
-    fetch('/api/composite-state?ref=' + encodeURIComponent(id))
+    apiFetch('GET', '/api/composite-state?ref=' + encodeURIComponent(id))
       .then(function(r) { return r.json(); })
       .then(function(d) {
         var root = (d && d.state) ? (d.state.state || d.state) : null;
@@ -4292,13 +5660,33 @@
       .catch(function() { body.textContent = 'unavailable'; });
   };
 
-  function _loadComposites() {
+  function _loadComposites(_attempt) {
+    _attempt = _attempt || 0;
+    // Discovery re-imports the workspace package in a subprocess (~seconds cold),
+    // and a cold pooled worker can briefly answer empty / with an `error`. Show a
+    // "Loading…" state on the first attempt (rather than flashing "No composites
+    // registered.") and retry a cold/empty/errored response a few times before
+    // concluding the workspace genuinely has none.
+    if (_attempt === 0 && !(window._composites && window._composites.length)) {
+      var _el0 = document.getElementById('registry-composites-container');
+      if (_el0) _el0.innerHTML = '<p class="empty-state">Loading composites…</p>';
+    }
     var _p = window.DataSource
       ? window.DataSource.loadComposites()
-      : fetch('/api/composites').then(function(r) { return r.json(); });
+      : apiFetch('GET', '/api/composites').then(function(r) { return r.json(); });
+    var _retry = function () {
+      // ~error: definitely transient (cold/unavailable) → retry harder.
+      // ~empty, no error: probably genuine, but do one safety retry for a cold
+      // race. Non-empty → render.
+      setTimeout(function () { _loadComposites(_attempt + 1); }, 700 + _attempt * 900);
+    };
     _p
       .then(function(data) {
-        var composites = data.composites || [];
+        var composites = (data && data.composites) || [];
+        var hadError = !!(data && data.error);
+        var maxAttempts = hadError ? 5 : (composites.length ? 1 : 2);
+        if (!composites.length && _attempt + 1 < maxAttempts) { _retry(); return; }
+        if (hadError && !composites.length && _attempt + 1 < maxAttempts) { _retry(); return; }
         // Cache by id so onclick handlers pass just the id; _useComposite
         // looks the full object up. Inline JSON.stringify in onclick attrs
         // breaks when descriptions contain apostrophes / quotes.
@@ -4308,7 +5696,9 @@
 
         // (a) Registry/Processes-page "Composites" tab — accordion cards.
         _renderRegistryComposites(composites);
-
+      })
+      .catch(function () {
+        if (_attempt + 1 < 5) { _retry(); }
       });
   }
   window._loadComposites = _loadComposites;
@@ -4346,7 +5736,9 @@
       .map(function (c, i) { return { c: c, i: i, n: _figNum(c) }; })
       .sort(function (a, b) { return (a.n - b.n) || (a.i - b.i); })
       .map(function (x) { return x.c; });
-    // Semantic zoom: Table (dense) → Cards (grid + usage) → Full (accordion).
+    // Semantic zoom: the two lower views only (Table / Cards) — the full in-place
+    // zoom is replaced by the single-card Process view, reached via "Explore".
+    if (window._registryZoom === 'full') window._registryZoom = 'grid';
     var zoom = window._registryZoom || 'grid';
     if (zoom === 'table') { el.innerHTML = _renderCompositeTableHtml(list); return; }
     var cardsCls = 'reg-cards reg-cards-' + (zoom === 'full' ? 'full' : 'grid');
@@ -4900,11 +6292,7 @@
 
   function _uninstallFromInstalled(name) {
     if (!confirm('Uninstall ' + name + '? This removes it from this workspace\'s dependencies.')) return;
-    fetch('/api/catalog-uninstall', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('POST', '/api/catalog-uninstall', {name: name})
       .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, json: j}; }); })
       .then(function(p) {
         if (!p.ok) {
@@ -4926,7 +6314,7 @@
   window._uninstallFromInstalled = _uninstallFromInstalled;
 
   function _checkSystemDepsForInstalled(name) {
-    fetch('/api/system-deps-check?name=' + encodeURIComponent(name))
+    apiFetch('GET', '/api/system-deps-check?name=' + encodeURIComponent(name))
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
@@ -5022,13 +6410,17 @@
   // (only counts are available without an ecosystem index).
   window._marketItems = null;
   window._marketFacet = 'repo';   // land on the Repositories overview
-  window._marketZoom = 'cards';
+  window._marketZoom = 'list';   // default to the dense List view
   // The Registry defaults to THIS repository's own artifacts ('workspace',
   // shown as "Repository"); 'external' ("Other repos") is opt-in. The legacy
   // 'all' scope was retired, so only the two valid values are honored from
   // storage (anything else — incl. a stored 'all' — falls back to the default).
   window._marketOrigin = 'all';   // All | workspace | imported | available
-  try { var _mz = localStorage.getItem('viv.market-zoom'); if (_mz) window._marketZoom = _mz; } catch (e) {}
+  window._marketType = 'all';     // Artifacts-tab type filter: all | process | composite | study | investigation
+  try { var _mt = localStorage.getItem('viv.market-type'); if (['all', 'process', 'composite', 'study', 'investigation'].indexOf(_mt) !== -1) window._marketType = _mt; } catch (e) {}
+  // Only List and Cards remain; the old "Detail" view was removed, so a stored
+  // 'detail' (or anything invalid) falls back to the List default.
+  try { var _mz = localStorage.getItem('viv.market-zoom'); if (_mz === 'list' || _mz === 'cards') window._marketZoom = _mz; } catch (e) {}
   try { var _mo = localStorage.getItem('viv.market-origin'); if (['all', 'workspace', 'imported', 'available'].indexOf(_mo) !== -1) window._marketOrigin = _mo; } catch (e) {}
 
   var _MARKET_TYPES = [
@@ -5069,7 +6461,7 @@
     if (window._marketLoading) return;
     window._marketLoading = true;
     var host = document.getElementById('market-results');
-    if (host) host.innerHTML = '<p class="empty-state">Loading&hellip;</p>';
+    if (host) host.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml() : '<p class="empty-state">Loading&hellip;</p>';
     window._marketByType = { composite: [], study: [], investigation: [], process: [] };
     window._marketItems = [];
     var rebuild = function () {
@@ -5283,7 +6675,7 @@
   window._setMarketFacet = _setMarketFacet;
 
   function _setMarketZoom(z) {
-    window._marketZoom = z || 'cards';
+    window._marketZoom = (z === 'list' || z === 'cards') ? z : 'list';
     try { localStorage.setItem('viv.market-zoom', window._marketZoom); } catch (e) {}
     document.querySelectorAll('[data-mkzoom]').forEach(function (b) {
       b.classList.toggle('active', b.dataset.mkzoom === window._marketZoom);
@@ -5291,6 +6683,16 @@
     _renderMarket();
   }
   window._setMarketZoom = _setMarketZoom;
+
+  function _setMarketType(t) {
+    window._marketType = t || 'all';
+    try { localStorage.setItem('viv.market-type', window._marketType); } catch (e) {}
+    document.querySelectorAll('.market-type-chip').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.type === window._marketType);
+    });
+    _renderMarket();
+  }
+  window._setMarketType = _setMarketType;
 
   function _setMarketOrigin(o) {
     window._marketOrigin = o || 'all';
@@ -5412,10 +6814,10 @@
   // has no row in the Processes tab, so opening it there just 404s the search).
   // Use the explicit "Open ↗" button to jump to where an installed item lives.
   function _marketZoomTo(key) {
-    var order = ['list', 'cards', 'detail'];
-    var i = order.indexOf(window._marketZoom || 'cards');
-    if (i < 0) i = 1;
-    var next = order[Math.min(order.length - 1, i + 1)];   // clamp at detail
+    var order = ['list', 'cards'];
+    var i = order.indexOf(window._marketZoom || 'list');
+    if (i < 0) i = 0;
+    var next = order[Math.min(order.length - 1, i + 1)];   // clamp at cards
     if (next !== window._marketZoom) _setMarketZoom(next);   // re-renders the facet
     setTimeout(function () {
       var host = document.getElementById('market-results'); if (!host) return;
@@ -5659,15 +7061,18 @@
     Object.keys(byRepo).forEach(function (k) {
       var b = byRepo[k], c = b._cat;
       if (!b._fromArtifacts && c) {
+        b.process = c.n_processes || 0;
         b.composite = c.n_composites || 0;
         b.study = c.n_studies || 0;
         b.investigation = c.n_investigations || 0;
         b.total = b.process + b.composite + b.study + b.investigation;
         b.use = c.n_used || 0;
       }
-      // Affected studies = this workspace's OWN studies that depend on the repo
-      // (module_stats.n_used — deep, via composite→process usage). The real
-      // "what breaks if I uninstall" signal, distinct from total artifact uses.
+      // Affected studies = studies that depend on / use this repo — this
+      // workspace's OWN studies AND linked (federated) workspaces' studies
+      // (module_stats.n_used — deep, via composite→process usage + bare-name/
+      // alias attribution). The real "what breaks if I uninstall" signal,
+      // distinct from total artifact uses.
       b.affected = (c && typeof c.n_used === 'number') ? c.n_used : 0;
       if (!b.url) b.url = _marketRepoUrl(b.repo);
     });
@@ -5726,7 +7131,7 @@
   function _repoFoot(b) {
     var meta = [];
     if (b.total) meta.push(b.total + ' artifact' + (b.total === 1 ? '' : 's'));
-    if (b.affected) meta.push('<span title="studies in your investigations that depend on this repo"><b>' + b.affected + '</b> affected stud' + (b.affected === 1 ? 'y' : 'ies') + '</span>');
+    if (b.affected) meta.push('<span title="Studies that depend on / use this repository (in this workspace and linked workspaces)"><b>' + b.affected + '</b> affected stud' + (b.affected === 1 ? 'y' : 'ies') + '</span>');
     return '<div class="repo-card-foot"><span class="repo-meta">' + (meta.join(' · ') || '&nbsp;') + '</span>'
       + _repoActions(b) + '</div>';
   }
@@ -5764,11 +7169,11 @@
       + '<th class="repo-th" style="width:100px">Processes</th>'
       + '<th class="repo-th" style="width:100px">Composites</th>'
       + '<th class="repo-th" style="width:90px">Studies</th>'
-      + '<th class="repo-th" style="width:130px" title="Studies in your investigations that depend on this repo">Affected studies</th>'
+      + '<th class="repo-th" style="width:130px" title="Studies that depend on / use this repository (in this workspace and linked workspaces)">Affected studies</th>'
       + '<th class="repo-th" style="width:190px"></th></tr>';
     var body = repos.map(function (b) {
       var aff = b.affected
-        ? '<span class="repo-affected" title="studies in your investigations that depend on this repo">' + b.affected + '</span>'
+        ? '<span class="repo-affected" title="Studies that depend on / use this repository (in this workspace and linked workspaces)">' + b.affected + '</span>'
         : '<span class="repo-td-zero">—</span>';
       return '<tr class="repo-tr">'
         + '<td class="market-td-name">📦 ' + _esc(_vivaLabel(b.display_name || b.repo))
@@ -5799,7 +7204,7 @@
     });
     if (!repos.length) {
       var loaded = (window._marketItems && window._marketItems.length) || (window._marketCatalog && window._marketCatalog.length);
-      return loaded ? '<p class="empty-state">No repositories match.</p>' : '<p class="empty-state">Loading&hellip;</p>';
+      return loaded ? '<p class="empty-state">No repositories match.</p>' : (window.ProgressTrack ? window.ProgressTrack.loadingHtml() : '<p class="empty-state">Loading&hellip;</p>');
     }
     if (zoom === 'list') return _marketRepoTable(repos);
     var render = zoom === 'detail' ? _marketRepoDetail : _marketRepoCard;
@@ -5879,12 +7284,31 @@
     var items = window._marketItems || [];
     var q = ((document.getElementById('market-search') || {}).value || '').trim().toLowerCase();
     var facet = window._marketFacet || 'all';
-    var zoom = window._marketZoom || 'cards';
+    var zoom = window._marketZoom || 'list';
     var cat = window._marketOrigin || 'all';   // All | workspace | imported | available
     var pageMarket = document.getElementById('page-market');
     if (pageMarket) pageMarket.classList.toggle('market-facet-repo', facet === 'repo');
+    if (pageMarket) pageMarket.classList.toggle('market-facet-map', facet === 'map');
+    if (pageMarket) pageMarket.classList.toggle('market-facet-methods', facet === 'methods');
+    if (pageMarket) pageMarket.classList.toggle('market-facet-all', facet === 'all');
+    // Type filter applies only on the Artifacts (all) tab.
+    var typeFilter = (facet === 'all') ? (window._marketType || 'all') : 'all';
     document.querySelectorAll('[data-mkzoom]').forEach(function (b) { b.classList.toggle('active', b.dataset.mkzoom === zoom); });
     document.querySelectorAll('.market-origin-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.origin === cat); });
+    document.querySelectorAll('.market-type-chip').forEach(function (b) { b.classList.toggle('active', b.dataset.type === typeFilter); });
+    // Map facet: the ecosystem graph (its own controls); mounts into the results
+    // host and lazy-loads cytoscape + the ledger on first open.
+    if (facet === 'map') {
+      if (window.EcoMap) window.EcoMap.init(host);
+      else host.innerHTML = '<p class="empty-state">Ecosystem map unavailable.</p>';
+      return;
+    }
+    // Methods facet: simulators grouped by simulation method, from the ledger.
+    if (facet === 'methods') {
+      if (window.EcoMethods) window.EcoMethods.render(host);
+      else host.innerHTML = '<p class="empty-state">Methods view unavailable.</p>';
+      return;
+    }
     // Repositories facet: whole-ecosystem repo browse with its own List/Cards/
     // Detail zoom, filtered by the same category toggle. Rendered before the
     // per-artifact filtering below.
@@ -5899,6 +7323,7 @@
     }
     var match = function (it) {
       if (facet !== 'all' && it.type !== facet) return false;
+      if (typeFilter !== 'all' && it.type !== typeFilter) return false;
       if (cat !== 'all' && _marketCatOf(it) !== cat) return false;
       if (!q) return true;
       return (it.name + ' ' + (it.title || '') + ' ' + it.desc + ' ' + it.repo).toLowerCase().indexOf(q) !== -1;
@@ -5908,17 +7333,17 @@
     // within-category order (e.g. processes by use). So "All" reads as grouped.
     filtered.sort(function (a, b) { return _MARKET_CAT_ORDER[_marketCatOf(a)] - _MARKET_CAT_ORDER[_marketCatOf(b)]; });
     if (!filtered.length) {
-      host.innerHTML = items.length ? '<p class="empty-state">No matches.</p>' : '<p class="empty-state">Loading&hellip;</p>';
+      host.innerHTML = items.length ? '<p class="empty-state">No matches.</p>' : (window.ProgressTrack ? window.ProgressTrack.loadingHtml() : '<p class="empty-state">Loading&hellip;</p>');
       return;
     }
     var html = '';
     if (zoom === 'list') {
-      // One sortable table; a Type column appears only in the All facet.
-      html = _marketTable(filtered, facet === 'all');
+      // One sortable table; a Type column appears only when showing all types.
+      html = _marketTable(filtered, facet === 'all' && typeFilter === 'all');
     } else {
       var render = zoom === 'detail' ? _marketDetail : _marketCard;
       var wrap = function (arr) { return '<div class="market-grid market-grid-' + zoom + '">' + arr.map(render).join('') + '</div>'; };
-      if (facet === 'all') {
+      if (facet === 'all' && typeFilter === 'all') {
         _MARKET_TYPES.forEach(function (t) {
           var group = filtered.filter(function (it) { return it.type === t.key; });
           if (!group.length) return;
@@ -5966,7 +7391,7 @@
     // If anything is missing, show the consent modal instead of jumping
     // straight to the pip-install path (which would fail with a cryptic
     // dlopen error at first Run).
-    fetch('/api/system-deps-check?name=' + encodeURIComponent(name))
+    apiFetch('GET', '/api/system-deps-check?name=' + encodeURIComponent(name))
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var rOk = parts[0], j = parts[1];
@@ -5992,19 +7417,38 @@
   }
   window._installFromMarketplace = _installFromMarketplace;
 
+  // Non-blocking confirm gate: uses the shared _confirmModal when present
+  // (doesn't freeze the event loop / browser automation — #1051), and falls
+  // back to native confirm() otherwise. Always returns a Promise<bool>.
+  function _confirmGate(message) {
+    if (typeof window._confirmModal === 'function') return window._confirmModal(message);
+    return Promise.resolve(window.confirm(message));
+  }
+  window._confirmGate = _confirmGate;
+
   function _proceedWithCatalogInstall(name, opts) {
-    if (!confirm("Install '" + name + "' on the active investigation branch?\n\nThis adds a submodule, pip installs the package, and appends it to pyproject.toml. Requires an active investigation branch.")) return;
+    _confirmGate("Install '" + name + "'?\n\nThis adds a submodule, pip installs the package, and appends it to pyproject.toml. If a workstream is active the change is committed to its branch.").then(function (_ok) {
+    if (!_ok) return;
     var body = {name: name};
     if (opts && opts.skip_system_deps_check) body.skip_system_deps_check = true;
     if (opts && opts.full_repo) body.full_repo = true;
-    fetch('/api/catalog-install', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    })
+    // In-page progress: the install (submodule clone + pip install) routinely
+    // takes a minute. Without this the page sits silent after the confirm, with
+    // no sign anything is happening (issue #1618, bug 7). A persistent toast
+    // (durationMs:0 → until we clear it) is non-blocking, so it also doesn't
+    // freeze browser automation the way the old alert() did (#1051).
+    var _progress = (typeof _showToast === 'function')
+      ? _showToast('Installing ' + name + '… (cloning + pip install — this can take a minute)', { durationMs: 0 })
+      : null;
+    function _clearProgress() {
+      if (_progress && _progress.parentNode) _progress.parentNode.removeChild(_progress);
+      _progress = null;
+    }
+    apiFetch('POST', '/api/catalog-install', body)
       .then(function(r) { return r.json().then(function(j) { return [r.ok, r.status, j]; }); })
       .then(function(parts) {
         var ok = parts[0], status = parts[1], json = parts[2];
+        _clearProgress();
         if (!ok) {
           // 409 = system-deps gate (defence-in-depth — UI should have
           // already shown the modal; re-show if it happens anyway).
@@ -6023,19 +7467,27 @@
             }, opts);
             return;
           }
-          alert(_renderInstallError(json));
+          var em = _renderInstallError(json);
+          // A rolled-back install leaves nothing staged — say so, so the user
+          // knows the Studies panel isn't about to fill with a half-installed
+          // module (issue #1618, bug 7).
+          if (json && json.rolled_back) em += "\n\n(Partial install rolled back — nothing was left staged.)";
+          if (typeof _showToast === 'function') _showToast(em, { danger: true }); else alert(em);
           return;
         }
-        var msg = "Installed " + name + ".\nCommit: " + (json.commit || 'n/a');
-        alert(msg);
+        var msg = "Installed " + name + "." + (json.commit ? "\nCommit: " + json.commit : '');
+        if (typeof _showToast === 'function') _showToast(msg); else alert(msg);
         window._registryLoaded = false;  // force registry reload on next switch
-        fetch('/api/render', {method: 'POST'}).finally(function() {
+        apiFetch('POST', '/api/render').finally(function() {
           location.reload();
         });
       })
       .catch(function(err) {
-        alert("Network error: " + String(err));
+        _clearProgress();
+        var nm = "Network error: " + String(err);
+        if (typeof _showToast === 'function') _showToast(nm, { danger: true }); else alert(nm);
       });
+    });
   }
   window._proceedWithCatalogInstall = _proceedWithCatalogInstall;
 
@@ -6143,11 +7595,7 @@
     var btn = document.getElementById('sysdeps-install-btn');
     if (errEl) errEl.textContent = '';
     if (btn) { btn.disabled = true; btn.textContent = 'Installing…'; }
-    fetch('/api/system-deps-install', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name, check_names: checkNames}),
-    })
+    apiFetch('POST', '/api/system-deps-install', {name: name, check_names: checkNames})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
@@ -6278,11 +7726,7 @@
     var errEl = document.getElementById('uninstall-error');
     if (errEl) errEl.textContent = '';
     if (btn) { btn.disabled = true; btn.textContent = 'Uninstalling…'; }
-    fetch('/api/catalog-uninstall', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('POST', '/api/catalog-uninstall', {name: name})
       .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, json: j}; }); })
       .then(function(p) {
         if (!p.ok) {
@@ -6337,15 +7781,11 @@
 
   function _deleteSimulation(name) {
     if (!confirm("Remove simulation '" + name + "'?")) return;
-    fetch('/api/simulation', {
-      method: 'DELETE',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('DELETE', '/api/simulation', {name: name})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         if (!parts[0]) { alert("Error: " + (parts[1].error || "unknown")); return; }
-        fetch('/api/render', {method: 'POST'}).finally(function() { location.reload(); });
+        apiFetch('POST', '/api/render').finally(function() { location.reload(); });
       });
   }
 
@@ -6362,11 +7802,7 @@
     var btn = event.target;
     btn.disabled = true;
     btn.textContent = "Installing…";
-    fetch('/api/import-install', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('POST', '/api/import-install', {name: name})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], json = parts[1];
@@ -6379,7 +7815,7 @@
         alert("Installed.\nBranch: " + json.branch + "\n\nRegistry will refresh; new processes may appear after pip-cached subprocess restarts.");
         // Drop registry cache, switch to Registry tab so user sees the change.
         window._registryLoaded = false;
-        fetch('/api/render', {method: 'POST'}).finally(function() {
+        apiFetch('POST', '/api/render').finally(function() {
           location.hash = '#modules';
           location.reload();
         });
@@ -6391,7 +7827,7 @@
   function _toggleDirtyPanel() {
     var panel = document.getElementById('ws-dirty-panel');
     if (panel) { panel.remove(); return; }
-    fetch('/api/dirty-status')
+    apiFetch('GET', '/api/dirty-status')
       .then(function(r){ return r.json(); })
       .then(_renderDirtyPanel)
       .catch(function(err){ console.warn('dirty-status failed:', err); });
@@ -6455,10 +7891,7 @@
     };
     var submitBtn = form.querySelector('button[type=submit]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Pushing…'; }
-    fetch('/api/work-link-branch', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    }).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/work-link-branch', body).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
       .then(function (pair) {
         var ok = pair[0], j = pair[1];
         if (!ok) {
@@ -6488,11 +7921,7 @@
   function _startWork() {
     var name = prompt("Investigation branch name (suggested: investigation/<short-slug>):", "investigation/");
     if (!name) return;
-    fetch('/api/work-start', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({branch: name.trim()}),
-    })
+    apiFetch('POST', '/api/work-start', {branch: name.trim()})
       .then(function(r){ return r.json().then(function(j){ return [r.ok, j]; }); })
       .then(function(parts){
         if (!parts[0]) { alert("Could not start investigation branch:\n" + (parts[1].error || 'unknown')); return; }
@@ -6503,7 +7932,7 @@
   window._startWork = _startWork;
 
   function _pushWork() {
-    fetch('/api/work-push', {method: 'POST'})
+    apiFetch('POST', '/api/work-push')
       .then(function(r){ return r.json().then(function(j){ return [r.ok, j]; }); })
       .then(function(parts){
         var ok = parts[0], json = parts[1];
@@ -6534,11 +7963,7 @@
     };
     var errEl = form.querySelector('.form-error');
     errEl.textContent = '';
-    fetch('/api/work-create-pr', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify(data),
-    })
+    apiFetch('POST', '/api/work-create-pr', data)
       .then(function(r){ return r.json().then(function(j){ return [r.ok, j]; }); })
       .then(function(parts){
         var ok = parts[0], json = parts[1];
@@ -6561,11 +7986,7 @@
     var input = form.elements[fieldName];
     btn.disabled = true;
     btn.textContent = "…";
-    fetch('/api/suggest', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({kind: kind}),
-    })
+    apiFetch('POST', '/api/suggest', {kind: kind})
       .then(function(r){ return r.json().then(function(j){ return [r.ok, j]; }); })
       .then(function(parts){
         var ok = parts[0], json = parts[1];
@@ -6584,7 +8005,7 @@
       return;
     }
     btn.textContent = "polling (" + attempts + ")";
-    fetch('/api/suggest-poll?id=' + encodeURIComponent(id))
+    apiFetch('GET', '/api/suggest-poll?id=' + encodeURIComponent(id))
       .then(function(r){ return r.json(); })
       .then(function(json){
         if (json.ready) {
@@ -6602,7 +8023,7 @@
 
   function _endWork() {
     if (!confirm("End this investigation branch? Switches you back to base; the branch is preserved.")) return;
-    fetch('/api/work-end', {method: 'POST'})
+    apiFetch('POST', '/api/work-end')
       .then(function(r){ return r.json().then(function(j){ return [r.ok, j]; }); })
       .then(function(parts){
         if (!parts[0]) { alert("Could not end investigation branch:\n" + (parts[1].error || 'unknown')); return; }
@@ -6623,11 +8044,7 @@
     if (spinner) spinner.style.display = "inline";
     if (out) out.textContent = "Running…";
 
-    fetch("/api/run-tests", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: model }),
-    })
+    apiFetch('POST', "/api/run-tests", { model: model })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (btn) btn.disabled = false;
@@ -6770,11 +8187,28 @@
     // Restore Vivarium left-rail collapsed state (V4).
     _vivRestoreRailState();
 
+    // Position the collapsed-rail hover flyouts (fixed-positioned so they escape
+    // the now-scrollable icon list). Idempotent — safe on every page init.
+    _vivInitRailFlyoutPositioning();
+
     // _refreshGitStatus is registered on DOMContentLoaded at the bottom of this file;
     // no duplicate call needed here.
 
     // Populate the Investigations rail section (V4).
-    _vivRefreshInvestigationsRail();
+    var _railReady = _vivRefreshInvestigationsRail();
+
+    // Item 70 phase 3: dismiss the post-switch splash (index.html.j2's
+    // inline body script), if it was shown, the instant the rail's real
+    // fetch resolves — the first real post-reload content, not a fabricated
+    // timer. No-op on a normal load (the splash element never exists).
+    var _splash = document.getElementById('viv-switch-splash');
+    if (_splash) {
+      (function (splash, ready) {
+        var dismiss = function () { if (splash.parentNode) splash.parentNode.removeChild(splash); };
+        if (ready && typeof ready.then === 'function') ready.then(dismiss).catch(dismiss);
+        else dismiss();
+      })(_splash, _railReady);
+    }
 
     // (The GitHub Branches tab has been removed.)
   });
@@ -6789,39 +8223,119 @@
     var label = collapsed ? 'Open sidebar' : 'Collapse sidebar';
     btn.setAttribute('title', label);
     btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    var txt = document.getElementById('viv-rail-toggle-text');
+    if (txt) txt.textContent = collapsed ? 'Expand' : 'Collapse';
   }
 
   function _vivToggleRail() {
+    // Flip the rail between the collapsed icon bar and the expanded, labelled
+    // sidebar, persisting the choice. The expanded width restores the last
+    // drag-resized width (_vivRailSavedWidth), or _RAIL_NORMAL on first use.
     var rail = document.getElementById('viv-rail');
     if (!rail) return;
-    var collapsed = rail.classList.toggle('viv-rail-collapsed');
+    var collapsed = !rail.classList.contains('viv-rail-collapsed');  // target state
+    if (collapsed) {
+      rail.classList.add('viv-rail-collapsed');
+    } else {
+      rail.classList.remove('viv-rail-collapsed');
+      _vivRailApplyWidth(rail, _vivRailSavedWidth());
+    }
+    try { localStorage.setItem('vivarium.rail-collapsed', collapsed ? '1' : '0'); } catch (e) { /* private mode */ }
     _vivSyncRailToggleLabel(collapsed);
-    try { localStorage.setItem('vivarium.rail-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+    // The sidebar toggle lives in the settings popover; the rail resize shifts the
+    // gear it is anchored to, so re-anchor it once the width transition settles.
+    if (typeof window._vivAnchorSettings === 'function') setTimeout(window._vivAnchorSettings, 200);
   }
   window._vivToggleRail = _vivToggleRail;
 
+  // Reveal / hide the study-search field (the header magnifier). `force` true/false
+  // sets it explicitly (Escape closes); otherwise it toggles. Closing clears the
+  // filter so the full list returns.
+  function _vivToggleRailSearch(force) {
+    var head = document.getElementById('viv-rail-studies-head');
+    var input = document.getElementById('viv-rail-study-search');
+    var btn = document.getElementById('viv-rail-search-btn');
+    if (!head || !input) return;
+    var show = (typeof force === 'boolean') ? force : head.hasAttribute('hidden');
+    if (show) {
+      head.removeAttribute('hidden');
+      if (btn) btn.classList.add('viv-rail-search-active');
+      input.focus();
+      input.select();
+    } else {
+      head.setAttribute('hidden', '');
+      if (btn) btn.classList.remove('viv-rail-search-active');
+      if (input.value) { input.value = ''; if (window._filterRailStudies) window._filterRailStudies(''); }
+    }
+  }
+  window._vivToggleRailSearch = _vivToggleRailSearch;
+
   function _vivRestoreRailState() {
-    var stored = null;
-    try { stored = localStorage.getItem('vivarium.rail-collapsed'); } catch (e) {}
-    var collapsed = stored === '1';
+    // Restore the rail's collapsed/expanded choice. Defaults to EXPANDED (labelled
+    // sidebar) on a first visit so newcomers can read the nav; only an explicit
+    // saved '1' collapses it. The expanded width is a fixed constant (no drag).
     var rail = document.getElementById('viv-rail');
-    if (rail) {
-      // Apply the saved expanded width (the collapsed rule overrides it via
-      // higher CSS specificity, so this is safe even when collapsed).
+    if (!rail) return;
+    var collapsed = false;
+    try { collapsed = localStorage.getItem('vivarium.rail-collapsed') === '1'; } catch (e) { /* private mode */ }
+    if (collapsed) {
+      rail.classList.add('viv-rail-collapsed');
+    } else {
+      rail.classList.remove('viv-rail-collapsed');
       _vivRailApplyWidth(rail, _vivRailSavedWidth());
-      if (collapsed) rail.classList.add('viv-rail-collapsed');
     }
     _vivSyncRailToggleLabel(collapsed);
   }
   window._vivRestoreRailState = _vivRestoreRailState;
 
-  // ---- Rail resize (drag the right edge to widen; snap to normal; drag
-  //      narrower to snap into the collapsed bar) ----------------------------
-  var _RAIL_NORMAL = 240;      // the "normal" snap width (matches CSS default)
-  var _RAIL_MIN = 160;         // expanded floor (~2/3 of normal) — narrower than this collapses
-  var _RAIL_MAX = 560;         // don't let the rail eat the whole viewport
-  var _RAIL_COLLAPSE_AT = 140; // drag below this (px from left edge) → collapse
-  var _RAIL_SNAP = 28;         // within this of normal → snap to exactly normal
+  // ---- Collapsed-rail hover flyouts: fixed-position placement ---------------
+  // In the collapsed rail the icon list scrolls (overflow-y:auto), which forces
+  // overflow-x to clip too, so the per-icon name flyout can no longer escape the
+  // scroller as an absolutely-positioned child. It is `position:fixed` in CSS
+  // instead; here we set its anchor (--viv-fly-x/y) to the right edge + vertical
+  // centre of the hovered/focused icon. Only matters when collapsed; a no-op
+  // otherwise (the label is display:none when expanded).
+  function _vivPlaceRailFlyout(link) {
+    var rail = document.getElementById('viv-rail');
+    if (!rail || !rail.classList.contains('viv-rail-collapsed')) return;
+    var icon = link.querySelector('.viv-rail-link-icon') || link;
+    var r = icon.getBoundingClientRect();
+    link.style.setProperty('--viv-fly-x', r.right + 'px');
+    link.style.setProperty('--viv-fly-y', (r.top + r.height / 2) + 'px');
+  }
+  function _vivInitRailFlyoutPositioning() {
+    var rail = document.getElementById('viv-rail');
+    if (!rail || rail._vivFlyoutWired) return;
+    rail._vivFlyoutWired = true;
+    var place = function (ev) {
+      var t = ev.target;
+      var link = t && t.closest ? t.closest('.viv-rail-link') : null;
+      if (link && rail.contains(link)) _vivPlaceRailFlyout(link);
+    };
+    // pointerover/focusin bubble, so one delegated listener covers every icon,
+    // including ones added later by the investigations-rail render.
+    rail.addEventListener('pointerover', place);
+    rail.addEventListener('focusin', place);
+    // Keep the flyout glued to its icon while the list scrolls under the pointer.
+    var scroll = rail.querySelector('.viv-rail-scroll');
+    if (scroll) {
+      scroll.addEventListener('scroll', function () {
+        var hovered = rail.querySelector('.viv-rail-link:hover');
+        if (hovered) _vivPlaceRailFlyout(hovered);
+      }, { passive: true });
+    }
+  }
+  window._vivInitRailFlyoutPositioning = _vivInitRailFlyoutPositioning;
+
+  // ---- Rail resize (drag the right edge to NARROW the rail; drag it in past the
+  //      floor to collapse into the icon bar) ---------------------------------
+  // The default width is ALSO the maximum: the handle only drags the rail narrower
+  // (to reclaim space or, pulled all the way in, to collapse) — it never widens past
+  // the default, and there are no snap points, so the drag is smooth.
+  var _RAIL_NORMAL = 190;      // the default width (matches CSS default)
+  var _RAIL_MIN = 160;         // expanded floor — narrower than this collapses
+  var _RAIL_MAX = 320;         // dragging the handle can widen up to here (long plugin/study names) or narrow toward collapse
 
   function _vivRailSavedWidth() {
     var raw = null;
@@ -6834,29 +8348,68 @@
     rail.style.setProperty('--rail-w', w + 'px');
   }
   function _vivRailResizeStart(ev) {
+    if (ev.button !== undefined && ev.button !== 0) return;   // left button only
     ev.preventDefault();
     var rail = document.getElementById('viv-rail');
     if (!rail) return;
+    // CAPTURE the pointer on the handle so the drag keeps tracking (and ENDS on
+    // release) even while the pointer is over an iframe — the study porthole and
+    // native-viz iframes otherwise swallow the mousemove/mouseup, which left the
+    // rail "following the mouse after you let go" and unable to widen.
+    var handle = (ev.currentTarget && ev.currentTarget.setPointerCapture)
+      ? ev.currentTarget : document.getElementById('viv-rail-resize-handle');
+    var pointerId = (ev.pointerId != null) ? ev.pointerId : null;
+    try { if (handle && handle.setPointerCapture && pointerId != null) handle.setPointerCapture(pointerId); } catch (e) { /* unsupported */ }
     rail.classList.add('viv-rail-resizing');
     document.body.classList.add('viv-rail-resizing-active');
     var railLeft = rail.getBoundingClientRect().left;
     var lastW = _vivRailSavedWidth();
 
+    // mousemove fires far faster than the display refreshes; writing --rail-w on
+    // every event forces a synchronous reflow of the whole rail each time, which on
+    // a workspace with a large study list (e.g. sms-ecoli) makes the drag stutter.
+    // Coalesce to at most ONE style write per animation frame: mousemove only records
+    // the target state (cheap), and rAF applies it. lastW is tracked synchronously so
+    // the saved width on mouse-up is always the latest pointer position.
+    var _raf = 0, _pending = null;
+    function _flush() {
+      _raf = 0;
+      if (!_pending) return;
+      if (_pending.collapsed) { rail.classList.add('viv-rail-collapsed'); }
+      else { rail.classList.remove('viv-rail-collapsed'); _vivRailApplyWidth(rail, _pending.w); }
+    }
     function _move(e) {
       var raw = e.clientX - railLeft;         // desired width: left edge → pointer
-      if (raw < _RAIL_COLLAPSE_AT) {          // snap into the collapsed bar look
-        rail.classList.add('viv-rail-collapsed');
-        return;
+      // HYSTERESIS so the rail doesn't flicker at the threshold and has no dead
+      // zone: when collapsed, keep it collapsed until the pointer is pulled clearly
+      // OUT (past EXPAND_ABOVE); when expanded, keep it expanded until pushed
+      // clearly IN (below COLLAPSE_BELOW). The gap between the two is a stable hold
+      // band, so small jitter near the edge never toggles the state.
+      var EXPAND_ABOVE = 150, COLLAPSE_BELOW = 110;
+      var curCollapsed = rail.classList.contains('viv-rail-collapsed');
+      var collapsed = curCollapsed ? (raw < EXPAND_ABOVE) : (raw < COLLAPSE_BELOW);
+      if (collapsed) {
+        _pending = { collapsed: true };
+      } else {
+        var w = Math.min(_RAIL_MAX, Math.max(_RAIL_MIN, raw));  // clamp to [min, default]; no snap
+        lastW = w;
+        _pending = { collapsed: false, w: w };
       }
-      rail.classList.remove('viv-rail-collapsed');
-      var w = Math.min(_RAIL_MAX, Math.max(_RAIL_MIN, raw));
-      if (Math.abs(w - _RAIL_NORMAL) <= _RAIL_SNAP) w = _RAIL_NORMAL;  // snap to normal
-      lastW = w;
-      _vivRailApplyWidth(rail, w);
+      if (!_raf) _raf = requestAnimationFrame(_flush);
     }
+    var _ended = false;
     function _up() {
-      document.removeEventListener('mousemove', _move);
+      if (_ended) return; _ended = true;
+      if (handle) {
+        handle.removeEventListener('pointermove', _move);
+        handle.removeEventListener('pointerup', _up);
+        handle.removeEventListener('pointercancel', _up);
+        try { if (handle.releasePointerCapture && pointerId != null) handle.releasePointerCapture(pointerId); } catch (e) { /* ignore */ }
+      }
+      document.removeEventListener('mousemove', _move);   // legacy fallback, if bound
       document.removeEventListener('mouseup', _up);
+      if (_raf) { cancelAnimationFrame(_raf); _raf = 0; }
+      _flush();                               // apply the final pointer position now
       rail.classList.remove('viv-rail-resizing');
       document.body.classList.remove('viv-rail-resizing-active');
       var collapsed = rail.classList.contains('viv-rail-collapsed');
@@ -6866,8 +8419,16 @@
       } catch (e) { /* private mode */ }
       if (typeof _vivSyncRailToggleLabel === 'function') _vivSyncRailToggleLabel(collapsed);
     }
-    document.addEventListener('mousemove', _move);
-    document.addEventListener('mouseup', _up);
+    // Prefer pointer events on the captured handle; fall back to document mouse
+    // events if pointer capture is unavailable.
+    if (handle && handle.setPointerCapture && pointerId != null) {
+      handle.addEventListener('pointermove', _move);
+      handle.addEventListener('pointerup', _up);
+      handle.addEventListener('pointercancel', _up);
+    } else {
+      document.addEventListener('mousemove', _move);
+      document.addEventListener('mouseup', _up);
+    }
   }
   window._vivRailResizeStart = _vivRailResizeStart;
 
@@ -6899,15 +8460,18 @@
                  && document.getElementById('investigations-list');
     var p1 = (window.DataSource
       ? window.DataSource.loadInvestigationsFlat()
-      : fetch('/api/investigations').then(function(r) { return r.json(); })
+      : apiFetch('GET', '/api/investigations').then(function(r) { return r.json(); })
     ).catch(function() { return {investigations: []}; });
     var p2 = hasIsetUI
       ? (window.DataSource && window.DataSource.loadIsetList
           ? window.DataSource.loadIsetList()
-          : fetch('/api/investigation-summaries').then(function(r) { return r.json(); })
+          : apiFetch('GET', '/api/investigation-summaries').then(function(r) { return r.json(); })
         ).catch(function() { return {investigations: []}; })
       : Promise.resolve({investigations: []});
-    Promise.all([p1, p2]).then(function(arr) {
+    // Returned (item 70 phase 3): this is the first real post-page-load
+    // fetch to settle, so the post-switch splash dismiss hook (below, in the
+    // DOMContentLoaded handler) can wait on it instead of a timer.
+    return Promise.all([p1, p2]).then(function(arr) {
       window._investigations = arr[0].investigations || [];
       window._isetIndex      = arr[1].investigations || [];
       if (hasIsetUI && window._isetIndex.length) {
@@ -6918,6 +8482,36 @@
     });
   }
   window._vivRefreshInvestigationsRail = _vivRefreshInvestigationsRail;
+
+  // Single "discovery state changed" refresh path. Called after a discovery
+  // mutation succeeds (cycle Run/Advance/Apply, decision Resolve, AI-steer).
+  // Re-fetches the FETCH-ONCE live-engine surfaces for the open investigation:
+  // argument overlay + discovery panel (via the 'viv:discovery-changed' event,
+  // which clears their per-slug guards), the investigation detail (cards,
+  // needs-attention chip) and the rail. Debounced; event-driven, no polling;
+  // no-op in snapshot mode or when no investigation is open.
+  var _vivDiscRefreshTimer = null;
+  function _vivRefreshDiscoveryViews(slug) {
+    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') return;
+    slug = (typeof slug === 'string' && slug) || window._currentIset || window._currentIsetSlug || '';
+    if (!slug) return;
+    if (_vivDiscRefreshTimer) clearTimeout(_vivDiscRefreshTimer);
+    _vivDiscRefreshTimer = setTimeout(function () {
+      _vivDiscRefreshTimer = null;
+      try { document.dispatchEvent(new CustomEvent('viv:discovery-changed', { detail: { slug: slug } })); } catch (_) {}
+      var detailView = document.getElementById('investigation-detail-view');
+      var open = detailView && detailView.style.display !== 'none';
+      try {
+        if (open && window._currentIset === slug && typeof _openInvestigationDetail === 'function') {
+          _openInvestigationDetail(slug);   // re-fetches /api/investigation/{slug}, graph, needs-attention
+        } else if (typeof _renderInvNeedsAttention === 'function') {
+          _renderInvNeedsAttention(slug);
+        }
+      } catch (_) {}
+      try { _vivRefreshInvestigationsRail(); } catch (_) {}
+    }, 250);
+  }
+  window._vivRefreshDiscoveryViews = _vivRefreshDiscoveryViews;
 
   function _vivRenderInvestigationsRail(investigations) {
     var host = document.getElementById('viv-rail-investigations');
@@ -6942,10 +8536,15 @@
         }
       }
       if (!match) {
-        host.innerHTML =
-          '<p class="viv-rail-empty" style="font-size:0.85em;color:#9ca3af;padding:4px 12px">' +
-          'Loading study…' +
-          '</p>';
+        if (window.ProgressTrack) {
+          window.ProgressTrack.loading(host, 'Loading study…');
+          host.firstElementChild.classList.add('viv-loading-compact');
+        } else {
+          host.innerHTML =
+            '<p class="viv-rail-empty" style="font-size:0.85em;color:#9ca3af;padding:4px 12px">' +
+            'Loading study…' +
+            '</p>';
+        }
         return;
       }
       var topic = (match.topic && match.topic.trim()) ? match.topic.trim() : 'Ungrouped';
@@ -7020,7 +8619,13 @@
     if (!headerEl) return;
     var group = headerEl.closest ? headerEl.closest('.viv-rail-investigations-group')
                                  : headerEl.parentNode;
-    if (group) group.classList.toggle('collapsed');
+    if (!group) return;
+    group.classList.toggle('collapsed');
+    // Persist the user's choice so it survives the next rail re-render (opening a
+    // study, a data refresh, a pin toggle, …) instead of snapping back to the
+    // active-only default.
+    var _iset = group.getAttribute('data-iset');
+    if (_iset) _saveInvExpanded(_iset, !group.classList.contains('collapsed'));
   }
   window._vivToggleInvGroup = _vivToggleInvGroup;
 
@@ -7056,6 +8661,25 @@
     var mru = _loadInvMru();
     mru[name] = new Date().getTime();
     try { window.localStorage.setItem('viv.invMru', JSON.stringify(mru)); } catch (e) { /* private mode */ }
+  }
+  // Per-investigation rail expand/collapse state, persisted so a group the user
+  // opened (or collapsed) STAYS that way across rail re-renders — navigating to
+  // a study no longer re-collapses the other open investigations. Map is
+  // {invName: true(open)|false(collapsed)}; absent = use the default (the active
+  // investigation opens, the rest stay collapsed).
+  function _loadInvExpanded() {
+    if (!window._invExpanded || typeof window._invExpanded !== 'object') {
+      try { window._invExpanded = JSON.parse(window.localStorage.getItem('viv.invExpanded') || '{}') || {}; }
+      catch (e) { window._invExpanded = {}; }
+      if (!window._invExpanded || typeof window._invExpanded !== 'object') window._invExpanded = {};
+    }
+    return window._invExpanded;
+  }
+  function _saveInvExpanded(name, open) {
+    if (!name || name === '__ungrouped__') return;
+    var m = _loadInvExpanded();
+    m[name] = !!open;
+    try { window.localStorage.setItem('viv.invExpanded', JSON.stringify(m)); } catch (e) { /* private mode */ }
   }
   function _loadPinnedInvestigations() {
     if (!Array.isArray(window._pinnedInvestigations)) {
@@ -7107,7 +8731,7 @@
   // -------------------------------------------------------------------------
 
   function _vizRefreshStatus(name) {
-    fetch('/api/visualization-status?name=' + encodeURIComponent(name))
+    apiFetch('GET', '/api/visualization-status?name=' + encodeURIComponent(name))
       .then(function(r) { return r.json(); })
       .then(function(s) {
         var el = document.getElementById('viz-status-' + name);
@@ -7125,11 +8749,7 @@
   window._vizRefreshAll = _vizRefreshAll;
 
   function _vizCreate(name) {
-    fetch('/api/visualization-create', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('POST', '/api/visualization-create', {name: name})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(pair) {
         var ok = pair[0], json = pair[1];
@@ -7146,7 +8766,7 @@
 
   function _vizPollUntilCreated(name, attempts) {
     if (attempts > 60) return;  // ~2 minutes
-    fetch('/api/visualization-status?name=' + encodeURIComponent(name))
+    apiFetch('GET', '/api/visualization-status?name=' + encodeURIComponent(name))
       .then(function(r) { return r.json(); })
       .then(function(s) {
         _vizRefreshStatus(name);
@@ -7156,11 +8776,7 @@
   }
 
   function _vizAddToProject(name) {
-    fetch('/api/visualization-add-to-project', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('POST', '/api/visualization-add-to-project', {name: name})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(pair) {
         var ok = pair[0], json = pair[1];
@@ -7172,33 +8788,25 @@
 
   function _vizCommit(names) {
     if (!confirm('Commit ' + names.length + ' visualization(s) to the active branch?')) return;
-    fetch('/api/visualization-commit-batch', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({names: names}),
-    })
+    apiFetch('POST', '/api/visualization-commit-batch', {names: names})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(pair) {
         var ok = pair[0], json = pair[1];
         if (!ok) { alert('Commit failed: ' + (json.error || 'unknown')); return; }
         alert('Committed: ' + (json.committed || []).join(', '));
-        fetch('/api/render', {method: 'POST'}).finally(function() { location.reload(); });
+        apiFetch('POST', '/api/render').finally(function() { location.reload(); });
       });
   }
   window._vizCommit = _vizCommit;
 
   function _vizCommitAll() {
-    fetch('/api/visualization-commit-batch', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({}),
-    })
+    apiFetch('POST', '/api/visualization-commit-batch', {})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(pair) {
         var ok = pair[0], json = pair[1];
         if (!ok) { alert('Commit-all failed: ' + (json.error || 'unknown')); return; }
         alert('Committed: ' + (json.committed || []).join(', '));
-        fetch('/api/render', {method: 'POST'}).finally(function() { location.reload(); });
+        apiFetch('POST', '/api/render').finally(function() { location.reload(); });
       });
   }
   window._vizCommitAll = _vizCommitAll;
@@ -7219,10 +8827,7 @@
     // Preview a registered workspace.yaml instance by name. The server
     // looks up its class+config and renders against demo data (or a real
     // investigation if source is set later via the modal).
-    fetch('/api/visualization-preview-instance', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name, source: 'demo'}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/visualization-preview-instance', {name: name, source: 'demo'}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -7236,10 +8841,7 @@
 
   function _vizClassPreview(address, className) {
     // Preview a raw Visualization class (no config) against demo data.
-    fetch('/api/visualization-preview', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({address: address, source: 'demo'}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/visualization-preview', {address: address, source: 'demo'}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -7253,16 +8855,12 @@
 
   function _vizRemove(name) {
     if (!confirm("Remove visualization '" + name + "'?")) return;
-    fetch('/api/visualization', {
-      method: 'DELETE',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    })
+    apiFetch('DELETE', '/api/visualization', {name: name})
       .then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(pair) {
         var ok = pair[0], json = pair[1];
         if (!ok) { alert('Remove failed: ' + (json.error || 'unknown')); return; }
-        fetch('/api/render', {method: 'POST'}).finally(function() { location.reload(); });
+        apiFetch('POST', '/api/render').finally(function() { location.reload(); });
       });
   }
   window._vizRemove = _vizRemove;
@@ -7332,11 +8930,7 @@
     var name = id.indexOf('.') >= 0 ? id.split('.').pop() : id;
     var btn = document.getElementById('ce-begin-study-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Starting study…'; }
-    fetch('/api/study-create-from-composite', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({composite_name: name}),
-    })
+    apiFetch('POST', '/api/study-create-from-composite', {composite_name: name})
       .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, body: j}; }); })
       .then(function(res) {
         if (!res.ok) {
@@ -7356,7 +8950,7 @@
         if (typeof _openInvestigation === 'function') {
           _openInvestigation(newName);
         } else {
-          fetch('/api/investigation/' + encodeURIComponent(newName))
+          apiFetch('GET', '/api/investigation/' + encodeURIComponent(newName))
             .then(function(r) { return r.json(); })
             .then(function(data) {
               if (typeof _renderInvestigationDetail === 'function') {
@@ -7413,7 +9007,7 @@
     if (window._ceHistoryFetching) return;
     window._ceHistoryFetching = true;
     var id = window._ceCurrent.id;
-    fetch(_api('/api/composite-runs?spec_id=' + encodeURIComponent(id)))
+    apiFetch('GET', '/api/composite-runs?spec_id=' + encodeURIComponent(id))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var runs = data.runs || [];
@@ -7498,9 +9092,9 @@
     var ids = Array.from(window._ceCompareSet);
     if (ids.length < 2) return;
     var body = document.getElementById('ce-compare-body');
-    body.innerHTML = '<p class="empty-state">Loading&hellip;</p>';
+    body.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml() : '<p class="empty-state">Loading&hellip;</p>';
     Promise.all(ids.map(function(id) {
-      return fetch(_api('/api/composite-run/' + encodeURIComponent(id)))
+      return apiFetch('GET', '/api/composite-run/' + encodeURIComponent(id))
         .then(function(r) { return r.json(); });
     })).then(function(results) {
       var runs = ids.map(function(id, i) {
@@ -7587,7 +9181,7 @@
       _ceShowState(run_id, step, cached);
       return;
     }
-    fetch(_api('/api/composite-run/' + encodeURIComponent(run_id)))
+    apiFetch('GET', '/api/composite-run/' + encodeURIComponent(run_id))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var trajectory = data.trajectory || [];
@@ -7844,8 +9438,8 @@
   function _legacyLoadCompositeSvg(ref) {
     var el = document.getElementById('composite-explore-svg-legacy');
     if (!el) return;
-    el.innerHTML = '<p style="color:#888">Loading SVG…</p>';
-    fetch(_api('/api/composite-resolve?id=' + encodeURIComponent(ref)))
+    el.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading SVG…') : '<p style="color:#888">Loading SVG…</p>';
+    apiFetch('GET', '/api/composite-resolve?id=' + encodeURIComponent(ref))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         if (data.svg) {
@@ -8018,16 +9612,12 @@
     var resultsEl = document.getElementById('ce-test-results');
     _confirmRemoteDispatchThen(function () {
       resultsEl.innerHTML = '<p class="empty-state">Starting run&hellip;</p>';
-      fetch(_api('/api/composite-test-run'), {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
+      apiFetch('POST', '/api/composite-test-run', {
           id: window._ceCurrent.id,
           overrides: overrides,
           steps: steps,
           emit_paths: window._explorerEmitPaths || [],
-        }),
-      })
+        })
         .then(function(r) { return r.json().then(function(j) { return [r.status, j]; }); })
         .then(function(parts) {
           var code = parts[0], body = parts[1];
@@ -8117,16 +9707,12 @@
     var submitBtn = document.querySelector('#form-save-as-study button[type="submit"]');
     if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Creating…'; }
 
-    fetch('/api/study-create-from-run', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
+    apiFetch('POST', '/api/study-create-from-run', {
         name: name,
         objective: objective,
         description: description,
         source_run_id: sourceRunId,
-      }),
-    })
+      })
       .then(function(r) { return r.json().then(function(d) { return {status: r.status, body: d}; }); })
       .then(function(res) {
         if (res.status === 200) {
@@ -8175,7 +9761,7 @@
     }
     // Cache not populated yet (user landed here without visiting
     // Simulation Setup). Fetch synchronously-as-possible, then open.
-    fetch('/api/composites')
+    apiFetch('GET', '/api/composites')
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var composites = data.composites || [];
@@ -8201,7 +9787,7 @@
   function _loadInvestigations() {
     var _p = window.DataSource
       ? window.DataSource.loadInvestigationsFlat()
-      : fetch('/api/investigations').then(function(r) {
+      : apiFetch('GET', '/api/investigations').then(function(r) {
           if (!r.ok) throw new Error('HTTP ' + r.status);
           return r.json();
         });
@@ -8230,9 +9816,48 @@
   window._isetIndex = [];        // [{name, title, status, studies:[slug, ...]}]
   window._currentIset = null;    // name of the iset currently open in detail view
 
+  // ── Shared, identity-memoized indexes over the workspace's studies/isets ──
+  // Membership resolution used to be an Array.find per member slug inside render
+  // loops → O(N^2) on large workspaces (sms-ecoli). These maps make it O(1); they
+  // rebuild only when the underlying array is REPLACED (a data (re)load swaps the
+  // reference), so no load-site wiring is needed. Same idiom the rail uses.
+  var _sbnCache = null, _sbnSrc;
+  function _studyByName() {
+    var src = window._investigations || [];
+    if (src !== _sbnSrc) {
+      _sbnSrc = src; _sbnCache = {};
+      src.forEach(function(s) { if (s && s.name) _sbnCache[s.name] = s; });
+    }
+    return _sbnCache;
+  }
+  var _ibnCache = null, _ibnSrc;
+  function _isetByName() {
+    var src = window._isetIndex || [];
+    if (src !== _ibnSrc) {
+      _ibnSrc = src; _ibnCache = {};
+      src.forEach(function(i) { if (i && i.name) _ibnCache[i.name] = i; });
+    }
+    return _ibnCache;
+  }
+  var _ifsCache = null, _ifsSrc;
+  function _investigationForStudyMap() {
+    var src = window._isetIndex || [];
+    if (src !== _ifsSrc) {
+      _ifsSrc = src; _ifsCache = {};
+      // First iset wins (a study can belong to several; matches the old .find order).
+      src.forEach(function(iset) {
+        (iset.studies || []).forEach(function(slug) { if (!(slug in _ifsCache)) _ifsCache[slug] = iset.name; });
+      });
+    }
+    return _ifsCache;
+  }
+
   function _loadInvestigationSets() {
     var list = document.getElementById('investigations-list');
-    if (list) list.innerHTML = '<p class="empty-state">Loading…</p>';
+    if (list) {
+      if (window.ProgressTrack) window.ProgressTrack.loading(list);
+      else list.innerHTML = '<p class="empty-state">Loading…</p>';
+    }
     var _p = window.DataSource
       ? window.DataSource.loadIsetList()
       : fetch('/api/investigation-summaries', {headers: {Accept: 'application/json'}})
@@ -8295,14 +9920,14 @@
   }
   window._showInvestigationList = _showInvestigationList;
 
-  // ── Investigations/Studies semantic zoom ────────────────────────────────
-  // Same 3-level framework as the Registry: 'table' (dense, sortable-looking)
-  // | 'cards' (grid — the historical default) | 'full' (cards with detail
-  // expanded). Drives BOTH the Investigations and Studies browse tabs.
-  // Persists in localStorage, mirroring window._registryZoom.
+  // ── Investigations/Studies view ─────────────────────────────────────────
+  // Two views: 'table' (the List view — dense, sortable; the DEFAULT) and
+  // 'cards' (grid). Drives BOTH the Investigations and Studies browse tabs.
+  // Persists in localStorage. (The old 'full' detail view was removed; any
+  // persisted 'full' falls back to the List default below.)
   window._isetZoom = (function () {
     var z; try { z = localStorage.getItem('viv.isetZoom'); } catch (e) { z = null; }
-    return (z === 'table' || z === 'cards' || z === 'full') ? z : 'cards';
+    return (z === 'table' || z === 'cards') ? z : 'table';
   })();
   function _syncIsetToolbar() {
     // Scoped to [data-izoom] — .reg-zoom-btn is shared with the Registry zoom
@@ -8328,11 +9953,10 @@
     _renderInvestigationSets();
   }
   window._setIsetZoom = _setIsetZoom;
-  // Double-click a card → zoom in one level (table → cards → full), mirroring
-  // the Registry's _zoomInOn.
+  // Double-click a card → switch to the other view (table ↔ cards).
   function _isetZoomIn() {
-    var order = ['table', 'cards', 'full'];
-    var i = order.indexOf(window._isetZoom || 'cards');
+    var order = ['table', 'cards'];
+    var i = order.indexOf(window._isetZoom || 'table');
     _setIsetZoom(order[Math.min(order.length - 1, i + 1)]);
   }
   window._isetZoomIn = _isetZoomIn;
@@ -8343,7 +9967,7 @@
     _syncIsetToolbar();
     if (window._isetBrowseTab === 'studies') {
       if (window._isetZoom === 'table') _renderStudyBrowseTable(list);
-      else _renderStudyBrowseCards(list, window._isetZoom === 'full');
+      else _renderStudyBrowseCards(list, false);
       return;
     }
     if (!window._isetIndex.length) {
@@ -8373,7 +9997,9 @@
     });
 
     function _isetCardHtml(iset, full) {
-      var closed = (iset.status === 'archived' || iset.status === 'closed');
+      // Closed = authored closed/archived, OR the engine's closure (run-aware,
+      // server-derived: iset.closed with closure_source 'derived').
+      var closed = (iset.status === 'archived' || iset.status === 'closed' || iset.closed === true);
       var descFull = (iset.description || '').split('\n')[0];
       var desc = full ? descFull : descFull.slice(0, 240);
       // Prefer server effective_status; fall back to author status. Intent
@@ -8402,36 +10028,50 @@
       var currentPill = iset.current
         ? '<span class="iset-here-chip" title="You are working on this investigation — it is the current git branch." style="' + pillBase + 'background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;font-weight:600">⎇ current branch</span>'
         : '';
-      var statusPill = closed
-        ? '<span class="status-pill" style="' + pillBase + 'background:#e5e7eb;color:#4b5563;border:1px solid #d1d5db">Closed</span>'
-        : '<span class="status-pill" style="' + pillBase + 'background:' + meta.bg + ';color:' + meta.fg + ';border:1px solid ' + meta.bd + '" title="' + _esc(statusTip) + '">' + _esc(meta.label) + '</span>';
+      // A closed investigation is a RESULT, not a disabled card. Distinguish:
+      //  • derived closure (the engine: acceptance criteria met by graded tests)
+      //    → a success/"done" treatment (green ✓), because reaching closure is an
+      //    accomplishment, not something to grey out;
+      //  • authored closed/archived → intentionally retired: muted, but still
+      //    legible and clickable (not dimmed to look disabled).
+      var archived = iset.status === 'archived';
+      // A CLOSED investigation (authored or engine-derived) is a COMPLETED RESULT, not a
+      // disabled/avoidable item — it reads as an accomplishment (green, never dimmed). Only
+      // ARCHIVED (deliberately retired/shelved) is de-emphasised. Conflating "closed =
+      // finished successfully" with "archived = retired" was what greyed finished work out.
+      var accomplished = closed && !archived;
+      var statusPill = accomplished
+        ? '<span class="status-pill" style="' + pillBase + 'background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:600" title="' +
+          (iset.closure_source === 'derived'
+            ? 'Closed by the discovery engine: acceptance criteria met by graded tests.'
+            : 'Completed and closed — a finished result.') + '">Closed ✓</span>'
+        : archived
+          ? '<span class="status-pill" style="' + pillBase + 'background:#eef2f7;color:#475569;border:1px solid #cbd5e1" title="Archived by the author — retired, not an active line of work.">Archived</span>'
+          : '<span class="status-pill" style="' + pillBase + 'background:' + meta.bg + ';color:' + meta.fg + ';border:1px solid ' + meta.bd + '" title="' + _esc(statusTip) + '">' + _esc(meta.label) + '</span>';
       var cardStyle = 'background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:14px 16px;cursor:pointer;transition:box-shadow 0.1s,border-color 0.1s;' +
-        (closed ? 'opacity:0.6;' : '');
+        (accomplished ? 'border-color:#bbf7d0;background:linear-gradient(0deg,#f6fef9,#ffffff);'
+         : archived ? 'opacity:0.72;' : '');
       var filterStatus = (closed ? 'closed' : effStatus);
 
       // Per-study status → a compact breakdown line + an expandable study list.
       // Keep the "done" vocabulary in sync with the backend roll-up
       // (_STUDY_STATUS_DONE_ROLLUP): complete/ran/passed/evaluated/decided are all
       // green "done" states, so a passed study never mislabels as "planned".
-      var _SD = { complete:['#16a34a','done'], ran:['#16a34a','done'], passed:['#16a34a','passed'],
-                  evaluated:['#16a34a','evaluated'], decided:['#16a34a','decided'],
-                  running:['#2563eb','running'], analyzing:['#2563eb','running'],
-                  in_progress:['#d97706','in progress'], failed:['#dc2626','failed'], invalid:['#dc2626','invalid'],
-                  planning:['#94a3b8','planned'] };
-      function _sMeta(st) { return _SD[st] || _SD[st === 'ran' ? 'complete' : 'planning'] || ['#94a3b8','planned']; }
       var studyObjs = _isetStudyObjs(iset);
+      // Group the summary chips by the SAME canonical status the dots + graph use.
+      var _stOrder = ['Accepted', 'Investigating', 'Blocked', 'Planned', 'Refuted', 'Parked'];
       var byStatus = {};
       studyObjs.forEach(function(s) {
-        var st = (s && (s.effective_status || s.status)) || 'planning';
-        byStatus[st] = (byStatus[st] || 0) + 1;
+        var meta = _studyStatusMeta(s);
+        (byStatus[meta.label] = byStatus[meta.label] || {n: 0, color: meta.color}).n++;
       });
       var breakdown = Object.keys(byStatus).sort(function(a, b) {
-        return (_statusRank[a] ?? 9) - (_statusRank[b] ?? 9);
-      }).map(function(st) {
-        var m = _sMeta(st);
+        return _stOrder.indexOf(a) - _stOrder.indexOf(b);
+      }).map(function(lab) {
+        var e = byStatus[lab];
         return '<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap">' +
-          '<span style="width:8px;height:8px;border-radius:50%;background:' + m[0] + '"></span>' +
-          byStatus[st] + ' ' + _esc(m[1]) + '</span>';
+          '<span style="width:8px;height:8px;border-radius:50%;background:' + e.color + '"></span>' +
+          e.n + ' ' + _esc(lab) + '</span>';
       }).join('<span style="color:#cbd5e1">·</span>');
 
       // Expandable study list (revealed by clicking the studies count): each row
@@ -8439,7 +10079,7 @@
       // (↓ figures / ↓ notebook, all modes) and, live only, ▶ run / ↻ reproduce.
       var _isSnap = (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
       var studyRows = studyObjs.map(function(s) {
-        var m = _sMeta((s && (s.effective_status || s.status)) || 'planning');
+        var m = _studyStatusMeta(s);
         var slug = (s && s.name) || '';
         var title = (s && s.title) ? String(s.title) : '';
         var obj = (s && (s.objective || s.description)) ? String(s.objective || s.description) : '';
@@ -8457,11 +10097,11 @@
         return '<div class="iset-study-row" style="padding:6px;border-radius:5px" ' +
           'onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'\'">' +
           '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span style="width:7px;height:7px;border-radius:50%;background:' + m[0] + '"></span>' +
-            '<a href="/studies/' + encodeURIComponent(slug) + '" onclick="event.stopPropagation()" style="text-decoration:none">' +
+            '<span style="width:7px;height:7px;border-radius:50%;background:' + m.color + '"></span>' +
+            '<a href="' + (window.__BASE_PATH__ || '') + '/studies/' + encodeURIComponent(slug) + '" onclick="event.stopPropagation()" style="text-decoration:none">' +
               '<code style="font-size:0.92em;color:#475569">' + _esc(slug) + '</code></a>' +
             (title ? '<span style="font-size:0.86em;color:#334155">' + _esc(title) + '</span>' : '') +
-            '<span style="margin-left:auto;color:#94a3b8;font-size:0.82em">' + _esc(m[1]) + '</span>' +
+            '<span style="margin-left:auto;color:#94a3b8;font-size:0.82em">' + _esc(m.label) + '</span>' +
           '</div>' +
           (objShort ? '<div style="font-size:0.8em;color:#64748b;margin:2px 0 0 15px;line-height:1.35">' + _esc(objShort) + '</div>' : '') +
           '<div style="display:flex;gap:14px;margin:4px 0 0 15px">' + acts + '</div>' +
@@ -8493,15 +10133,7 @@
           '<span class="iset-studies-toggle" role="button" tabindex="0" ' +
             'onclick="event.stopPropagation();var d=this.closest(\'.investigation-set-card\').querySelector(\'.iset-studies-detail\');var open=d.style.display===\'none\';d.style.display=open?\'block\':\'none\';this.querySelector(\'.iset-chev\').textContent=open?\'▾\':\'▸\'" ' +
             'style="flex:1;cursor:pointer;user-select:none"><strong>' + iset.n_studies + '</strong> stud' + (iset.n_studies === 1 ? 'y' : 'ies') + ' <span class="iset-chev" style="color:#94a3b8">' + (full ? '▾' : '▸') + '</span></span>' +
-          '<a href="#" title="Download the rendered HTML report for this investigation" ' +
-            'onclick="window._vivReportFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none;white-space:nowrap">↓ report</a>' +
-          '<a href="#" title="Download the runnable notebook for this investigation" ' +
-            'onclick="window._vivNotebookFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none;white-space:nowrap">↓ notebook</a>' +
-          (iset.n_figures ? '<a href="#" title="Download all figures for this investigation (studies figures + post-study composites), as a zip" ' +
-            'onclick="window._vivFiguresFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none;white-space:nowrap">↓ figures</a>' : '') +
+          '<span style="white-space:nowrap">' + window._vivInvLinksHtml(iset) + '</span>' +
         '</div>' +
         '<div class="iset-studies-detail" style="display:' + (full ? 'block' : 'none') + ';margin-top:8px;border-top:1px solid #f1f5f9;padding-top:6px">' + (studyRows || '<span class="muted" style="font-size:0.85em">No studies.</span>') + '</div>' +
         // "Run this investigation in your terminal" chip (like the composite/process card).
@@ -8510,12 +10142,18 @@
     }
 
     var GRID = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin:6px 0 14px';
-    var _isetFull = (window._isetZoom === 'full');
+    var _isetFull = false;  // the 'full' detail view was removed; cards render compact.
+    // Render a grid of investigation cards. A header is drawn only when `label`
+    // is given; called with '' it yields one flat, headerless grid (the single
+    // combined list — no Active/Closed section split).
     function _groupHtml(label, items) {
       if (!items.length) return '';
-      return '<div class="iset-group" data-group-label="' + label + '">' +
-        '<h3 class="iset-group-head" style="font-size:0.9em;color:#475569;font-weight:700;margin:10px 0 2px;text-transform:uppercase;letter-spacing:0.04em">' +
-          label + ' <span class="iset-group-count" style="color:#94a3b8;font-weight:600">(' + items.length + ')</span></h3>' +
+      var head = label
+        ? '<h3 class="iset-group-head" style="font-size:0.9em;color:#475569;font-weight:700;margin:10px 0 2px;text-transform:uppercase;letter-spacing:0.04em">' +
+            label + ' <span class="iset-group-count" style="color:#94a3b8;font-weight:600">(' + items.length + ')</span></h3>'
+        : '';
+      return '<div class="iset-group"' + (label ? ' data-group-label="' + label + '"' : '') + '>' +
+        head +
         '<div class="investigations-grid" style="' + GRID + '">' +
           items.map(function (iset) { return _isetCardHtml(iset, _isetFull); }).join('') +
         '</div>' +
@@ -8529,7 +10167,8 @@
       else active.push(iset);
     });
 
-    // User sort (applied WITHIN the Active/Closed grouping so the split stays).
+    // User sort. Default keeps active investigations first (then closed) as one
+    // combined list; the other sort modes order the whole set together.
     var _sortMode = window._isetSort || 'default';
     var _statusRank = { running: 0, in_progress: 1, planning: 2, failed: 3, complete: 4, closed: 5, archived: 5 };
     function _isetUpdatedAt(iset) {
@@ -8557,9 +10196,9 @@
       });
     }
 
+    // One combined list — active-first by default, no Active/Closed section split.
     list.innerHTML =
-      _groupHtml('Active', _sortIsets(active)) +
-      _groupHtml('Closed', _sortIsets(closedItems)) +
+      _groupHtml('', _sortIsets(active.concat(closedItems))) +
       '<p id="investigations-empty" class="empty-state" style="display:none">No investigations match the filter.</p>';
 
     _applyIsetCols();
@@ -8573,11 +10212,9 @@
 
   // Member study objects for an investigation (from the client studies index).
   function _isetStudyObjs(iset) {
+    var byName = _studyByName();   // O(1) per slug (was Array.find → O(N) per slug)
     return ((iset && iset.studies) || [])
-      .map(function(slug) {
-        return (window._investigations || []).find(function(s) { return s.name === slug; })
-          || { name: slug };
-      });
+      .map(function(slug) { return byName[slug] || { name: slug }; });
   }
 
   function _setIsetSort(value) {
@@ -8598,10 +10235,7 @@
     });
     var createBtn = document.getElementById('iset-browse-create');
     if (createBtn) createBtn.textContent = (tab === 'studies') ? '+ Study' : '+ Investigation';
-    // The zoom toolbar (#iset-zoom-toolbar) is always visible on both tabs —
-    // only the "click a card's studies count" tip is Studies-only.
-    var tip = document.getElementById('iset-list-tip');
-    if (tip) tip.style.display = (tab === 'studies') ? 'none' : '';
+    // The zoom toolbar (#iset-zoom-toolbar) is always visible on both tabs.
     var invCount = document.getElementById('iset-tab-inv-count');
     var studyCount = document.getElementById('iset-tab-study-count');
     if (invCount) invCount.textContent = (window._isetIndex || []).length || '';
@@ -8667,127 +10301,468 @@
   }
   window._setInvestigationContextCollapsed = _setInvestigationContextCollapsed;
 
-  // Study-tabs manager: accumulating, closeable study tabs inside the
-  // investigation workspace (#ws-study-tabs bar -> #ws-study-panel/#ws-study-frame
-  // porthole). Opening a study collapses the investigation context down to the
-  // slim bar; closing the last open tab returns to graph-only.
-  window._wsStudyTabs = { investigation: null, openTabs: [], active: null };
+  // Embedded study view: a SINGLE study opens inline in the investigation
+  // workspace porthole (#ws-study-panel/#ws-study-frame) — opening another study
+  // REPLACES it. The old accumulating, closeable study-tab strip (#ws-study-tabs
+  // with × chips) was removed; `_wsStudyTabs` is now just {investigation, active}
+  // so `active` still drives the open-node highlight in the graph.
+  window._wsStudyTabs = { investigation: null, active: null };
 
   function _wsResetStudyTabs(investigation) {
-    window._wsStudyTabs = { investigation: investigation, openTabs: [], active: null };
-    _wsRenderStudyTabs();
+    window._wsStudyTabs = { investigation: investigation, active: null };
+    window._aigSelected = null;   // fresh investigation -> clear any selection
+    _wsHighlightActiveDagNode(null);
+    _aigStudyActive = false;   // no study open -> let the pane fill the screen again
     var panel = document.getElementById('ws-study-panel');
     if (panel) panel.style.display = 'none';
+    // No study open -> restore the inline investigation view, hide the graph-bar
+    // navigator, and land GRAPH-PROMINENT: the prose collapsed behind the
+    // "▸ Investigation overview" toggle (so "back to graph" shows the graph on
+    // top, not a wall of prose).
+    _setInvProseForStudy(false);
+    _applyInvOverviewState();
+    _renderGraphBarNav();
     _setInvestigationContextCollapsed(false);   // fresh investigation -> graph expanded
+    try { _applyAigZoom(); _aigAutoFillInline(); } catch (e) { /* ignore */ }  // restore full-height pane
   }
   window._wsResetStudyTabs = _wsResetStudyTabs;
 
-  function _wsRenderStudyTabs() {
-    var bar = document.getElementById('ws-study-tabs');
-    if (!bar) return;
-    var st = window._wsStudyTabs;
-    if (!st.openTabs.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
-    bar.style.display = '';
-    bar.innerHTML = st.openTabs.map(function (slug) {
-      var on = slug === st.active;
-      return '<span class="ws-study-tab" data-ws-tab="' + _esc(slug) + '" ' +
-        'style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;' +
-        'border-bottom:2px solid ' + (on ? '#3b82f6' : 'transparent') + ';' +
-        'color:' + (on ? '#0f172a' : '#64748b') + ';font-weight:' + (on ? '600' : '400') + ';margin-bottom:-1px">' +
-        '<span onclick="_wsOpenStudyTab(\'' + _esc(slug) + '\')">' + _esc(slug) + '</span>' +
-        '<span onclick="event.stopPropagation();_wsCloseStudyTab(\'' + _esc(slug) + '\')" ' +
-        'title="close" style="color:#94a3b8;font-weight:700">×</span></span>';
-    }).join('');
+  // Highlight the open study's node in the investigation graph (clearing any
+  // previously-open one), matching on the slug stamped on each node by
+  // _renderInvestigationDag. Called on every tab change AND re-applied after a
+  // graph re-render so the highlight survives. Node slug === the tab slug (both
+  // are s.name, the study slug the open handlers take).
+  function _wsHighlightActiveDagNode(slug) {
+    try {
+      var nodes = document.querySelectorAll('.iset-dag-node[data-study]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].classList.toggle(
+          'aig-node-active', !!slug && nodes[i].getAttribute('data-study') === slug);
+      }
+    } catch (e) { /* graph not mounted yet — no-op */ }
   }
-  window._wsRenderStudyTabs = _wsRenderStudyTabs;
+  window._wsHighlightActiveDagNode = _wsHighlightActiveDagNode;
 
-  function _wsOpenStudyTab(slug, tab) {
+  // ── Investigation-graph SELECTION (distinct from OPEN/active) ──────────────
+  // Two-stage interaction: one click SELECTS a study (a "selected" highlight +,
+  // at readable semantic-zoom bands, the full study info expanded in place); a
+  // second click on the already-selected study OPENS it (moves the "open" marker
+  // there — see _wsHighlightActiveDagNode). A node can be BOTH selected and open,
+  // showing both highlights. The selected slug lives on window so it survives the
+  // graph re-renders a band change triggers.
+  window._aigSelected = window._aigSelected || null;
+  function _aigCssEsc(s) {
+    try { if (window.CSS && CSS.escape) return CSS.escape(String(s)); } catch (e) {}
+    return String(s).replace(/["\\\]]/g, '\\$&');
+  }
+  // Expand/collapse ONE DAG node IN PLACE: the card's top-left stays anchored and
+  // the full detail block (Asks / Finds / plan + "Open study →") grows DOWNWARD,
+  // making the card taller where it already sits. The compact preview rows (clamped
+  // Asks/Finds + the band-2 inline plan) are hidden while expanded so nothing is
+  // duplicated. Pure DOM — NO relayout, so the card is never re-centered or
+  // repositioned; it may overlap the neighbours below it (a raised z-index keeps
+  // it on top) and the graph shell grows its scroll extent (see
+  // _aigAccommodateExpansion) so the user can scroll down to the added content.
+  function _aigSetNodeExpanded(node, want) {
+    if (!node) return;
+    var exp = !!want;
+    node.classList.toggle('aig-node-expanded', exp);
+    node.querySelectorAll('.aig-clamp, .aig-plan-inline').forEach(function (el) {
+      el.style.display = exp ? 'none' : '';
+    });
+    var full = node.querySelector('.aig-full-details');
+    if (full) full.style.display = exp ? 'block' : 'none';
+    var label = node.querySelector('.aig-more-label');
+    if (label) label.textContent = exp ? 'collapse' : (label.getAttribute('data-compact') || 'show full card');
+    var icon = node.querySelector('.aig-more-icon');
+    if (icon) icon.textContent = exp ? '⤡' : '⤢';
+    var btn = node.querySelector('.aig-more-findings');
+    if (btn) btn.setAttribute('aria-expanded', exp ? 'true' : 'false');
+    node.style.zIndex = exp ? '60' : '';
+    node.style.boxShadow = exp ? '0 8px 24px rgba(0,0,0,0.18)' : '';
+  }
+  window._aigSetNodeExpanded = _aigSetNodeExpanded;
+  // Re-assert the selected highlight after a (re-)render so it survives. Only the
+  // class — the full-info view expands IN PLACE inside the card (see
+  // _aigSetNodeExpanded), not in a floating panel.
+  function _aigApplySelection(slug) {
+    try {
+      var nodes = document.querySelectorAll('.iset-dag-node[data-study]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].classList.toggle('aig-node-selected',
+          !!slug && nodes[i].getAttribute('data-study') === slug);
+      }
+    } catch (e) { /* graph not mounted — no-op */ }
+  }
+  window._aigApplySelection = _aigApplySelection;
+
+  // ── Selected-card FULL DETAIL (inline) ─────────────────────────────────────
+  // ---- Evidence-integrity trust badges (GET /api/evidence-integrity/{slug}) ----
+  // VERIFIED / PROVISIONAL / CONTRADICTED / UNSUPPORTED per finding, plus an
+  // investigation-level summary chip. Cached per investigation; placeholders are
+  // painted after the fetch resolves. No-op in snapshot mode (no live engine).
+  var _EV_STYLE = {
+    verified:     {bg: '#d1fae5', fg: '#065f46', bd: '#10b981'},
+    provisional:  {bg: '#fef3c7', fg: '#92400e', bd: '#f59e0b'},
+    contradicted: {bg: '#fee2e2', fg: '#991b1b', bd: '#ef4444'},
+    unsupported:  {bg: '#f1f5f9', fg: '#475569', bd: '#94a3b8'}
+  };
+  window._vivEvidence = window._vivEvidence || {slug: '', byKey: {}, summary: null};
+  function _evBadgeInner(rec) {
+    var st = _EV_STYLE[rec.status] || _EV_STYLE.unsupported;
+    return '<span class="viv-ev-badge" data-status="' + _esc(rec.status) + '" title="' + _esc(rec.reason || '') + '" ' +
+      'style="display:inline-block;font-size:0.62em;font-weight:700;letter-spacing:.03em;text-transform:uppercase;' +
+      'padding:1px 6px;margin-right:6px;border-radius:9999px;border:1px solid ' + st.bd + ';background:' + st.bg + ';color:' + st.fg + '">' +
+      _esc(rec.status) + '</span>';
+  }
+  function _evBadgeHtml(study, findingId) {
+    var rec = (window._vivEvidence.byKey || {})[study + '|' + findingId];
+    return '<span class="viv-ev-slot" data-ev-study="' + _esc(study) + '" data-ev-finding="' + _esc(findingId) + '">' +
+      (rec ? _evBadgeInner(rec) : '') + '</span>';
+  }
+  function _vivPaintEvidence() {
+    var ev = window._vivEvidence;
+    Array.prototype.forEach.call(document.querySelectorAll('.viv-ev-slot'), function (el) {
+      var rec = ev.byKey[el.getAttribute('data-ev-study') + '|' + el.getAttribute('data-ev-finding')];
+      el.innerHTML = rec ? _evBadgeInner(rec) : '';
+    });
+    var host = document.getElementById('investigation-detail-status');
+    if (!host || !host.parentNode) return;
+    var chip = document.getElementById('viv-ev-summary');
+    var sm = ev.summary;
+    if (!sm || !(sm.verified + sm.provisional + sm.contradicted + sm.unsupported)) { if (chip) chip.remove(); return; }
+    if (!chip) {
+      chip = document.createElement('span');
+      chip.id = 'viv-ev-summary';
+      chip.style.cssText = 'display:inline-block;margin-left:8px;font-size:0.75em;padding:2px 9px;border-radius:9999px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155';
+      host.parentNode.insertBefore(chip, host.nextSibling);
+    }
+    chip.title = 'Evidence integrity: findings checked against registered runs';
+    chip.textContent = sm.verified + ' verified · ' + sm.provisional + ' provisional · ' + sm.contradicted + ' contradicted' +
+      (sm.unsupported ? ' · ' + sm.unsupported + ' unsupported' : '');
+  }
+  function _vivLoadEvidence(slug) {
+    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot' || !slug) return;
+    fetch('/api/evidence-integrity/' + encodeURIComponent(slug), {headers: {Accept: 'application/json'}})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.available || window._currentIset !== slug) return;
+        var byKey = {};
+        (j.ledger || []).forEach(function (r) { byKey[r.study + '|' + r.finding] = r; });
+        window._vivEvidence = {slug: slug, byKey: byKey, summary: j.summary || null};
+        _vivPaintEvidence();
+      }).catch(function () { /* optional surface */ });
+  }
+  window._vivLoadEvidence = _vivLoadEvidence;
+
+  // ---- RFC-0007 validation panel (GET /api/validation-panel/{slug}) ----
+  // Census header, type x scope coverage matrix, grouped records, and the
+  // epistemic-separation check. Renders nothing when the response is empty
+  // (snapshot / published bundle / engine predating the validation layer).
+  function _vpRender(d) {
+    var types = d.types || [], scopes = d.scopes || [];
+    var execOnly = {};
+    (d.execution_only_types || []).forEach(function (t) { execOnly[t] = true; });
+    var c = d.census || {};
+    var h = '<div class="vp-head"><strong>Validation</strong>';
+    ['passed', 'failed', 'inconclusive', 'error'].forEach(function (k) {
+      h += '<span class="vp-chip vp-' + k + '">' + (c[k] || 0) + ' ' + k + '</span>';
+    });
+    h += '<span class="vp-chip">pass rate ' + Math.round((d.pass_rate || 0) * 100) + '%</span>';
+    h += '<span class="vp-chip' + (d.stale_count ? ' vp-stale' : '') + '">' + (d.stale_count || 0) + ' stale</span></div>';
+
+    var recs = d.records || [];
+    var counts = {};
+    recs.forEach(function (r) { var k = r.type + '|' + r.scope; counts[k] = (counts[k] || 0) + 1; });
+    h += '<table class="vp-matrix"><thead><tr><th></th>';
+    scopes.forEach(function (sc) { h += '<th>' + _esc(sc) + '</th>'; });
+    h += '</tr></thead><tbody>';
+    types.forEach(function (t) {
+      h += '<tr><th class="' + (execOnly[t] ? 'vp-exec' : '') + '" title="' +
+        (execOnly[t] ? 'Execution-only: cannot carry a scientific judgment' : 'May assert a scientific judgment') + '">' +
+        _esc(t) + (execOnly[t] ? ' *' : '') + '</th>';
+      scopes.forEach(function (sc) {
+        var ids = ((d.coverage || {})[t] || {})[sc] || [];
+        var n = counts[t + '|' + sc] || 0;
+        h += ids.length
+          ? '<td class="vp-cell-on" title="' + _esc(ids.join(', ')) + '">' + ids.length + ' validator' + (ids.length > 1 ? 's' : '') +
+            (n ? ' / ' + n + ' rec' : '') + '</td>'
+          : '<td class="vp-cell-off">—</td>';
+      });
+      h += '</tr>';
+    });
+    h += '</tbody></table><div class="vp-note">* execution-only type (structural / computational / visual)</div>';
+
+    var groups = {};
+    recs.forEach(function (r) {
+      var k = r.type + ' › ' + r.scope;
+      (groups[k] = groups[k] || []).push(r);
+    });
+    Object.keys(groups).sort().forEach(function (k) {
+      h += '<details class="vp-group"><summary>' + _esc(k) + ' (' + groups[k].length + ')</summary>';
+      groups[k].forEach(function (r) {
+        var j = r.scientific_judgment;
+        var jtxt = (j === null || j === undefined)
+          ? (execOnly[r.type] ? 'n/a — execution-only' : 'no judgment') : String(j);
+        h += '<details class="vp-rec"><summary><span class="vp-target">' + _esc(r.target) + '</span> ' +
+          '<span class="vp-chip vp-' + _esc(r.execution_status) + '">' + _esc(r.execution_status) + '</span> ' +
+          '<span class="vp-judg">' + _esc(jtxt) + '</span></summary>' +
+          '<pre class="vp-detail">' + _esc(JSON.stringify({findings: r.findings, evidence: r.evidence, criteria: r.criteria}, null, 2)) +
+          '</pre></details>';
+      });
+      h += '</details>';
+    });
+
+    var v = d.violations || [];
+    if (v.length) {
+      h += '<div class="vp-viol"><strong>Epistemic-separation violations (' + v.length + ')</strong><ul>';
+      v.forEach(function (x) { h += '<li>' + _esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>'; });
+      h += '</ul></div>';
+    } else {
+      h += '<div class="vp-ok">Separation holds: no execution-only validator asserts a scientific judgment.</div>';
+    }
+    return h;
+  }
+  // Fills the Validation TAB (#inv-validation-mount) in the investigation-detail
+  // tab strip. (Was a standalone collapsible labeled "Validation (RFC-0007)";
+  // now it's just another tab, so the RFC label is dropped.)
+  function _vivLoadValidationPanel(slug) {
+    if (!slug) return;
+    var mount = function () { return document.getElementById('inv-validation-mount'); };
+    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') {
+      var ms = mount();
+      if (ms) ms.innerHTML = '<div class="muted" style="padding:6px 2px">The validation panel is available in the live workbench.</div>';
+      return;
+    }
+    fetch('/api/validation-panel/' + encodeURIComponent(slug), {headers: {Accept: 'application/json'}})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (window._currentIset !== slug) return;
+        var m = mount();
+        if (!m) return;
+        if (!d || !d.types || !d.records) {
+          m.innerHTML = '<div class="muted" style="padding:6px 2px">No validation records for this investigation yet.</div>';
+          return;
+        }
+        m.innerHTML = _vpRender(d);
+        try { _autofitInvIntroIfActive('validation'); } catch (e) { /* best-effort */ }
+      }).catch(function () { /* leave the loading note in place */ });
+  }
+  window._vivLoadValidationPanel = _vivLoadValidationPanel;
+  window._vivPaintEvidence = _vivPaintEvidence;
+
+  // The full Asks / Finds / plan body, from the study DATA (not the band-limited
+  // inline preview) so it reads the same at any zoom. Rendered hidden inside each
+  // node and revealed in place by _aigSetNodeExpanded when the user expands the
+  // card — it is NOT a floating panel.
+  // A parked (not-yet-investigated) study has no claim/findings, so its card
+  // shows its authored PREDICTED DIRECTION — the hypothesis the detail builder
+  // surfaces ONLY for parked nodes (#1564; absent on executed or non-parked
+  // studies). Trim to the first sentence so the card stays compact. Returns null
+  // when there's no hypothesis, which falls back to the generic label.
+  function _parkedDirection(s) {
+    var h = ((s && s.hypothesis) || '').replace(/\s+/g, ' ').trim();
+    if (!h) return null;
+    var m = h.match(/^[\s\S]*?[.!?](?=\s|$)/);
+    var sent = (m ? m[0] : h).trim();
+    if (sent.length > 200) sent = sent.slice(0, 199).trim() + '…';
+    return sent;
+  }
+  window._parkedDirection = _parkedDirection;
+
+  function _aigCardDetailHtml(s) {
+    var q = (s.question || '').replace(/\s+/g, ' ').trim();
+    var finds = _asFindings(s.findings);
+    // The collapsed card's "Finds:" row teases the study's one-line `claim`
+    // (line-clamped to a few lines). Expanding MUST reveal that SAME text in
+    // full — otherwise the claim the reader was previewing simply vanishes
+    // behind the structured findings list, with no way to read the rest of it
+    // (the bug this block fixes). So show the full claim headline first (when
+    // authored), then the structured findings beneath it.
+    // Honesty gate (same rule as the collapsed card, via the shared helper): an
+    // unevidenced study's authored `claim:` is a prediction, not a finding, so it
+    // is withheld here too — with no claim and no findings[], the block below
+    // renders "pending evidence" ("future direction" when parked).
+    var claim = _studyHasEvidence(s) ? (s.claim || '').replace(/\s+/g, ' ').trim() : '';
+    var H = '';
+    if (q) H += '<div style="margin-top:4px"><span style="font-weight:700;color:#475569">Asks:</span> ' + _esc(q) + '</div>';
+    H += '<div style="margin-top:12px;font-weight:700;color:#475569">Finds:</div>';
+    if (claim) {
+      // Full, un-clamped claim headline — the complete text behind the collapsed
+      // teaser. Slightly emphasized so it reads as the headline above the
+      // itemized findings rather than as another finding row.
+      H += '<div style="margin-top:4px;font-weight:600;color:#334155">' + _esc(claim) + '</div>';
+    }
+    if (finds && finds.length) {
+      H += finds.map(function (f) {
+        return '<div style="margin-top:6px;padding-left:10px;border-left:2px solid #e2e8f0">' +
+          _evBadgeHtml(s.name, f.id) +
+          _esc((f.summary || f.statement || f.id || '').replace(/\s+/g, ' ').trim()) + '</div>';
+      }).join('');
+    } else if (!claim) {
+      // Neither a structured finding nor a claim headline. A parked study is a
+      // deliberately-deferred future direction, not pending work, so it must not
+      // read "pending evidence" — surface its predicted direction when known.
+      if (_execState(s) === 'parked') {
+        var dir = _parkedDirection(s);
+        H += '<div style="margin-top:4px;color:#94a3b8"><em>future direction — ' +
+          (dir ? _esc(dir) : 'not yet investigated') + '</em></div>';
+      } else {
+        H += '<div style="margin-top:4px;color:#94a3b8"><em>pending evidence</em></div>';
+      }
+    }
+    try { var plan = _dagPlanHtml(s); if (plan) H += '<div style="margin-top:14px">' + plan + '</div>'; } catch (e) { /* no plan layer */ }
+    return H;
+  }
+  window._aigCardDetailHtml = _aigCardDetailHtml;
+
+  // Back-compat no-op: the floating popout was replaced by in-place expansion, but
+  // a few zoom/layout call sites still call this defensively. Nothing to close now.
+  function _aigCloseCardPopout() { /* popout removed — in-place expansion replaces it */ }
+  window._aigCloseCardPopout = _aigCloseCardPopout;
+
+  // After a card expands/collapses in place, grow (or shrink back) the graph
+  // shell's scroll extent so the taller card's extra content is reachable by
+  // scrolling the graph window — WITHOUT relaying out (node tops stay anchored).
+  // The shell scrolls against the .aig-spacer that _applyAigZoom sizes from
+  // shell.dataset.canvasH, so we extend canvasH to the lowest card bottom.
+  function _aigAccommodateExpansion() {
+    var shell = document.getElementById('investigation-dag-shell');
+    var nodes = document.getElementById('investigation-dag-nodes');
+    if (!shell || !nodes) return;
+    var base = parseFloat(shell.dataset.layoutCanvasH) || parseFloat(shell.dataset.canvasH) || 0;
+    var maxBottom = 0;
+    nodes.querySelectorAll('.iset-dag-node').forEach(function (n) {
+      var b = n.offsetTop + n.offsetHeight;
+      if (b > maxBottom) maxBottom = b;
+    });
+    var need = Math.max(base, Math.ceil(maxBottom) + 24);
+    nodes.style.height = need + 'px';
+    shell.dataset.canvasH = String(need);
+    try { _applyAigZoom(); } catch (e) { /* zoom not ready */ }
+  }
+  window._aigAccommodateExpansion = _aigAccommodateExpansion;
+
+  // The next study along this investigation's leads-to chain, for the study
+  // detail panel's "Next study →" button. Uses the server-computed studyEdges
+  // (source -> target == leads-to) captured in _lastDagArgs, falling back to the
+  // per-study children map. Returns the next slug, or null on a terminal study /
+  // when the graph isn't available. On a branch point, returns the first target.
+  function _nextStudySlug(current) {
+    if (!current) return null;
+    try {
+      var strip = function (n) { return String(n == null ? '' : n).trim(); };
+      var args = _lastDagArgs || [];
+      // Primary: server-computed studyEdges (source -> target == leads-to).
+      var edges = args[2] || [];
+      for (var i = 0; i < edges.length; i++) {
+        var e = edges[i] || {};
+        if (strip(e.source) === current && strip(e.target)) return strip(e.target);
+      }
+      // Fallback: a study whose parent_studies lists `current` is its child
+      // (current leads-to it) — covers investigations with no server edges.
+      var studies = args[0] || [];
+      for (var j = 0; j < studies.length; j++) {
+        var sj = studies[j] || {};
+        var parents = sj.parent_studies || [];
+        for (var k = 0; k < parents.length; k++) {
+          var pk = parents[k];
+          var pname = (pk && typeof pk === 'object') ? (pk.study || pk.name || pk.slug) : pk;
+          if (strip(pname) === current) return strip(sj.name || sj.slug);
+        }
+      }
+      // Final fallback: a terminal / off-chain node (e.g. an adversarial control
+      // that refutes rather than leads-to) has no successor in the leads-to chain.
+      // Rather than dead-end the "Next study →" button, follow the investigation's
+      // study order so it keeps advancing through every study. Null only on the
+      // genuinely last study.
+      var order = studies.map(function (s) { return strip((s || {}).name || (s || {}).slug); })
+                         .filter(function (n) { return n; });
+      var idx = order.indexOf(current);
+      if (idx !== -1 && idx + 1 < order.length) return order[idx + 1];
+      return null;
+    } catch (e) { return null; }
+  }
+  window._nextStudySlug = _nextStudySlug;
+
+  function _wsOpenStudyTab(slug, tab, ev) {
     var st = window._wsStudyTabs;
-    if (st.openTabs.indexOf(slug) === -1) st.openTabs.push(slug);
-    st.active = slug;
-    _wsRenderStudyTabs();
+    st.active = slug;                       // single open study — replaces any prior
+    _wsHighlightActiveDagNode(slug);        // mark the open node in the graph
+    // Opening a study collapses the investigation overview by default (it reopens
+    // via the header toggle, and re-opens automatically on return to the overview).
+    // Fully collapses (not just scrolled out of view) — click the toggle to show.
+    try { localStorage.setItem('inv-overview-collapsed', '1'); } catch (e) { /* ignore */ }
+    if (typeof _applyInvOverviewState === 'function') _applyInvOverviewState();
+    // The study opens INLINE below the investigation graph (the original behavior),
+    // with the graph↔study resize bar between them so the graph pane can be resized.
+    // The investigation carries its slim title bar and can be dragged to a side
+    // window manually; opening a study no longer forces that.
+    _renderGraphBarNav();
     var panel = document.getElementById('ws-study-panel');
     var frame = document.getElementById('ws-study-frame');
     if (panel) panel.style.display = '';
     if (frame) {
       var href = _studyHref(slug);
       if (tab) href += (href.indexOf('?') >= 0 ? '&' : '?') + 'tab=' + encodeURIComponent(tab);
+      if (ev) href += (href.indexOf('?') >= 0 ? '&' : '?') + 'ev=' + encodeURIComponent(ev);
       frame.src = href;
     }
-    // Keep the investigation context (overview + knowledge graph) EXPANDED above
-    // the study instead of collapsing it to the slim bar, and grow the study
-    // porthole to its content height, so the whole workspace is one continuous
-    // scroll: land on the study, scroll up into the graph and past it to the
-    // overview (user request).
+    // Remember the tab we opened on, so the next prev/next step keeps it (the
+    // iframe also re-asserts this via postMessage once it finishes loading).
+    window._wsStudyTabs = window._wsStudyTabs || {};
+    window._wsStudyTabs.tab = tab || 'overview';
+    // Shrink the graph pane (via _aigStudyActive in the height block) so the
+    // study card below rises up, and then bring the study panel clearly into
+    // view: docked at the very bottom it was easy to miss ("I didn't know it
+    // was showing"). scroll-margin-top on #ws-study-panel leaves a strip of the
+    // graph above so you can still scroll up into it; a brief flash cues the
+    // change. _embedLandingUntil shields the smooth scroll from the fit
+    // observer's height:0 measure + scroll-restore (would otherwise snap back).
     _setInvestigationContextCollapsed(false);
-    // Open a landing window BEFORE sizing: while active, content-driven refits
-    // skip their scroll-restore so they can't cancel the scroll-to-study below.
-    var _HOLD_MS = 1800;
-    window._embedLandingUntil = Date.now() + _HOLD_MS;
-    if (typeof _fitEmbedToContent === 'function') _fitEmbedToContent(frame, 560);
+    _aigStudyActive = true;
+    try { _applyAigZoom(); _aigAutoFillInline(); } catch (e) { /* ignore */ }
+    if (typeof _fitEmbedToContent === 'function') _fitEmbedToContent(frame);
     else if (typeof _fitEmbedToViewport === 'function') _fitEmbedToViewport(frame, panel, 560);
-    // Land on the study AND actively HOLD it there. A one-shot smooth scroll
-    // wasn't enough: the investigation graph / About block re-renders (and the
-    // iframe refits) AFTER the scroll, springing the view back up to the top.
-    // So for a short window we re-land whenever the study gets pushed back down
-    // the page — releasing immediately on the first genuine user scroll so the
-    // user can freely scroll up into the graph.
-    if (panel && panel.scrollIntoView) {
-      var _released = false, _lastAssert = 0, _holdUntil = Date.now() + _HOLD_MS;
-      var _release = function () { _released = true; };
-      window.addEventListener('wheel', _release, { passive: true, once: true });
-      window.addEventListener('touchmove', _release, { passive: true, once: true });
-      window.addEventListener('keydown', function (e) {
-        if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].indexOf(e.key) !== -1) _release();
-      }, { once: true });
-      var _tick = function () {
-        if (_released || !panel.isConnected) return;
-        var now = Date.now();
-        // panel.top well below the viewport top ⇒ the view sprang back up to the
-        // graph; re-land (throttled so smooth animations don't stack).
-        if (panel.getBoundingClientRect().top > 96 && now - _lastAssert > 240) {
-          _lastAssert = now;
-          try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
+    if (panel) {
+      // Reveal the study panel ONLY when it's crammed near the very bottom
+      // (mostly off-screen). If it's already reasonably visible — which includes
+      // stepping between studies, where the panel's position doesn't change — do
+      // NOT scroll: leave the view exactly where it is. The iframe sizes async,
+      // so wait until the panel has real height before judging its position.
+      if (panel._bringT) clearTimeout(panel._bringT);
+      var _maybeReveal = function () {
+        var r = panel.getBoundingClientRect();
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        // Already visible enough (top in the upper ~80% of the viewport)? Leave it.
+        if (!vh || r.top <= vh * 0.80) return;
+        // It's at the very bottom — pop it up just enough to reveal a good chunk,
+        // not all the way to the top.
+        var delta = Math.round(r.top - vh * 0.45);
+        if (delta < 24) return;
+        var sc = panel.parentElement;
+        while (sc) {
+          var oy = getComputedStyle(sc).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight - sc.clientHeight > 1) break;
+          sc = sc.parentElement;
         }
-        if (now < _holdUntil) requestAnimationFrame(_tick);
-        else {
-          window.removeEventListener('wheel', _release);
-          window.removeEventListener('touchmove', _release);
-        }
+        window._embedLandingUntil = Date.now() + 700;   // shield from the fit observer's scroll-restore
+        if (sc) { try { sc.scrollBy({ top: delta, behavior: 'smooth' }); } catch (e) { sc.scrollTop += delta; } }
+        else { try { window.scrollBy({ top: delta, behavior: 'smooth' }); } catch (e) { window.scrollBy(0, delta); } }
       };
-      var _landed = false;
-      var _land = function () {
-        if (_landed || !panel.isConnected) return;
-        _landed = true;
-        try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {}
-        requestAnimationFrame(_tick);   // start the hold once we've landed
+      var _whenSized = function (left) {
+        if (panel.getBoundingClientRect().height > 120) { _maybeReveal(); }
+        else if (left > 0) panel._bringT = setTimeout(function () { _whenSized(left - 1); }, 160);
       };
-      if (frame) frame.addEventListener('load', function () { setTimeout(_land, 80); }, { once: true });
-      setTimeout(_land, 600);   // fallback if load already fired or never fires
-      // After the hold window, one final content-fit (suppressed during it) so
-      // the porthole ends at its true height, preserving the landed position.
-      if (frame) setTimeout(function () { if (frame._refit) frame._refit(); }, _HOLD_MS + 150);
+      panel._bringT = setTimeout(function () { _whenSized(44); }, 80);
+      panel.classList.remove('ws-study-panel-flash');
+      void panel.offsetWidth;                 // restart the flash animation
+      panel.classList.add('ws-study-panel-flash');
+      if (panel._flashT) clearTimeout(panel._flashT);
+      panel._flashT = setTimeout(function () { panel.classList.remove('ws-study-panel-flash'); }, 1500);
     }
   }
   window._wsOpenStudyTab = _wsOpenStudyTab;
-
-  function _wsCloseStudyTab(slug) {
-    var st = window._wsStudyTabs;
-    var wasActive = (st.active === slug);
-    var i = st.openTabs.indexOf(slug);
-    if (i !== -1) st.openTabs.splice(i, 1);
-    if (wasActive) st.active = st.openTabs[Math.max(0, i - 1)] || st.openTabs[0] || null;
-    _wsRenderStudyTabs();
-    if (!wasActive) return;                      // background tab closed -> porthole untouched
-    if (st.active) {
-      _wsOpenStudyTab(st.active);                // re-focus nearest remaining tab
-    } else {
-      var panel = document.getElementById('ws-study-panel');
-      if (panel) panel.style.display = 'none';
-      _setInvestigationContextCollapsed(false);  // last tab closed -> graph-only
-    }
-  }
-  window._wsCloseStudyTab = _wsCloseStudyTab;
 
   // Task 5: render an investigation's graph + objective into an arbitrary mount
   // (the workspace #ws-context). Reuses the v3 detail renderer verbatim by
@@ -8808,10 +10783,55 @@
       if (back) back.style.display = 'none';
       var titleEl = document.getElementById('investigation-detail-title');
       if (titleEl && titleEl.parentNode) titleEl.parentNode.style.display = 'none';
+      // Graph-prominent inline view: the investigation prose starts collapsed
+      // behind the "▸ Investigation overview" toggle (default), so the graph is
+      // top-aligned right after the title + toggle.
+      _applyInvOverviewState();
     }
     if (typeof _openInvestigationDetail === 'function') _openInvestigationDetail(name);
+    _renderStudyCompletenessBanner(name, mountEl);
   }
   window._renderInvestigationDetailInto = _renderInvestigationDetailInto;
+
+  // Study-completeness gate banner (published read-only bundle only). publish.py
+  // bakes api/study-completeness/<inv>.json listing studies that LOOK done but are
+  // inconsistent (claims done with no runs; completed but verdict pending; declares
+  // a composite that doesn't resolve). A loud, non-blocking strip at the top of the
+  // investigation page so a reviewer doesn't read it as complete. Removed when the
+  // investigation is clean or in live mode (DataSource returns null).
+  function _renderStudyCompletenessBanner(name, mountEl) {
+    var host = mountEl || document.getElementById('ws-context') || document.body;
+    var existing = document.getElementById('inv-completeness-banner');
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    if (!(window.DataSource && window.DataSource.loadStudyCompleteness)) return;
+    window.DataSource.loadStudyCompleteness(name).then(function (d) {
+      if (window._currentIset && window._currentIset !== name) return;  // stale
+      var items = (d && d.findings) || [];
+      if (!items.length) return;
+      // One line per flagged study (deduped), with the plain-English reason.
+      var _label = {
+        status_claims_done_no_runs_recorded: 'claims done but records no runs',
+        completed_but_verdict_pending: 'marked complete but its verdict is still pending',
+        declared_composite_unresolved: 'declares a model composite that does not resolve'
+      };
+      var rows = items.map(function (f) {
+        return '<li><strong>' + _esc(f.study || '?') + '</strong> — ' +
+          _esc(_label[f.check] || f.check || 'incomplete') + '</li>';
+      }).join('');
+      var banner = document.createElement('div');
+      banner.id = 'inv-completeness-banner';
+      banner.setAttribute('role', 'status');
+      banner.style.cssText = 'margin:0 0 10px;padding:9px 12px;border:1px solid #f59e0b;' +
+        'border-left-width:4px;border-radius:6px;background:#fffbeb;color:#92400e;' +
+        'font-size:0.9em;line-height:1.4';
+      banner.innerHTML =
+        '<div style="font-weight:700;margin-bottom:3px">⚠ ' + items.length +
+          ' stud' + (items.length === 1 ? 'y looks' : 'ies look') + ' done but need attention</div>' +
+        '<ul style="margin:2px 0 0;padding-left:18px">' + rows + '</ul>';
+      host.insertBefore(banner, host.firstChild);
+    }).catch(function () { /* best-effort; no banner on failure */ });
+  }
+  window._renderStudyCompletenessBanner = _renderStudyCompletenessBanner;
 
   // Report / Notebook actions in the workspace header (#ws-actions), moved off
   // the detail-view header (hidden by _renderInvestigationDetailInto).
@@ -8821,28 +10841,73 @@
     var isSnapshot = (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
     var name = window._wsInvestigation || window._currentIset || '';
     // Match the investigation CARD's ↓ actions (↓ report / ↓ notebook / ↓ figures)
-    // instead of the old emoji buttons. ↓ figures is injected async, only when the
-    // investigation actually has figures (same n_figures gate as the card).
+    // instead of the old emoji buttons. ↓ figures ALWAYS shows here (so the
+    // affordance is discoverable) but starts DISABLED/greyed; the async summary
+    // upgrades it to an active download when the investigation actually has
+    // figures (same n_figures signal as the card).
+    // Single "↓ Export ▾" dropdown consolidating report / notebook / figures
+    // (was three separate buttons). The figures item starts disabled and is
+    // upgraded async below when the investigation actually has figures.
+    //
+    // That async upgrade is snapshot-aware: DataSource.loadIsetList() maps to the
+    // baked /api/investigation-summaries.json in a published bundle. The `_api()`
+    // adapter only prefixes the base path (never appends `.json`), so it 404s in a
+    // snapshot — leaving the ↓ figures button greyed even when figures.zip is
+    // baked. DataSource is always present in a published bundle.
+    var _mi = 'class="btn-mini" role="menuitem" style="display:block;width:100%;text-align:left;border:none;background:transparent"';
+    // Section header inside the menu (groups the Open / Download choices per artifact).
+    var _sec = function (t) {
+      return '<div style="padding:6px 8px 2px;font-size:0.72em;font-weight:700;text-transform:uppercase;' +
+        'letter-spacing:0.04em;color:#94a3b8">' + t + '</div>';
+    };
+    // Figures: Open (gallery) + Download (zip). Starts disabled; upgraded async
+    // below when the investigation actually has figures.
+    var _figuresMenuItem =
+      '<span id="ws-actions-figures">' +
+        '<button class="btn-mini" role="menuitem" disabled ' +
+          'title="No figures yet — run this investigation\'s studies to generate them" ' +
+          'style="display:block;width:100%;text-align:left;border:none;background:transparent;opacity:0.5;cursor:not-allowed">No figures yet</button>' +
+      '</span>';
+    var _exportDd =
+      '<span class="inv-report-wrap" style="position:relative;display:inline-flex">' +
+        '<button class="btn-mini" id="inv-report-btn" aria-haspopup="true" ' +
+          'aria-label="Shortcuts" title="Shortcuts — open in the browser or download (report, notebook, figures)" onclick="_toggleInvReportMenu(event)">Shortcuts ▾</button>' +
+        '<div id="inv-report-menu" role="menu" style="display:none;position:absolute;right:0;left:auto;top:100%;margin-top:4px;' +
+          'background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.14);z-index:70;min-width:190px;padding:4px">' +
+          _sec('Report') +
+          '<button ' + _mi + ' onclick="_closeInvReportMenu();window._vivReportOpen(event)">Open in browser</button>' +
+          '<button ' + _mi + ' onclick="_closeInvReportMenu();_downloadInvestigationReport(null,\'html\')">Download HTML</button>' +
+          '<button ' + _mi + ' onclick="_closeInvReportMenu();_downloadInvestigationReport(null,\'pdf\')">Download PDF</button>' +
+          _sec('Notebook') +
+          '<button ' + _mi + ' onclick="_closeInvReportMenu();window._vivNotebookOpen(event)">Open in browser</button>' +
+          '<button ' + _mi + ' onclick="_closeInvReportMenu();_downloadInvestigationNotebook()">Download .ipynb</button>' +
+          _sec('Figures') +
+          _figuresMenuItem +
+        '</div>' +
+      '</span> ';
     actions.innerHTML =
-      '<button class="btn-mini" onclick="_downloadInvestigationReport()" ' +
-        'title="Download the shareable HTML report">↓ report</button> ' +
-      '<button class="btn-mini" onclick="_downloadInvestigationNotebook()" ' +
-        'title="Download a self-contained Jupyter notebook">↓ notebook</button>' +
-      '<span id="ws-actions-figures"></span>' +
+      _exportDd +
       (isSnapshot ? '' :
       ' <button class="btn-mini" onclick="_rerunInvestigation()" ' +
-        'title="Re-run every member study\'s CURRENT baseline spec (re-derives from each study\'s study.yaml)">▶ Run current spec</button>');
+        'aria-label="Run current spec" ' +
+        'title="Run current spec — re-run every member study\'s CURRENT baseline (re-derives from each study.yaml)"><span aria-hidden="true">▶</span> Run</button>');
     if (name) {
-      fetch(_api('/api/investigation-summaries'), {headers: {Accept: 'application/json'}})
-        .then(function (r) { return r.json(); })
+      (window.DataSource
+        ? window.DataSource.loadIsetList()
+        : fetch('/api/investigation-summaries', {headers: {Accept: 'application/json'}})
+            .then(function (r) { return r.json(); }))
         .then(function (j) {
           var me = ((j && j.investigations) || []).filter(function (i) { return i.name === name; })[0];
           var host = document.getElementById('ws-actions-figures');
           if (me && me.n_figures && host) {
-            host.innerHTML = ' <button class="btn-mini" ' +
-              'onclick="window._vivFiguresFromCard(event,\'' + _esc(name) + '\')" ' +
-              'title="Download all figures (studies figures + post-study composites) as a zip">↓ figures</button>';
+            var _row = 'class="btn-mini" role="menuitem" style="display:block;width:100%;text-align:left;border:none;background:transparent"';
+            host.innerHTML =
+              '<button ' + _row + ' onclick="_closeInvReportMenu();window._vivFiguresOpen(event,\'' + _esc(name) + '\')" ' +
+                'title="See all figures in a new browser tab">Open in browser</button>' +
+              '<button ' + _row + ' onclick="_closeInvReportMenu();window._vivFiguresFromCard(event,\'' + _esc(name) + '\')" ' +
+                'title="Download all figures (studies figures + post-study composites) as a zip">Download (zip)</button>';
           }
+          // else: leave the disabled/greyed "No figures yet" in place.
         }).catch(function () {});
     }
   }
@@ -8854,16 +10919,56 @@
   function _showInvestigationWorkspace(name) {
     if (!name) return;
     window._wsInvestigation = name;
+    // Entering an investigation workspace IS the canonical "current
+    // investigation" context switch (the same role _openInvestigationDetail
+    // played in the older detail view), so publish the slug the rest of the SPA
+    // keys off — the Discovery-cycle panel, the argument graph, inline-edit, and
+    // sim scoping all read window._currentIsetSlug. Without this, opening an
+    // investigation here left the slug empty and the cycle panel reported "No
+    // investigation open in the workbench." Re-sync the left-rail Studies groups
+    // when it changes, matching _openInvestigationDetail.
+    if (window._currentIsetSlug !== name) {
+      window._currentIsetSlug = name;
+      if (typeof window._renderRailInvestigationGroups === 'function') {
+        try { window._renderRailInvestigationGroups(); } catch (_) { /* ignore */ }
+      }
+    }
     _showWorkspace();
     var title = document.getElementById('ws-title');
-    if (title) title.textContent = 'Investigation: ' + name;
+    if (title) {
+      // Show the investigation's display title (fall back to the slug when
+      // there's no title). Routing/API still keys off `name` (the slug).
+      var _iset = (window._isetIndex || []).find(function (i) { return i.name === name; });
+      var _label = (_iset && _iset.title) || name;
+      title.textContent = _label; title.title = _label;
+    }
+    var kicker = document.getElementById('ws-title-kicker');
+    if (kicker) kicker.textContent = 'Investigation';
     var status = document.getElementById('ws-status');
     if (status) { status.textContent = ''; status.className = ''; }
+    // Entering an investigation (no study yet): show the overview OPEN at the top,
+    // the graph inline below it (scroll down). Study-open collapses the overview.
+    try { localStorage.setItem('inv-overview-collapsed', '0'); } catch (e) { /* ignore */ }
     // Always the graph + objective detail — NOT the legacy "Study:<inv>" icon view.
     var ctx = document.getElementById('ws-context');
     if (ctx) _renderInvestigationDetailInto(name, ctx);
     _wsResetStudyTabs(name);   // graph expanded, no study open
     _wsSetInvestigationActions();   // Report/Notebook actions in #ws-actions
+    if (typeof _applyInvOverviewState === 'function') _applyInvOverviewState();
+    // The investigation graph shows by DEFAULT (the standalone collapsed bar was
+    // removed, so a stale collapsed state would otherwise leave it invisible with
+    // no affordance). Expand it on open; the header "Graph" button toggles it.
+    if (typeof _aigExpandInline === 'function') {
+      var _fsG = document.getElementById('investigation-dag-fs');
+      if (_fsG && _fsG.classList.contains('aig-collapsed')) _aigExpandInline();
+    }
+    // Sync the header "Graph" button caret after the graph has had a chance to
+    // render + auto-fill (its height, hence "shown", is set asynchronously).
+    if (typeof _aigSyncGraphToggle === 'function') {
+      _aigSyncGraphToggle();
+      setTimeout(_aigSyncGraphToggle, 400);
+      setTimeout(_aigSyncGraphToggle, 1200);
+    }
   }
   window._showInvestigationWorkspace = _showInvestigationWorkspace;
 
@@ -8879,8 +10984,11 @@
   window._openAuditReport = _openAuditReport;
 
   // mode: 'investigation' | 'study' (explicit from the header cluster); falls
-  // back to the active browse tab when omitted.
-  function _openBrowseCreate(mode) {
+  // back to the active browse tab when omitted. presetInv (study mode only):
+  // slug of the investigation to pre-select in the dropdown, so "+ Add a study"
+  // from an investigation's own empty state lands on that investigation instead
+  // of defaulting to the first in the list (issue #1618, §1).
+  function _openBrowseCreate(mode, presetInv) {
     var isStudy = mode ? (mode === 'study') : (window._isetBrowseTab === 'studies');
     window._browseCreateMode = isStudy ? 'study' : 'investigation';
     document.getElementById('browse-create-title').textContent = isStudy ? 'New study' : 'New investigation';
@@ -8889,14 +10997,17 @@
       ? 'Describe the study — the question you want to answer'
       : 'Describe the investigation — the question you want to answer';
     document.getElementById('browse-create-inv-row').style.display = isStudy ? '' : 'none';
+    var sel = document.getElementById('browse-create-inv');
     if (isStudy) {
-      var sel = document.getElementById('browse-create-inv');
       sel.innerHTML = (window._isetIndex || []).map(function (i) {
         return '<option value="' + _esc(i.name) + '">' + _esc(i.title || i.name) + '</option>';
       }).join('');
     }
     var form = document.getElementById('form-browse-create');
     form.reset();
+    // Apply the preset AFTER form.reset() (reset would otherwise snap the
+    // select back to its first option).
+    if (isStudy && presetInv && sel) sel.value = presetInv;
     var nameInput = form.querySelector('[name=name]');
     if (nameInput) nameInput._touched = false;
     form.querySelector('.form-error').textContent = '';
@@ -8920,7 +11031,7 @@
     var errEl = form.querySelector('.form-error');
     if (!name) { errEl.textContent = 'Name required.'; return; }
     var post = function (url, body) {
-      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      return apiFetch('POST', url, body)
         .then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); });
     };
     if (window._browseCreateMode === 'investigation') {
@@ -8930,6 +11041,10 @@
           closeModal('modal-browse-create');
           window._investigationsLoaded = false;
           if (typeof _loadInvestigations === 'function') _loadInvestigations();
+          // Also refresh the iset index (bug 2): _loadInvestigations only
+          // reloads the flat study list, leaving the Studies panel / rail /
+          // dropdown showing stale data until a full reload.
+          if (typeof _loadInvestigationSets === 'function') _loadInvestigationSets();
           if (typeof _vivOpenInvestigationFromRail === 'function') _vivOpenInvestigationFromRail(name);
         });
     } else {
@@ -8938,31 +11053,28 @@
         .then(function (p) {
           if (!p[0]) { errEl.textContent = p[1].error || 'Create failed.'; return; }
           var created = (p[1] && p[1].name) || name;
-          // Seed the question on the scaffolded study (best-effort).
-          post('/api/study-narrative-set', { study: created, path: 'purpose.question', value: prompt })
-            .catch(function () {}).then(function () {
-              closeModal('modal-browse-create');
-              window._investigationsLoaded = false;
-              if (typeof _loadInvestigations === 'function') _loadInvestigations();
-              _openStudyEmbeddedNewTab(created);
-            });
+          // The question is now persisted server-side by study-create (issue
+          // #1618, bug 1) — it writes a live top-level `question:` on the
+          // scaffold. The old best-effort PATCH to `purpose.question` wrote the
+          // wrong (non-canonical, non-allowlisted) path and silently failed.
+          closeModal('modal-browse-create');
+          window._investigationsLoaded = false;
+          if (typeof _loadInvestigations === 'function') _loadInvestigations();
+          // Refresh the iset index too so the parent investigation's study
+          // count + Studies panel reflect the new study immediately, instead of
+          // "0 · No studies" until reload (issue #1618, bug 2).
+          if (typeof _loadInvestigationSets === 'function') _loadInvestigationSets();
+          _openStudyEmbeddedNewTab(created);
         });
     }
   }
   window._submitBrowseCreate = _submitBrowseCreate;
 
   // Status dot vocab shared by the study cards + breakdowns.
-  var _STUDY_DOT = {
-    complete: ['#16a34a', 'done'], ran: ['#16a34a', 'done'],
-    running: ['#2563eb', 'running'], in_progress: ['#d97706', 'in progress'],
-    failed: ['#dc2626', 'failed'], planning: ['#94a3b8', 'planned'],
-    planned: ['#94a3b8', 'planned'],
-  };
-  function _studyDotMeta(st) { return _STUDY_DOT[st] || _STUDY_DOT.planned; }
 
   function _studyBrowseCardHtml(s, full) {
     var status = s.effective_status || s.status || 'planned';
-    var m = _studyDotMeta(status);
+    var m = _studyStatusMeta(s);  // unified status source (see _studyStatusMeta)
     var inv = _investigationForStudy(s.name);
     var q = s.question || s.objective || '';
     var qText = String(q).split('\n')[0];
@@ -8981,7 +11093,7 @@
       '<div style="display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;margin-bottom:6px;">' +
         '<strong style="font-size:1.02em;flex:1 1 100%">' + _esc(s.title || s.name) + '</strong>' +
         '<span style="font-size:0.72em;border-radius:9999px;padding:1px 9px;white-space:nowrap;' +
-          'background:' + m[0] + '22;color:' + m[0] + ';border:1px solid ' + m[0] + '55">' + _esc(m[1]) + '</span>' +
+          'background:' + m.color + '22;color:' + m.color + ';border:1px solid ' + m.color + '55">' + _esc(m.label) + '</span>' +
         _originBadge(s.origin_repo) +
       '</div>' +
       (inv ? '<div style="font-size:0.78em;color:#94a3b8;margin:0 0 6px"><span style="color:#cbd5e1">▪</span> ' + _esc(inv) + '</div>' : '') +
@@ -9043,7 +11155,7 @@
   // Investigation title for a slug (Studies table's Investigation column).
   function _isetTitleForSlug(inv) {
     if (!inv) return 'Ungrouped';
-    var it = (window._isetIndex || []).find(function (i) { return i.name === inv; });
+    var it = _isetByName()[inv];   // O(1)
     return (it && (it.title || it.name)) || inv;
   }
   function _fmtStudyDate(iso) {
@@ -9088,7 +11200,7 @@
       var inv = _investigationForStudy(s.name) || '';
       var invTitle = _isetTitleForSlug(inv);
       var status = s.effective_status || s.status || 'planned';
-      var m = _studyDotMeta(status);
+      var m = _studyStatusMeta(s);  // unified status source (see _studyStatusMeta)
       var runs = runsOf(s);
       var rowText = (String(s.title || s.name) + ' ' + inv + ' ' + invTitle + ' ' + status + ' ' + (s.phase || '')).toLowerCase();
       return '<tr data-row-text="' + _esc(rowText) + '" onclick="_openStudyEmbeddedNewTab(\'' + _esc(s.name) + '\')" ' +
@@ -9096,7 +11208,7 @@
         'onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'\'">' +
         '<td style="padding:7px 10px;font-weight:600;color:#1e293b">' + _esc(s.title || s.name) + '</td>' +
         '<td style="padding:7px 10px;color:#64748b">' + _esc(invTitle) + '</td>' +
-        '<td style="padding:7px 10px;white-space:nowrap"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + m[0] + ';margin-right:5px"></span>' + _esc(m[1]) + '</td>' +
+        '<td style="padding:7px 10px;white-space:nowrap"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + m.color + ';margin-right:5px"></span>' + _esc(m.label) + '</td>' +
         '<td style="padding:7px 10px;color:#64748b">' + _esc(s.phase || '—') + '</td>' +
         '<td style="padding:7px 10px;text-align:right;color:' + (runs ? '#1e293b' : '#cbd5e1') + '">' + runs + '</td>' +
         '<td style="padding:7px 10px;color:#64748b;white-space:nowrap">' + _fmtStudyDate(s.last_run) + '</td>' +
@@ -9134,47 +11246,269 @@
       mountEl.innerHTML = '<p class="empty-state">No investigations declared. Author one at <code>investigations/&lt;name&gt;/investigation.yaml</code>.</p>';
       return;
     }
-    var th = [['Name', 'left'], ['Status', 'left'], ['Studies', 'right'], ['Question', 'left'], ['Links', 'left']]
-      .map(function (c) {
+    window._invTableIndex = {};
+    var _invSavedW = (window._invColWidths ? window._invColWidths() : {});
+    var _invDefW = { 0: '300px', 1: '140px', 2: '82px', 4: '130px' }; // col 3 (Question) flexes
+    var _invCols = '';
+    for (var _ci = 0; _ci < 5; _ci++) {
+      var _cw = _invSavedW[_ci] ? (_invSavedW[_ci] + 'px') : (_invDefW[_ci] || '');
+      _invCols += '<col' + (_cw ? ' style="width:' + _cw + '"' : '') + '>';
+    }
+    var th = [['Name', 'left'], ['Status', 'left'], ['Studies', 'right'], ['Question', 'left'], ['Shortcuts', 'left']]
+      .map(function (c, i) {
+        var resizer = (i < 4)
+          ? '<span class="inv-col-resizer" data-col="' + i + '" title="Drag to resize column" ' +
+            'style="position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:3"></span>'
+          : '';
         return '<th style="text-align:' + c[1] + ';position:sticky;top:0;background:#f8fafc;padding:7px 10px;' +
           'font-size:0.78em;text-transform:uppercase;letter-spacing:0.03em;color:#475569;' +
-          'border-bottom:1px solid #e5e7eb;white-space:nowrap">' + c[0] + '</th>';
+          'border-bottom:1px solid #e5e7eb;white-space:nowrap">' + c[0] + resizer + '</th>';
       }).join('');
     var rows = items.map(function (iset) {
-      var closed = (iset.status === 'archived' || iset.status === 'closed');
+      window._invTableIndex[iset.name] = iset;
+      var closed = (iset.status === 'archived' || iset.status === 'closed' || iset.closed === true);
+      var derivedClosed = closed && iset.closure_source === 'derived';
+      var archived = iset.status === 'archived';
       var effStatus = iset.effective_status || iset.status || 'planning';
       var meta = _ISET_TABLE_STATUS_META[effStatus] || {label: effStatus, bg:'#f1f5f9', fg:'#475569', bd:'#cbd5e1'};
       var pillBase = 'font-size:0.72em;border-radius:9999px;padding:1px 9px;white-space:nowrap;';
-      var statusPill = closed
-        ? '<span class="status-pill" style="' + pillBase + 'background:#e5e7eb;color:#4b5563;border:1px solid #d1d5db">Closed</span>'
-        : '<span class="status-pill" style="' + pillBase + 'background:' + meta.bg + ';color:' + meta.fg + ';border:1px solid ' + meta.bd + '">' + _esc(meta.label) + '</span>';
+      // A CLOSED investigation (authored or engine-derived) is a COMPLETED RESULT —
+      // green ✓, full opacity, never dimmed. Only ARCHIVED (deliberately retired) is muted.
+      var accomplished = closed && !archived;
+      var statusPill = accomplished
+        ? '<span class="status-pill" style="' + pillBase + 'background:#dcfce7;color:#166534;border:1px solid #86efac;font-weight:600" title="' +
+          (iset.closure_source === 'derived'
+            ? 'Closed by the discovery engine: acceptance criteria met by graded tests.'
+            : 'Completed and closed — a finished result.') + '">Closed ✓</span>'
+        : archived
+          ? '<span class="status-pill" style="' + pillBase + 'background:#eef2f7;color:#475569;border:1px solid #cbd5e1" title="Archived by the author — retired, not an active line of work.">Archived</span>'
+          : '<span class="status-pill" style="' + pillBase + 'background:' + meta.bg + ';color:' + meta.fg + ';border:1px solid ' + meta.bd + '">' + _esc(meta.label) + '</span>';
       var q = iset.question ? String(iset.question).split('\n')[0].slice(0, 140) : '';
       var rowText = (String(iset.title || iset.name) + ' ' + effStatus + ' ' + q).toLowerCase();
       return '<tr data-row-text="' + _esc(rowText) + '" onclick="_showInvestigationWorkspace(\'' + _esc(iset.name) + '\')" ' +
-        'style="cursor:pointer;border-bottom:1px solid #f1f5f9' + (closed ? ';opacity:0.6' : '') + '" ' +
+        'style="cursor:pointer;border-bottom:1px solid #f1f5f9' + (archived ? ';opacity:0.72' : '') + '" ' +
         'onmouseover="this.style.background=\'#f8fafc\'" onmouseout="this.style.background=\'\'">' +
-        '<td style="padding:7px 10px;font-weight:600;color:#1e293b">' + _esc(iset.title || iset.name) + '</td>' +
-        '<td style="padding:7px 10px;white-space:nowrap">' + statusPill + '</td>' +
-        '<td style="padding:7px 10px;text-align:right;color:' + (iset.n_studies ? '#1e293b' : '#cbd5e1') + '">' + (iset.n_studies || 0) + '</td>' +
-        '<td style="padding:7px 10px;color:#64748b">' + (q ? _esc(q) : '<span style="color:#cbd5e1">—</span>') + '</td>' +
+        '<td title="' + _esc(iset.title || iset.name) + '" style="padding:7px 10px;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _esc(iset.title || iset.name) + '</td>' +
+        '<td style="padding:7px 10px;white-space:nowrap">' +
+          '<span onclick="window._invShowStatusExplain(event,\'' + _esc(iset.name) + '\')" style="cursor:pointer" title="Why this status? — click to explain">' + statusPill + '</span>' +
+        '</td>' +
+        '<td style="padding:7px 10px;text-align:right">' +
+          (iset.n_studies
+            ? '<span onclick="window._invShowStudies(event,\'' + _esc(iset.name) + '\')" title="List the studies" style="cursor:pointer;color:#1e293b;border-bottom:1px dotted #94a3b8">' + iset.n_studies + '</span>'
+            : '<span style="color:#cbd5e1">0</span>') +
+        '</td>' +
+        '<td title="' + _esc(String(iset.question || '').split('\n')[0]) + '" style="padding:7px 10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (q ? _esc(q) : '<span style="color:#cbd5e1">—</span>') + '</td>' +
         '<td style="padding:7px 10px;white-space:nowrap;font-size:0.85em">' +
-          '<a href="#" title="Download the rendered HTML report for this investigation" ' +
-            'onclick="window._vivReportFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none;margin-right:10px">↓ report</a>' +
-          '<a href="#" title="Download the runnable notebook for this investigation" ' +
-            'onclick="window._vivNotebookFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none">↓ notebook</a>' +
-          (iset.n_figures ? '<a href="#" title="Download all figures for this investigation (studies figures + post-study composites), as a zip" ' +
-            'onclick="window._vivFiguresFromCard(event,\'' + _esc(iset.name) + '\');return false;" ' +
-            'style="color:#3b82f6;text-decoration:none;margin-left:10px">↓ figures</a>' : '') +
+          window._vivInvLinksHtml(iset) +
         '</td>' +
         '</tr>';
     }).join('');
-    mountEl.innerHTML = '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:0.9em;' +
+    mountEl.innerHTML = '<div style="overflow-x:auto"><table class="inv-table" style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:0.9em;' +
       'background:#fff;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">' +
+      '<colgroup>' + _invCols + '</colgroup>' +
       '<thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    var _invTbl = mountEl.querySelector('table.inv-table');
+    if (_invTbl && window._invColResizeInit) window._invColResizeInit(_invTbl);
   }
   window._renderInvestigationTable = _renderInvestigationTable;
+
+  // ── Investigations-table interactions ────────────────────────────────────
+  // Status-badge → explanation, studies-count → numbered list, row delete,
+  // and draggable column widths. The two popovers reuse the guarded
+  // _regInfoPop (closes on outside click / canvas scroll, but NOT when you
+  // scroll inside it). _invTableIndex caches the rendered rows for lookup.
+  window._invTableIndex = window._invTableIndex || {};
+  function _invStatusColor(s) {
+    s = String(s || '').toLowerCase();
+    if (['passed', 'complete', 'completed', 'closed', 'supported', 'accepted', 'decided', 'evaluated'].indexOf(s) >= 0) return '#16a34a';
+    if (s === 'qualified') return '#0d9488';
+    if (['in_progress', 'running', 'analyzing', 'investigating'].indexOf(s) >= 0) return '#ca8a04';
+    if (['failed', 'refuted', 'invalid', 'blocked'].indexOf(s) >= 0) return '#dc2626';
+    if (s === 'parked') return '#7c3aed';
+    if (['planning', 'planned', 'proposed'].indexOf(s) >= 0) return '#64748b';
+    return '#94a3b8';
+  }
+  window._invStatusColor = _invStatusColor;
+  function _invStatusMeaning(s) {
+    var m = {
+      passed: 'Acceptance criteria met — a concluded, supported result.',
+      complete: 'Work finished.', completed: 'Work finished.',
+      closed: 'Completed and closed.',
+      in_progress: 'Active work — studies are running or being evaluated.',
+      running: 'Simulations are running now.',
+      planning: 'Designed, not yet run.', planned: 'Designed, not yet run.',
+      proposed: 'Proposed, not yet designed.',
+      failed: 'A gate or a simulation failed.',
+      blocked: 'Blocked on a prerequisite.',
+      archived: 'Retired — not an active line of work.',
+      parked: 'Deliberately deferred — a future direction.'
+    };
+    return m[String(s || '').toLowerCase()] || '';
+  }
+  window._invShowStatusExplain = function (ev, name) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var it = window._invTableIndex[name]; if (!it) return;
+    var eff = it.effective_status || it.status || '—';
+    var e2 = String(eff).toLowerCase();
+    var color = _invStatusColor(eff);
+    var meta = _ISET_TABLE_STATUS_META[eff];
+    var label = (meta && meta.label) || String(eff).replace(/_/g, ' ');
+    function sec(h) { return '<div style="margin-top:8px;padding-top:6px;border-top:1px solid #eef2f7">' + h + '</div>'; }
+    function row(k, v) {
+      if (v == null || v === '') return '';
+      return '<div style="display:flex;gap:10px;justify-content:space-between;margin-top:3px">' +
+        '<span style="color:#64748b">' + _esc(k) + '</span>' +
+        '<span style="font-family:ui-monospace,monospace;text-align:right">' + _esc(String(v)) + '</span></div>';
+    }
+    // The investigation status AGGREGATES its member studies — derive the breakdown.
+    var iset = _isetByName()[name] || {};
+    var slugs = iset.studies || [];
+    var byName = _studyByName();
+    function bucket(s) {
+      var v = String(s.verdict || '').toLowerCase();
+      var e = String(s.effective_status || s.execution_status || s.gate_status || s.status || '').toLowerCase();
+      if (v === 'refuted' || ['failed', 'invalid', 'blocked'].indexOf(e) >= 0) return 'failed';
+      if (['supported', 'qualified'].indexOf(v) >= 0 || ['passed', 'complete', 'completed', 'closed', 'decided', 'evaluated'].indexOf(e) >= 0) return 'done';
+      if (['running', 'analyzing', 'in_progress', 'investigating'].indexOf(e) >= 0) return 'running';
+      if (['planned', 'planning', 'proposed'].indexOf(e) >= 0 || !e) return 'planned';
+      return 'running';
+    }
+    var bcolor = { done: '#16a34a', running: '#ca8a04', planned: '#64748b', failed: '#dc2626' };
+    var tally = { done: 0, running: 0, planned: 0, failed: 0 }, open = [];
+    slugs.forEach(function (sl) {
+      var s = byName[sl] || { name: sl }, b = bucket(s); tally[b]++;
+      if (b !== 'done') open.push({ title: s.title || s.name || sl, b: b });
+    });
+    var parts = [];
+    ['done', 'running', 'planned', 'failed'].forEach(function (k) { if (tally[k]) parts.push(tally[k] + ' ' + k); });
+    var nstud = slugs.length || it.n_studies || 0;
+    var breakdown = nstud
+      ? '<div style="color:#334155;margin:1px 0"><b style="font-weight:600">' + nstud + ' stud' + (nstud === 1 ? 'y' : 'ies') + '</b>'
+        + (parts.length ? ' — ' + _esc(parts.join(' · ')) : '') + '</div>'
+      : '';
+    // WHY this status, in terms of the derivation.
+    var deriv;
+    if (['closed', 'complete', 'completed', 'passed'].indexOf(e2) >= 0)
+      deriv = 'All studies concluded' + ((it.closure_source === 'derived' || it.gate_status_source === 'derived') ? ' — closed by the discovery engine once acceptance was met.' : '.');
+    else if (['planning', 'planned'].indexOf(e2) >= 0)
+      deriv = 'Designed, not yet run.';
+    else if (tally.failed)
+      deriv = tally.failed + ' stud' + (tally.failed === 1 ? 'y' : 'ies') + ' failed/blocked — status reflects the worst member state.';
+    else if (open.length)
+      deriv = 'Stays "' + _esc(label) + '" until the ' + open.length + ' open stud' + (open.length === 1 ? 'y' : 'ies') + ' conclude.';
+    else deriv = '';
+    var derivLine = deriv ? '<div style="color:#475569;margin:0 0 4px;white-space:normal">' + deriv + '</div>' : '';
+    // The open/not-concluded studies = the concrete root cause of a non-terminal status.
+    var openHtml = open.length
+      ? sec('<span style="color:#64748b">' + (tally.failed ? 'Not concluded' : 'Open studies') + '</span>'
+        + open.slice(0, 10).map(function (o) {
+            return '<div style="display:flex;gap:7px;align-items:center;margin-top:2px;white-space:normal">'
+              + '<span style="flex:none;width:8px;height:8px;border-radius:50%;background:' + bcolor[o.b] + '"></span>'
+              + '<span style="color:#334155">' + _esc(o.title) + '</span>'
+              + '<span style="color:#94a3b8">' + o.b + '</span></div>';
+          }).join('')
+        + (open.length > 10 ? '<div style="color:#94a3b8;margin-top:2px">+' + (open.length - 10) + ' more</div>' : ''))
+      : '';
+    // Engine signals WITH provenance — how the gate/verdict were actually set.
+    var verdict = it.verdict ? (it.verdict + (it.verdict_source ? ' (' + it.verdict_source + ')' : '')) : '';
+    var gate = it.gate_status ? (it.gate_status + (it.gate_status_source ? ' (' + it.gate_status_source + ')' : '')) : '';
+    var signals = row('gate', gate) + row('verdict', verdict)
+      + row('evaluation', it.evaluation_status) + row('simulation', it.simulation_status)
+      + row('confidence', it.confidence) + row('blocked by', it.blocked_by);
+    var phaseLine = (it.phase || it.last_run)
+      ? '<div style="color:#64748b;margin:1px 0">'
+        + (it.phase ? 'phase <b style="color:#334155;font-weight:600">' + _esc(it.phase) + '</b>' : '')
+        + (it.phase && it.last_run ? ' · ' : '')
+        + (it.last_run ? 'last run ' + _esc(String(it.last_run)) : '') + '</div>'
+      : '';
+    var excerpt = it.conclusions_excerpt
+      ? sec('<span style="color:#64748b">Conclusions so far</span>'
+        + '<div style="color:#475569;margin-top:2px;white-space:normal">' + _esc(String(it.conclusions_excerpt).slice(0, 360)) + '</div>')
+      : '';
+    var html = '<div class="reg-infopop-title" style="color:' + color + ';margin-bottom:2px">● ' + _esc(label) + '</div>' +
+      derivLine + breakdown + phaseLine + openHtml +
+      (signals ? sec(signals) : '') + excerpt;
+    window._regInfoPop(ev, html);
+  };
+  window._invCloseStudyPop = function () { var p = document.querySelector('.reg-infopop'); if (p) p.remove(); };
+  window._invShowStudies = function (ev, name) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    var iset = _isetByName()[name] || window._invTableIndex[name] || {};
+    var slugs = iset.studies || [];
+    var byName = _studyByName();
+    var title = iset.title || iset.name || name;
+    var items = slugs.map(function (slug, i) {
+      var s = byName[slug] || { name: slug };
+      var st = s.effective_status || s.verdict || s.execution_status || s.gate_status || s.status || '';
+      var col = _invStatusColor(st);
+      var lbl = _esc(s.title || s.name || slug);
+      return '<li style="margin:2px 0"><a href="#" title="Open study" ' +
+        'onclick="window._invCloseStudyPop();window._openStudyEmbeddedNewTab(\'' + _esc(slug) + '\');return false;" ' +
+        'style="display:flex;gap:7px;align-items:center;text-decoration:none;color:#1e293b;padding:2px 0">' +
+        '<span style="color:#94a3b8;min-width:16px;text-align:right">' + (i + 1) + '.</span>' +
+        '<span style="flex:none;width:8px;height:8px;border-radius:50%;background:' + col + '" title="' + _esc(st || 'status unknown') + '"></span>' +
+        '<span style="white-space:normal">' + lbl + '</span></a></li>';
+    }).join('');
+    var html = '<div class="reg-infopop-title">' + slugs.length + ' stud' + (slugs.length === 1 ? 'y' : 'ies') +
+      ' · ' + _esc(title) + '</div>' +
+      (slugs.length ? '<ul class="reg-infopop-list">' + items + '</ul>'
+        : '<div style="color:#94a3b8">No studies declared.</div>');
+    window._regInfoPop(ev, html);
+  };
+  window._invDelete = function (ev, name, title) {
+    if (ev && ev.stopPropagation) ev.stopPropagation();
+    if (window._closeRowShortcuts) window._closeRowShortcuts();
+    title = title || (window._invTableIndex[name] || {}).title || name;
+    var msg = 'Delete investigation "' + title + '"?\n\nThis removes investigations/' + name +
+      '/ from the workspace and cannot be undone.';
+    var doDelete = function () {
+      apiFetch('POST', '/api/investigation-delete', { name: name })
+        .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error((res.b && res.b.error) || 'request failed');
+          if (window._showToast) window._showToast('Deleted investigation "' + name + '"');
+          if (typeof window._loadInvestigationSets === 'function') window._loadInvestigationSets();
+          else if (typeof window._loadInvestigations === 'function') window._loadInvestigations();
+        })
+        .catch(function (e) {
+          if (window._showToast) window._showToast('Delete failed: ' + e.message); else window.alert('Delete failed: ' + e.message);
+        });
+    };
+    if (window._confirmModal) window._confirmModal(msg).then(function (ok) { if (ok) doDelete(); });
+    else if (window.confirm(msg)) doDelete();
+  };
+  // Column resize: drag the divider at a header's right edge; widths persist in
+  // localStorage (keyed by column index) and are restored on each render.
+  var _INV_COL_LS = 'vivInvColWidths';
+  function _invColWidths() {
+    try { return JSON.parse(localStorage.getItem(_INV_COL_LS) || '{}') || {}; } catch (_) { return {}; }
+  }
+  window._invColWidths = _invColWidths;
+  function _invColResizeInit(table) {
+    if (!table) return;
+    var cols = table.querySelectorAll('colgroup > col');
+    table.querySelectorAll('th .inv-col-resizer').forEach(function (h) {
+      h.addEventListener('mousedown', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        var idx = parseInt(h.getAttribute('data-col'), 10);
+        var col = cols[idx]; if (!col) return;
+        var th = h.closest('th');
+        var startX = ev.clientX, startW = th.getBoundingClientRect().width;
+        document.body.style.cursor = 'col-resize'; document.body.style.userSelect = 'none';
+        function onMove(e) { col.style.width = Math.max(60, startW + (e.clientX - startX)) + 'px'; }
+        function onUp() {
+          document.removeEventListener('mousemove', onMove);
+          document.removeEventListener('mouseup', onUp);
+          document.body.style.cursor = ''; document.body.style.userSelect = '';
+          var w = _invColWidths(); w[idx] = Math.round(parseFloat(col.style.width) || th.getBoundingClientRect().width);
+          try { localStorage.setItem(_INV_COL_LS, JSON.stringify(w)); } catch (_) {}
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      });
+    });
+  }
+  window._invColResizeInit = _invColResizeInit;
 
   // Client-side filter for the Investigations landing list. UNIFIED with the
   // side-rail studies search (same _tokensMatch engine, same AND-first/OR-
@@ -9194,13 +11528,12 @@
     }
     var cards = document.querySelectorAll('#investigations-list .investigation-set-card');
 
-    // iset slug -> member study objects, for study-aware matching.
+    // iset slug -> member study objects, for study-aware matching (O(1) lookups).
+    var byName = _studyByName();
     var studiesByIset = {};
     (window._isetIndex || []).forEach(function(iset) {
       studiesByIset[iset.name] = (iset.studies || [])
-        .map(function(slug) {
-          return (window._investigations || []).find(function(s) { return s.name === slug; });
-        }).filter(Boolean);
+        .map(function(slug) { return byName[slug]; }).filter(Boolean);
     });
 
     function _cardMatches(card, requireAll) {
@@ -9237,17 +11570,21 @@
     if (empty) empty.style.display = anyVisible ? 'none' : '';
   }
   window._filterInvestigations = _filterInvestigations;
+  // Debounced input handler (the filter is show/hide, but still O(cards) per call —
+  // coalesce fast typing). _filterInvestigations stays immediate for programmatic use.
+  var _invFilterTimer = 0;
+  function _filterInvestigationsInput() {
+    if (_invFilterTimer) clearTimeout(_invFilterTimer);
+    _invFilterTimer = setTimeout(function() { _invFilterTimer = 0; _filterInvestigations(); }, 130);
+  }
+  window._filterInvestigationsInput = _filterInvestigationsInput;
 
   // Close/Reopen an investigation: POST the new status, then reload the list.
   // Resilient — never throws; surfaces a brief inline error on the button.
   function _setInvestigationStatus(btn, name, status) {
     var orig = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '…'; }
-    fetch('/api/investigation-set-status', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: name, status: status}),
-    })
+    apiFetch('PATCH', '/api/investigation/' + encodeURIComponent(name), {status: status})
       .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function() {
         if (typeof _loadInvestigationSets === 'function') _loadInvestigationSets();
@@ -9560,17 +11897,94 @@
   // headline; the verdict answers it as a colored status line (not a box); depth
   // (how-to-read / biology / background / glossary) lives in one flat tab strip.
   // Reads the SAME canonical fields as the downloaded report's executive summary.
+  // Plan-progress board: the investigation's cumulative gates (A→E) with a LIVE
+  // status derived server-side (lib/plan_board) from member-study state — a
+  // campaign-level roadmap rendered directly under the brief. Empty when the
+  // investigation declares no plan_gates.
+  function _planBoardHtml(d, opts) {
+    var gates = (d && d.plan_board) || [];
+    if (!gates.length) return '';
+    // Honest status set: executed gates show their real verdict (met/qualified/
+    // refuted), not a cascaded "blocked". passed==met (clean); qualified = met
+    // with caveats; refuted = a tested-and-refuted (off-spine) branch.
+    opts = opts || {};
+    var compact = !!opts.compact;   // slim one-row chips for the "Plan progress" tab
+    var meta = {
+      passed:      { cls: 'passed',    label: 'passed' },
+      met:         { cls: 'passed',    label: 'met' },
+      qualified:   { cls: 'qualified', label: 'qualified' },
+      refuted:     { cls: 'refuted',   label: 'refuted' },
+      in_progress: { cls: 'progress',  label: 'in progress' },
+      blocked:     { cls: 'blocked',   label: 'blocked' },
+      pending:     { cls: 'pending',   label: 'pending' },
+    };
+    var H = ['<section class="inv-plan-board' + (compact ? ' inv-plan-board-compact' : '') + '">'];
+    // The tab label already says "Plan progress" — drop the redundant heading in compact mode.
+    if (!compact) H.push('<h3 class="inv-plan-board-title">Plan progress · cumulative gates</h3>');
+    // Honest at-a-glance tally by outcome — NOT a strict "passed" count (which reads 0
+    // against met/qualified/refuted verdicts and makes an evaluated board look idle).
+    var _tally = {};
+    gates.forEach(function (g) { _tally[g.status] = (_tally[g.status] || 0) + 1; });
+    var _tOrder = ['passed', 'met', 'qualified', 'refuted', 'in_progress', 'blocked', 'pending'];
+    var _tBits = [];
+    _tOrder.forEach(function (s) { if (_tally[s]) _tBits.push(_tally[s] + ' ' + (meta[s] ? meta[s].label : s)); });
+    if (_tBits.length)
+      H.push('<div class="inv-plan-tally" style="font-size:0.82em;color:#64748b;margin:' +
+             (compact ? '0 0 8px' : '2px 0 10px') + '">' + _escInv(_tBits.join(' · ')) + '</div>');
+    H.push('<ol class="inv-plan-gates">');
+    gates.forEach(function (g) {
+      var sm = meta[g.status] || meta.pending;
+      // Off-spine branch (e.g. a tested-and-refuted side-question) — doesn't gate
+      // the spine; marked distinctly so it doesn't read as spine progress.
+      var isBranch = !!(g.off_spine || g.branch);
+      var members = g.member_studies || [];
+      var pending = g.pending_studies || [];
+      var crit = String(g.criterion || '').replace(/\s+/g, ' ').trim();
+      var bits = [];
+      if (members.length) bits.push(members.length + ' stud' + (members.length === 1 ? 'y' : 'ies'));
+      if (pending.length) bits.push(pending.length + ' planned');
+      H.push('<li class="inv-plan-gate inv-gate-' + sm.cls +
+             (g.optional ? ' inv-gate-optional' : '') +
+             (isBranch ? ' inv-gate-branch' : '') +
+             '" title="' + _escInv(crit) + '">');
+      H.push('<div class="inv-gate-head">' +
+               '<span class="inv-gate-id">' + _escInv(String(g.id || '')) + '</span>' +
+               '<span class="inv-gate-name">' + _escInv(g.name || '') + '</span>' +
+               (isBranch ? '<span class="inv-gate-branch-tag">branch</span>' : '') +
+               (g.optional ? '<span class="inv-gate-opt">optional</span>' : '') +
+             '</div>');
+      H.push('<div class="inv-gate-status inv-gate-status-' + sm.cls + '">' + sm.label + '</div>');
+      if (bits.length) H.push('<div class="inv-gate-members">' + _escInv(bits.join(' · ')) + '</div>');
+      H.push('</li>');
+    });
+    H.push('</ol></section>');
+    return H.join('');
+  }
+  window._planBoardHtml = _planBoardHtml;
+
+  // Inline-edit attribute string (consumed by static/inline-edit.js). The value
+  // is the RAW yaml source, not the rendered (markdown / whitespace-collapsed)
+  // text, so a save writes back losslessly.
+  function _ieAttrs(field, value, label, multiline) {
+    return ' data-edit-kind="investigation" data-edit-field="' + _esc(field) + '"' +
+      ' data-edit-value="' + _esc(value || '') + '"' +
+      ' data-edit-label="' + _esc(label) + '"' +
+      (multiline ? ' data-edit-multiline' : '');
+  }
+
   function _renderInvOpening(d) {
     d = d || {};
     var ex = d.executive || {};
     var whatIs  = (ex.what_is_this || '').trim();
     var verdict = (ex.verdict || '').trim();
     var vs      = (ex.verdict_status || 'in-progress').trim();
+    // Run-aware: a derived verdict_status (member roll-up) is marked with '*'.
+    var vsDerived = ex.verdict_status_source === 'derived';
     var oneline = function(t) { return (t || '').replace(/\s+/g, ' ').trim(); };
     var q   = oneline(d.question);
     var hyp = oneline(d.hypothesis);
     var leadProse = (d.lead || d.description || '').trim();
-    var bio       = (d.biological_story || '').trim();
+    var bio       = (d.background || d.biological_story || '').trim();
     var glossary  = Array.isArray(d.glossary) ? d.glossary : [];
     var howto     = d.how_to_read;  // string (prose) or array (tips) — both render.
     var hasHowto  = Array.isArray(howto) ? howto.length : String(howto || '').trim().length;
@@ -9583,8 +11997,9 @@
     }
 
     var key = String(vs).toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    var vsClass = ({ 'passed':'passed','complete':'passed','in-progress':'progress',
-                     'blocked':'blocked','failed':'blocked','planning':'planning' })[key] || 'default';
+    var vsClass = ({ 'passed':'passed','complete':'passed','passing':'passed','in-progress':'progress',
+                     'blocked':'blocked','failed':'blocked','failing':'blocked','planning':'planning' })[key] || 'default';
+    var vsLabel = vs.toUpperCase() + (vsDerived ? '*' : '');
 
     // The question/framing fields run long — keep the headline to the opening
     // sentence (through the first "?" for questions, else the first period) and
@@ -9611,51 +12026,260 @@
     var H = [];
     H.push('<div class="inv-brief inv-vs-' + vsClass + '">');
 
-    // Headline.
-    if (headline) H.push('<h2 class="inv-brief-q">' + _invInline(headline) + '</h2>');
+    // Headline. The chrome header (#ws-title) already shows the investigation
+    // title, so don't repeat it here — only render the brief headline when it's
+    // the driving-question fallback (title-less investigations), never a title dup.
+    if (headline && headline !== d.title) H.push('<h2 class="inv-brief-q">' + _invInline(headline) + '</h2>');
 
-    // Verdict — a colored status line.
-    if (verdict) {
-      H.push('<div class="inv-brief-verdict">' +
-        '<span class="inv-vs-pill">' + _esc(vs.toUpperCase()) + '</span>' +
-        '<span class="inv-brief-verdict-label">Current verdict</span> ' +
-        '<span class="inv-brief-verdict-text">' + _invInline(verdict) + '</span></div>');
+    // Front stays lean — just the headline — so the investigation graph sits high
+    // on the page. The overview, verdict, background (with the question/hypothesis
+    // + evidence folded in), plan and decisions all live behind the tab strip
+    // below; only the short Overview tab shows on load.
+
+    // Canonical section set — a FIXED, ordered list of tabs so every
+    // investigation renders the SAME shape (reproducible across the workspace),
+    // not an ad-hoc union of whatever fields happen to be present. Each section
+    // maps to one canonical investigation.yaml field; a tab appears when its
+    // field is authored, always in this order. Add/remove a section in ONE place
+    // (here). Reader flow: context (Background, incl. Biology) → the answer (Findings) →
+    // argument (Hypothesis & evidence) → aids (How to read, Glossary) → the plan
+    // (Plan progress) → the open calls (Decisions).
+    var _refsMap = d.references_resolved || {};
+    function _invCite(keys) {
+      keys = Array.isArray(keys) ? keys : [];
+      if (!keys.length) return '';
+      return ' ' + keys.map(function(k) {
+        var r = _refsMap[k]; var lbl = (r && r.label) || k;
+        var ttl = (r && r.title) ? ' title="' + _escInv(r.title) + '"' : '';
+        return '<span class="inv-cite"' + ttl + ' style="display:inline-block;font-size:11px;' +
+          'font-weight:600;padding:1px 7px;border-radius:9px;margin:0 2px 2px 0;white-space:nowrap;' +
+          'background:' + (r ? '#eff6ff;color:#1d4ed8' : '#f1f5f9;color:#64748b') + '">' +
+          _escInv(lbl) + '</span>';
+      }).join('');
     }
 
-    // Introduction — the full what_is_this rendered as markdown prose.
-    if (whatIs) H.push('<div class="inv-brief-prose inv-brief-intro">' + _renderInvLeadMarkdown(whatIs) + '</div>');
-
-    // Meta — the driving question + hypothesis, one muted line each.
-    var _meta = [];
-    if (q) _meta.push('<span class="inv-brief-meta-item"><em>Question</em> ' + _invInline(oneline(q)) + '</span>');
-    if (hyp) _meta.push('<span class="inv-brief-meta-item"><em>Hypothesis</em> ' + _invInline(hyp) + '</span>');
-    if (_meta.length) H.push('<div class="inv-brief-meta">' + _meta.join('') + '</div>');
-
-    // Depth — one flat tab strip; only tabs with content are shown.
     var tabs = [];
+
+    // Structured-argument (evidence) body — now folded INTO Background rather than
+    // its own tab (scientific_argument main_claim + key_claims as cited claims +
+    // competing frameworks). Citation chips resolve from references/papers.bib.
+    var kclaims    = Array.isArray(d.key_claims) ? d.key_claims : [];
+    var sciArg     = d.scientific_argument || {};
+    var frameworks = Array.isArray(d.competing_frameworks) ? d.competing_frameworks : [];
+    var evFor      = Array.isArray(sciArg.evidence_for) ? sciArg.evidence_for : [];
+    var evAgainst  = Array.isArray(sciArg.evidence_against) ? sciArg.evidence_against : [];
+    var caveats    = Array.isArray(sciArg.caveats) ? sciArg.caveats : [];
+    var keyFigs    = Array.isArray(sciArg.key_figures) ? sciArg.key_figures : [];
+    // A labelled list of plain strings (evidence for/against, caveats), colour-accented.
+    function _invStrList(items, accent) {
+      return '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:8px">' +
+        items.map(function(s) {
+          return '<li style="padding-left:12px;border-left:2px solid ' + accent + '">' +
+            _invInline(oneline(String(s))) + '</li>';
+        }).join('') + '</ul>';
+    }
+    function _invSubsec(label, inner) {
+      return '<div style="margin-top:12px"><div class="inv-brief-frameworks-label">' +
+        _escInv(label) + '</div>' + inner + '</div>';
+    }
+    function _evidenceBody() {
+      var evBody = '';
+      if (sciArg.main_claim)
+        evBody += '<p class="inv-brief-prose" style="font-weight:600;margin:0 0 10px">' +
+          _escInv(sciArg.main_claim) + '</p>';
+      if (kclaims.length)
+        evBody += '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:10px">' +
+          kclaims.map(function(c) {
+            c = c || {};
+            var counter = /contest|unfavorab|challenge|less favorab/i.test(c.claim || '');
+            return '<li style="padding-left:12px;border-left:2px solid ' +
+              (counter ? '#d97706' : '#cbd5e1') + '">' +
+              _escInv(c.claim || c.text || '') + _invCite(c.cites) + '</li>';
+          }).join('') + '</ul>';
+      // The structured argument: evidence for / against / caveats / key figures
+      // (scientific_argument sub-fields — previously only main_claim was shown).
+      if (evFor.length)     evBody += _invSubsec('Evidence for', _invStrList(evFor, '#16a34a'));
+      if (evAgainst.length) evBody += _invSubsec('Evidence against', _invStrList(evAgainst, '#d97706'));
+      if (caveats.length)   evBody += _invSubsec('Caveats', _invStrList(caveats, '#94a3b8'));
+      if (keyFigs.length)
+        evBody += _invSubsec('Key figures',
+          '<ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px">' +
+          keyFigs.map(function(f) {
+            return '<li style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;' +
+              'font-size:12px;color:#475569">' + _escInv(String(f)) + '</li>';
+          }).join('') + '</ul>');
+      if (frameworks.length)
+        evBody += '<div class="inv-brief-frameworks-fold">' +
+          '<div class="inv-brief-frameworks-label">Competing frameworks adjudicated</div>' +
+          '<ul class="inv-brief-frameworks">' + frameworks.map(function(f) {
+            f = f || {};
+            return '<li><strong>' + _escInv(f.name || '') + '</strong>' +
+              (f.relation ? ' <span class="muted">— ' + _escInv(f.relation) + '</span>' : '') + '</li>';
+          }).join('') + '</ul></div>';
+      return evBody;
+    }
+
+    // 1. Overview — the lean landing tab (DEFAULT): a one-paragraph what-is-this,
+    // the campaign framing (objective / central gap / mandate), the at-a-glance
+    // study roles, and a STATUS CHIP only. The full verdict + ordered narrative
+    // live in Findings — not repeated here (de-duplicated).
+    var whatIsLede = whatIs ? whatIs.split(/\n\s*\n/)[0].trim() : '';
+    var _frame = [];
+    if (ex.objective)   _frame.push(['Objective', ex.objective]);
+    if (ex.central_gap) _frame.push(['Central gap', ex.central_gap]);
+    if (ex.mandate)     _frame.push(['Mandate', ex.mandate]);
+    var ataglance = Array.isArray(d.at_a_glance) ? d.at_a_glance : [];
+    var ovParts = [];
+    if (whatIsLede)
+      ovParts.push('<div class="inv-brief-prose inv-brief-overview-lede"' +
+        _ieAttrs('executive.what_is_this', whatIs, 'Overview', true) + '>' +
+        _renderInvLeadMarkdown(whatIsLede) + '</div>');
+    // Status chip only (the verdict text + narrative are Findings' job).
+    if (vsLabel)
+      ovParts.push('<div class="inv-brief-overview-verdict inv-vs-' + vsClass + '" style="margin-top:10px">' +
+        '<span class="inv-vs-pill"' + (vsDerived ? ' title="Derived from member studies\' graded tests (not authored)"' : '') + '>' + _esc(vsLabel) + '</span></div>');
+    if (_frame.length)
+      ovParts.push('<dl class="inv-brief-frame" style="margin:14px 0 0;display:grid;gap:10px">' +
+        _frame.map(function(p) {
+          return '<div><dt style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em;' +
+            'color:#64748b;font-weight:600">' + _escInv(p[0]) + '</dt>' +
+            '<dd style="margin:3px 0 0">' + _invInline(oneline(p[1])) + '</dd></div>';
+        }).join('') + '</dl>');
+    if (ataglance.length)
+      ovParts.push('<div class="inv-brief-ataglance" style="margin-top:16px">' +
+        '<div class="inv-brief-frameworks-label">At a glance</div>' +
+        '<dl style="margin:6px 0 0;display:grid;gap:8px">' + ataglance.map(function(a) {
+          a = a || {};
+          return '<div><dt style="font-weight:600">' + _escInv(a.study || a.slug || '') + '</dt>' +
+            '<dd style="margin:1px 0 0;color:#475569">' + _escInv(a.role || a.summary || '') + '</dd></div>';
+        }).join('') + '</dl></div>');
+    if (ovParts.length)
+      tabs.push({ id:'overview', label:'Overview', html: ovParts.join('') });
+
+    // 2. Background — the lead intro, the driving Question + Hypothesis, the
+    // structured argument (Hypothesis & evidence), and Biology (biological_story,
+    // folded in here as a section per the owner). Sits before Findings (owner's
+    // order: context first, then the answer).
+    var bgParts = [];
+    if (leadProse)
+      bgParts.push('<div class="inv-brief-prose"' +
+        _ieAttrs(d.lead ? 'lead' : 'description', leadProse, 'Background', true) + '>' +
+        _renderInvLeadMarkdown(leadProse) + '</div>');
+    var _bgMeta = [];
+    // Only the text (inner span) is editable, so the <em> label survives a save.
+    if (q) _bgMeta.push('<span class="inv-brief-meta-item"><em>Question</em> <span' +
+      _ieAttrs('question', d.question, 'Question', true) + '>' + _invInline(oneline(q)) + '</span></span>');
+    if (hyp) _bgMeta.push('<span class="inv-brief-meta-item"><em>Hypothesis</em> <span' +
+      _ieAttrs('hypothesis', d.hypothesis, 'Hypothesis', true) + '>' + _invInline(hyp) + '</span></span>');
+    if (_bgMeta.length) bgParts.push('<div class="inv-brief-meta">' + _bgMeta.join('') + '</div>');
+    var _evBody = _evidenceBody();
+    if (_evBody)
+      bgParts.push('<div class="inv-brief-evidence">' +
+        '<div class="inv-brief-frameworks-label">Hypothesis &amp; evidence</div>' + _evBody + '</div>');
+    // Biology — the plain-English mechanism narrative (biological_story), folded
+    // into Background as a section rather than its own tab (per the owner).
+    if (bio)
+      bgParts.push('<div class="inv-brief-biology">' +
+        '<div class="inv-brief-frameworks-label">Mechanism</div>' +
+        '<div class="inv-brief-prose">' + _renderInvLeadMarkdown(bio) + '</div></div>');
+    if (bgParts.length)
+      tabs.push({ id:'background', label:'Background', html: bgParts.join('') });
+
+    // 3. Findings — the campaign answer (executive.verdict headline) + the ordered
+    // scientific reading (narrative, RFC-0005): evidence refs, scope, and per-study
+    // figures/open-study links (#inv-narrative-mount, filled async by argument-graph.js).
+    // The separate claims list (#inv-verdict-claims-mount) was a SECOND rendering of
+    // the same findings, so it's dropped — the narrative is the single, richer view.
+    // No tab badge (the verdict status shows on the headline pill inside the tab).
+    {
+      var findParts = [];
+      if (verdict)
+        findParts.push(
+          '<div class="inv-fresh-mount" data-fresh-tab="verdict" data-slug="' + _esc(d.name || window._currentIset || '') + '"></div>' +
+          '<div class="inv-brief-verdict-tab inv-vs-' + vsClass + '">' +
+          '<span class="inv-vs-pill">' + _esc(vsLabel) + '</span>' +
+          '<div class="inv-brief-verdict-text">' + _invInline(verdict) + '</div></div>');
+      findParts.push(
+        '<div class="inv-fresh-mount" data-fresh-tab="narrative" data-slug="' + _esc(d.name || window._currentIset || '') + '"></div>' +
+        '<div id="inv-narrative-mount" class="inv-narrative-mount">' +
+        '<p class="muted" style="padding:16px">Loading narrative…</p></div>');
+      tabs.push({ id:'findings', label:'Findings', html: findParts.join('') });
+    }
+
+    // 5. How to read — evaluator tips (string prose or a list of tips).
     if (hasHowto)
       tabs.push({ id:'howto', label:'How to read', html: Array.isArray(howto)
         ? '<ol class="inv-brief-howto">' + howto.map(function(x) {
             return '<li>' + _renderInvLeadMarkdown(String(typeof x === 'string' ? x : (x.text || x.tip || ''))).replace(/^<p>|<\/p>$/g, '') + '</li>';
           }).join('') + '</ol>'
         : '<div class="inv-brief-prose">' + _renderInvLeadMarkdown(String(howto)) + '</div>' });
-    if (bio)
-      tabs.push({ id:'biology', label:'Biology', html:
-        '<div class="inv-brief-prose">' + _renderInvLeadMarkdown(bio) + '</div>' });
-    if (leadProse)
-      tabs.push({ id:'background', label:'Background', html:
-        '<div class="inv-brief-prose">' + _renderInvLeadMarkdown(leadProse) + '</div>' });
+
+    // 6. Glossary — investigation-local term definitions.
     if (glossary.length)
       tabs.push({ id:'glossary', label:'Glossary', html:
         '<dl class="inv-brief-glossary">' + glossary.map(function(g) {
           return '<dt>' + _escInv(g.term || g.name || '') + '</dt><dd>' + _escInv(g.definition || g.def || '') + '</dd>';
         }).join('') + '</dl>' });
 
+    // 7. Plan progress — the campaign's cumulative gates (A→E), compacted behind
+    // a tab rather than a space-consuming always-open board under the brief.
+    var _planHtml = _planBoardHtml(d, { compact: true });
+    if (_planHtml) {
+      // The formalized synthesis spine (canonical gate verdicts rolled up from
+      // member claims) replaces this content when argument-graph.js loads the
+      // overlay; _planHtml is the sync fallback if the derivation layer is absent.
+      // No tab badge (per the owner) — "Plan progress" stands on its own; the
+      // evaluated/total tally lives in the board inside the tab.
+      tabs.push({ id:'plan', label:'Plan progress', html:'<div id="inv-plan-mount">' + _planHtml + '</div>' });
+    }
+
+    // 8. Decisions — the discovery cycle's "what to do next" (value-ranked
+    //    opportunities, diagnosis, the gated Decide plan) ABOVE the authored expert
+    //    decisions and the derived open items. Shown whenever the investigation has
+    //    studies, so the cycle view is visible even once every decision is resolved.
+    var _decHtml = _invDecisionTabHtml(d);
+    var _hasStudies = Array.isArray(d.studies) && d.studies.length;
+    if (_decHtml || _hasStudies) {
+      // Engine-aware: decisions the cycle considers resolved stop counting even
+      // before Apply trims the authored list (falls back to the authored length).
+      var _exD = d.executive || {};
+      var _nDec = (typeof _exD.decisions_open_count === 'number')
+        ? _exD.decisions_open_count : ((_exD.decisions_needed) || []).length;
+      // #inv-discovery-mount ← /api/investigation-discovery (argument-graph.js poller);
+      // _decHtml = the authored Resolve cockpit; #inv-decisions-mount ← derived open
+      // items (audit gaps, open-question claims, divergences) from the overlay.
+      tabs.push({ id: 'decisions', label: 'Decisions',
+        html: '<div id="inv-discovery-mount"></div>' + _decHtml + '<div id="inv-decisions-mount"></div>',
+        badge: _nDec ? (_nDec + ' needed') : 'all clear', attention: _nDec > 0 });
+    }
+
+    // Validation (RFC-0007 content, label dropped) — filled async by
+    // _vivLoadValidationPanel into #inv-validation-mount once the panel loads.
+    tabs.push({ id: 'validation', label: 'Validation',
+      html: '<div id="inv-validation-mount" class="muted" style="padding:8px 2px;font-size:0.92em">Loading validation…</div>' });
+
+    // Needs attention — the deterministic needs-attention scan, moved here from a
+    // top-bar chip. Filled async by _renderInvNeedsAttention into #inv-attention-mount
+    // (which also sets this tab's badge).
+    tabs.push({ id: 'attention', label: 'Needs attention',
+      html: '<div id="inv-attention-mount" class="muted" style="padding:8px 2px;font-size:0.92em">Scanning…</div>' });
+
+    // Overview is pushed first, so it is the default (active) tab via the i===0
+    // rule below; every other tab (Background, Findings, …) is reached by a click.
     if (tabs.length) {
       H.push('<div class="inv-brief-tabs" role="tablist">' + tabs.map(function(t, i) {
-        return '<button type="button" class="inv-brief-tab' + (i === 0 ? ' active' : '') +
-          '" onclick="_invBriefTab(this,\'' + t.id + '\')">' + _esc(t.label) + '</button>';
-      }).join('') + '</div>');
+        var _cls = 'inv-brief-tab' + (i === 0 ? ' active' : '') + (t.attention ? ' inv-brief-tab-attn' : '');
+        var _badge = t.badge ? '<span class="inv-brief-tab-badge' + (t.attention ? ' attn' : '') +
+          '">' + _esc(t.badge) + '</span>' : '';
+        return '<button type="button" class="' + _cls +
+          '" onclick="_invBriefTab(this,\'' + t.id + '\')">' + _esc(t.label) + _badge + '</button>';
+      }).join('')
+        // Collapse control pinned to the RIGHT end of the tab strip — collapse the
+        // Details panel from the TOP without scrolling down to the drag-bar button.
+        + '<button type="button" class="inv-brief-collapse" title="Collapse the investigation details"'
+        + ' aria-label="Collapse the investigation details"'
+        + ' onclick="window._toggleInvOverview&&window._toggleInvOverview()">&#9652;</button>'
+        + '</div>');
       H.push('<div class="inv-brief-panels">' + tabs.map(function(t, i) {
         return '<div class="inv-brief-panel" data-panel="' + t.id + '"' + (i === 0 ? '' : ' style="display:none"') + '>' + t.html + '</div>';
       }).join('') + '</div>');
@@ -9665,6 +12289,462 @@
     return H.join('');
   }
 
+  // ---------------------------------------------------------------------------
+  // Decision cockpit — the open expert decisions (executive.decisions_needed)
+  // surfaced as a prominent, actionable card high on the investigation page.
+  // Each open decision shows its question + context, a resolution-note field and
+  // a Resolve button (POST /api/investigation-decision-resolve, which moves it
+  // into executive.decisions_resolved). The campaign-plan docs (d.campaign_docs,
+  // incl. the Scientific Enrichment Plan) link at the top; resolved decisions
+  // fold into a log below. Renders nothing when there's nothing to show.
+  // ---------------------------------------------------------------------------
+  // The open expert decisions, rendered as the body of the "Decisions" brief tab
+  // (added to the tabs[] array below), not a space-consuming always-open card.
+  // Returns '' when there is nothing to show.
+  // ---- Decisions tab · Zone A — "Awaiting your decision" uniform queue --------
+  // Every actionable decision renders through ONE card shell {kind badge · title ·
+  // body · action row}, so the tab reads as a single uniform queue instead of four
+  // differently-shaped sections. Each card keeps its original class
+  // (.eng-decision / .inv-decision), data-attributes and <textarea>, so the POST
+  // handlers (_postEngineDecision / _resolveInvDecision) work unchanged — the
+  // redesign is presentation only.
+  function _decCardShell(o) {
+    return '<div class="dec-card ' + o.cls + '" ' + (o.attrs || '') + '>'
+      + '<div class="dec-card-top"><span class="dec-badge ' + (o.badgeCls || '') + '">' + _esc(o.badge) + '</span>'
+      + '<span class="dec-card-title">' + o.title + '</span></div>'
+      + (o.body ? '<div class="dec-card-body">' + o.body + '</div>' : '')
+      + (o.actions || '')
+      + '</div>';
+  }
+  function _decBtn(label, js, color) {
+    return '<button type="button" class="action-btn" onclick="' + js + '" '
+      + 'style="font-size:0.82em;padding:3px 12px;font-weight:600;background:' + color + ';color:#fff;border:none">' + _esc(label) + '</button>';
+  }
+  function _decActions(placeholder, buttonsHtml, rows) {
+    return '<div class="dec-card-act">'
+      + '<textarea rows="' + (rows || 1) + '" class="dec-note" placeholder="' + _esc(placeholder) + '"></textarea>'
+      + '<div class="dec-btns">' + buttonsHtml + '</div></div>';
+  }
+  // ---- Decisions tab · connect each entity to its studies + make it actionable --
+  // A decision is only decidable if you can see where the study it concerns stands
+  // and act on it without leaving the tab. These helpers join every decision entity
+  // to the live study index (status + verdict, linked into the Study window) and
+  // attach the two in-tab actions: ▶ Run (re-run a study's baseline) and + Add study
+  // (seed a follow-up). Both reuse the existing global handlers + POST endpoints —
+  // _vivRunStudyFromRow → /api/study-run-baseline, _openDagFollowupsPopover →
+  // /api/study-seed-followup — so there is NO new backend. The index is published
+  // on window so argument-graph.js's Zone B rows (a separate projection) join by
+  // name too — a pure frontend join, no projection-shape change.
+  function _decIndexStudies(d) {
+    var idx = {};
+    (Array.isArray(d && d.studies) ? d.studies : []).forEach(function (s) {
+      if (s && s.name) idx[String(s.name)] = s;
+    });
+    window._invDecStudyIndex = idx;
+    return idx;
+  }
+  function _decPill(meta) {
+    if (!meta) return '';
+    return '<span class="dec-pill" style="color:' + meta.color + ';background:' + meta.color + '14;'
+      + 'border:1px solid ' + meta.color + '40"><span class="dec-pill-ic">' + meta.icon + '</span>'
+      + _esc(meta.label) + (meta.derived ? '<sup>*</sup>' : '') + '</span>';
+  }
+  // A clickable study reference with its live status + verdict pills. Unknown name
+  // (a study not yet created) → plain label, no link. Shared with Zone B via window.
+  function _decStudyRef(name) {
+    if (!name) return '';
+    var s = (window._invDecStudyIndex || {})[String(name)];
+    var label = _escInv(String(name));
+    if (!s) return '<span class="dec-studyref dec-studyref-new" title="not yet created">' + label + '</span>';
+    return '<a href="#" class="dec-studyref" title="open study" '
+      + 'onclick="_openStudyInsideInvestigation(\'' + _esc(name) + '\',\'conclusions\');return false;">'
+      + label + ' ↗</a>'
+      + _decPill(_studyStatusMeta(s)) + _decPill(_verdictMeta(s));
+  }
+  window._decStudyRefHtml = _decStudyRef;
+  // ▶ Run — re-run a study's current baseline spec (live only). Reuses the same
+  // handler + endpoint the Studies rows use; only shown for a study that exists.
+  function _decRunBtn(slug) {
+    if (!slug || !(window._invDecStudyIndex || {})[String(slug)]) return '';
+    return '<button type="button" class="dec-act-btn dec-run" title="run this study’s baseline now" '
+      + 'onclick="_vivRunStudyFromRow(event,\'' + _esc(slug) + '\')">▶ Run</button>';
+  }
+  // + Add study — open the follow-ups picker for a study and seed a child via
+  // /api/study-seed-followup. Reuses the existing popover.
+  function _decAddBtn(parent, label) {
+    if (!parent) return '';
+    return '<button type="button" class="dec-act-btn dec-add" title="seed a follow-up study from this study" '
+      + 'onclick="event.stopPropagation();_openDagFollowupsPopover(\'' + _esc(parent) + '\',this)">'
+      + _esc(label || '+ Add study') + '</button>';
+  }
+  function _decCardRecon(r, invName, readOnly) {
+    r = r || {};
+    var sev = r.severity === 'blocking' ? ' · blocking' : (r.severity === 'high' ? ' · high' : '');
+    return _decCardShell({
+      cls: 'eng-decision dec-k-reconcile' + (r.severity === 'blocking' ? ' dec-blocking' : ''),
+      attrs: 'data-ekind="reconciliation" data-id="' + _esc(r.id || '') + '" data-investigation="' + _esc(invName) + '"',
+      badge: 'Reconcile' + sev, badgeCls: 'b-reconcile',
+      title: _escInv(String(r.observation || r.id || 'Reconcile')),
+      body: r.request ? '<div class="dec-sub">' + _escInv(String(r.request)) + '</div>' : '',
+      actions: readOnly ? '' : _decActions('resolution note (optional)…',
+        _decBtn('✓ Resolve', '_resolveEngineReconciliation(this)', '#16a34a'))
+    });
+  }
+  function _decCardRevision(p, invName, readOnly) {
+    p = p || {};
+    var changes = (Array.isArray(p.candidate_changes) ? p.candidate_changes : []).map(function (c) {
+      c = c || {}; var to = Array.isArray(c.to) ? '[' + c.to.join(', ') + ']' : String(c.to);
+      return _escInv((c.name || c.kind || 'change') + ': ' + String(c.from) + ' → ' + to);
+    });
+    var src = p.source;
+    var srcStudy = (src && typeof src === 'object') ? src.study : '';
+    var srcLabel = (src && typeof src === 'object') ? (src.study || src.observable || src.finding || src.kind || '') : (src || '');
+    var body = '';
+    // The study this revision concerns — linked, with its live status + verdict,
+    // so the expert can judge the change against where the study actually stands.
+    if (srcStudy) body += '<div class="dec-sub dec-sub-study"><b>study</b> ' + _decStudyRef(srcStudy) + '</div>';
+    if (changes.length) body += '<ul class="dec-changes">' + changes.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>';
+    if (p.inadequacy) body += '<div class="dec-sub"><b>why</b> ' + _escInv(String(p.inadequacy)) + '</div>';
+    var dt = p.discriminating_test || {};
+    if (dt.pass_if) body += '<div class="dec-sub"><b>test</b> ' + _escInv(String(dt.pass_if)) + '</div>';
+    // Approve/Reject record the call; ▶ Run re-runs the concerned study's baseline
+    // so the expert can see the effect of the proposed change directly from here.
+    var runBtn = readOnly ? '' : _decRunBtn(srcStudy);
+    return _decCardShell({
+      cls: 'eng-decision dec-k-revision',
+      attrs: 'data-ekind="revision" data-id="' + _esc(p.id || '') + '" data-investigation="' + _esc(invName) + '"',
+      badge: 'Engine · revision', badgeCls: 'b-revision',
+      title: srcLabel ? ('Revise ' + _escInv(String(srcLabel))) : 'Model revision',
+      body: body,
+      actions: readOnly ? '' : _decActions('note (optional)…',
+        _decBtn('✓ Approve', "_resolveEngineRevision(this,'approve')", '#16a34a')
+        + _decBtn('✕ Reject', "_resolveEngineRevision(this,'reject')", '#e11d48')
+        + runBtn)
+    });
+  }
+  function _decCardProposed(p, invName, readOnly) {
+    p = p || {};
+    var kind = p.kind || 'reference';
+    var txt = (kind === 'mechanism') ? (p.summary || p.citation || '') : (p.citation || p.summary || '');
+    var body = '';
+    if (p.rationale) body += '<div class="dec-sub"><b>used for</b> ' + _escInv(String(p.rationale)) + '</div>';
+    if (p.related_study) body += '<div class="dec-sub dec-sub-study"><b>study</b> ' + _decStudyRef(p.related_study) + '</div>';
+    if (p.provenance) body += '<div class="dec-sub dec-prov">' + _escInv(String(p.provenance)) + '</div>';
+    var runBtn = readOnly ? '' : _decRunBtn(p.related_study);
+    return _decCardShell({
+      cls: 'eng-decision dec-k-input',
+      attrs: 'data-ekind="proposed-input" data-id="' + _esc(p.id || '') + '" data-investigation="' + _esc(invName) + '"',
+      badge: 'Input · ' + String(kind), badgeCls: 'b-input',
+      title: _escInv(String(txt || p.id || 'Proposed input')),
+      body: body,
+      actions: readOnly ? '' : _decActions('note (optional)…',
+        _decBtn('✓ Accept', "_resolveProposedInput(this,'accept')", '#16a34a')
+        + _decBtn('✕ Decline', "_resolveProposedInput(this,'decline')", '#e11d48')
+        + runBtn)
+    });
+  }
+  function _decCardExpert(dec, i, d, invName, readOnly) {
+    dec = dec || {};
+    var question = (typeof dec === 'string') ? dec : (dec.question || dec.title || '');
+    var context = (typeof dec === 'string') ? '' : (dec.context || dec.detail || '');
+    var body = '';
+    if (context) body += '<div class="dec-sub">' + _renderInvLeadMarkdown(context) + '</div>';
+    // Surface any study the question/context names (by exact slug) as a linked
+    // ref with its status + verdict, so the expert can inspect it before deciding.
+    var _hay = ' ' + String(question) + ' ' + String(context) + ' ';
+    var _named = Object.keys(window._invDecStudyIndex || {}).filter(function (n) {
+      return n.length >= 4 && _hay.indexOf(n) !== -1;
+    });
+    if (_named.length) body += '<div class="dec-sub dec-sub-study"><b>studies</b> '
+      + _named.map(function (n) { return _decStudyRef(n); }).join(' ') + '</div>';
+    var _ev = _decisionEvidenceHtml(question + ' ' + context, d);
+    if (_ev) body += _ev;
+    var _opts = _decisionOptions(question); if (!_opts.length) _opts = _decisionOptions(context);
+    var actions = '';
+    if (!readOnly) {
+      var pick = '';
+      if (_opts.length) pick = '<div class="inv-dec-opts dec-pick"><span class="dec-pick-label">Pick one:</span>'
+        + _opts.map(function (o) {
+          return '<button type="button" class="inv-dec-opt" data-opt="' + _esc(o) + '" onclick="_pickDecisionOption(this)" '
+            + 'style="font-size:0.82em;padding:2px 11px;border-radius:12px;border:1px solid #cbd5e1;background:#f8fafc;color:#334155;cursor:pointer">'
+            + _escInv(o) + '</button>';
+        }).join('') + '</div>';
+      actions = '<div class="dec-card-act">' + pick
+        + '<textarea rows="2" class="dec-note" placeholder="'
+        + (_opts.length ? 'Pick an option above, or write the call you made…' : 'Resolution note — the call you made and why…') + '"></textarea>'
+        + '<div class="dec-btns">' + _decBtn('✓ Resolve', '_resolveInvDecision(this,' + i + ')', '#b45309') + '</div></div>';
+      // keep the js-authoring hook the original Resolve button carried
+      actions = actions.replace('class="action-btn"', 'class="action-btn js-authoring"');
+    }
+    return _decCardShell({
+      cls: 'inv-decision dec-k-expert',
+      attrs: 'data-index="' + i + '" data-investigation="' + _esc(invName) + '" data-question="' + _esc(question) + '"',
+      badge: 'Expert · ' + (i + 1), badgeCls: 'b-expert',
+      title: _escInv(question),
+      body: body,
+      actions: actions
+    });
+  }
+
+  function _invDecisionTabHtml(d) {
+    d = d || {};
+    // Build the name→study lookup FIRST — the card builders + Zone B join on it.
+    _decIndexStudies(d);
+    var ex = d.executive || {};
+    var needed = Array.isArray(ex.decisions_needed) ? ex.decisions_needed : [];
+    var resolved = Array.isArray(ex.decisions_resolved) ? ex.decisions_resolved : [];
+    var docs = Array.isArray(d.campaign_docs) ? d.campaign_docs : [];
+    // Resolving writes to disk — hide the controls in a read-only federated view
+    // or a published snapshot (no live backend); the decisions still display.
+    var readOnly = !!d.read_only || (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
+    var invName = d.name || window._currentIset || '';
+    var revProps = (Array.isArray(d.revision_proposals) ? d.revision_proposals : [])
+      .filter(function (p) { return p && (p.status === 'proposed' || p.status == null); });
+    var recon = (Array.isArray(d.reconciliation_log) ? d.reconciliation_log : [])
+      .filter(function (r) { return r && (r.status === 'open' || r.status == null); });
+    var propItems = (d.proposed_inputs && Array.isArray(d.proposed_inputs.items) ? d.proposed_inputs.items : [])
+      .filter(function (p) { return p && (p.status === 'pending' || p.status == null); });
+    var engRes = Array.isArray(ex.decisions_engine_resolved) ? ex.decisions_engine_resolved : [];
+    var openExpert = needed.map(function (dec, i) { return { dec: dec, i: i }; })
+      .filter(function (x) { return engRes.indexOf(x.i) === -1; });
+
+    if (!openExpert.length && !resolved.length && !docs.length && !revProps.length && !recon.length && !propItems.length) return '';
+
+    var H = ['<div class="dec-wrap">'];
+
+    // Zone A — one uniform, urgency-sorted queue of everything that needs a call.
+    var cards = [];
+    recon.forEach(function (r) { cards.push({ rank: r.severity === 'blocking' ? 0 : (r.severity === 'high' ? 1 : 4), html: _decCardRecon(r, invName, readOnly) }); });
+    revProps.forEach(function (p) { cards.push({ rank: 2, html: _decCardRevision(p, invName, readOnly) }); });
+    openExpert.forEach(function (x) { cards.push({ rank: 3, html: _decCardExpert(x.dec, x.i, d, invName, readOnly) }); });
+    propItems.forEach(function (p) { cards.push({ rank: 5, html: _decCardProposed(p, invName, readOnly) }); });
+    cards.sort(function (a, b) { return a.rank - b.rank; });
+
+    if (cards.length) {
+      H.push('<div class="dec-group">');
+      H.push('<div class="dec-group-head">Awaiting your decision <span class="dec-count">' + cards.length + '</span></div>');
+      H.push('<div class="dec-group-sub">Each item needs your call — resolve, approve, accept or decline. Ordered by urgency.</div>');
+      H.push('<div class="dec-cards">');
+      cards.forEach(function (c) { H.push(c.html); });
+      H.push('</div></div>');
+    }
+
+    // Campaign-plan docs — the plan the decisions act on (kept, compact).
+    if (docs.length) {
+      H.push('<div class="dec-docs"><span class="dec-docs-label">Campaign plan:</span> ');
+      H.push(docs.map(function (doc) {
+        doc = doc || {}; var label = _escInv(doc.name || doc.path || '(unnamed)');
+        if (doc.path) {
+          var href = '/' + String(doc.path).replace(/^\/+/, '');
+          var ttl = doc.description ? ' title="' + _escInv(doc.description) + '"' : '';
+          return '<a class="dec-doc" href="' + _esc(href) + '" target="_blank" rel="noopener"' + ttl + '>📄 ' + label + '</a>';
+        }
+        return '<span class="dec-doc dec-doc-plain">📄 ' + label + '</span>';
+      }).join(''));
+      H.push('</div>');
+    }
+
+    // Resolved-decision log — folded by default.
+    if (resolved.length) {
+      H.push('<details class="dec-resolved"><summary>✓ Resolved decisions (' + resolved.length + ')</summary><ul>');
+      H.push(resolved.map(function (r) {
+        var txt = (typeof r === 'string') ? r : (r && (r.decision || r.question || r.text) || '');
+        return '<li>' + _escInv(txt) + '</li>';
+      }).join(''));
+      H.push('</ul></details>');
+    }
+
+    H.push('</div>');
+    return H.join('');
+  }
+  // Back-compat: the cockpit moved into the "Decisions" brief tab; clear any
+  // legacy standalone host so nothing double-renders below the tabs.
+  function _renderInvDecisionCockpit(d) {
+    var host = document.getElementById('investigation-decision-cockpit');
+    if (host) host.innerHTML = '';
+  }
+  window._renderInvDecisionCockpit = _renderInvDecisionCockpit;
+  window._invDecisionTabHtml = _invDecisionTabHtml;
+
+  // Approve/reject/resolve an engine decision (revision proposal or reconciliation
+  // item). POSTs to the write endpoint, hides the card on success, refreshes the
+  // discovery views. The optional note is read from the card's textarea.
+  function _postEngineDecision(url, payload, btn, okMsg) {
+    var card = btn.closest ? btn.closest('.eng-decision') : null;
+    var ta = card && card.querySelector('textarea');
+    payload.note = ta ? ta.value.trim() : '';
+    var btns = card ? card.querySelectorAll('button') : [];
+    Array.prototype.forEach.call(btns, function (b) { b.disabled = true; });
+    fetch((window.__BASE_PATH__ || '') + url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      if (!res.ok || res.j.ok !== true) {
+        Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+        _naToast('Failed: ' + (res.j.error || res.j.detail || 'error'), true);
+        return;
+      }
+      if (card) card.style.display = 'none';
+      try { if (typeof window._vivRefreshDiscoveryViews === 'function') window._vivRefreshDiscoveryViews(payload.investigation); } catch (e) {}
+      _naToast(okMsg(res.j));
+    }).catch(function (e) {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = false; });
+      _naToast('Failed: ' + e, true);
+    });
+  }
+  function _resolveEngineRevision(btn, decision) {
+    var card = btn.closest('.eng-decision'); if (!card) return;
+    _postEngineDecision('/api/investigation-revision-proposal-resolve',
+      { investigation: card.getAttribute('data-investigation'), id: card.getAttribute('data-id'), decision: decision },
+      btn, function (j) { return 'Revision ' + (j.status || decision) + '.'; });
+  }
+  function _resolveEngineReconciliation(btn) {
+    var card = btn.closest('.eng-decision'); if (!card) return;
+    _postEngineDecision('/api/investigation-reconciliation-resolve',
+      { investigation: card.getAttribute('data-investigation'), id: card.getAttribute('data-id') },
+      btn, function () { return 'Reconciliation resolved.'; });
+  }
+  function _resolveProposedInput(btn, decision) {
+    var card = btn.closest('.eng-decision'); if (!card) return;
+    _postEngineDecision('/api/proposed-input-decision',
+      { investigation: card.getAttribute('data-investigation'), item_id: card.getAttribute('data-id'), decision: decision },
+      btn, function (j) {
+        return 'Input ' + (j.status || (decision === 'accept' ? 'accepted' : 'declined')) +
+          (j.added_reference ? ' → added to inputs' : '') + '.';
+      });
+  }
+  window._resolveEngineRevision = _resolveEngineRevision;
+  window._resolveEngineReconciliation = _resolveEngineReconciliation;
+  window._resolveProposedInput = _resolveProposedInput;
+
+  // --- Part D: authored-decision evidence chips + pick-one options -------------
+  // Parse named alternatives out of a decision's text: "A vs B vs C" or a short
+  // parenthetical comma list "(x, y, z)". Conservative — returns [] when unsure.
+  function _decisionOptions(text) {
+    text = String(text || '');
+    var m = text.match(/\b([A-Za-z0-9][\w\-]*(?:\s+vs\.?\s+[A-Za-z0-9][\w\-]*)+)\b/i);
+    if (m) {
+      var parts = m[1].split(/\s+vs\.?\s+/i).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parts.length >= 2 && parts.length <= 6) return parts;
+    }
+    // Scan every parenthetical and return the first that reads as a short comma
+    // list of options (a leading "(e.g. …)" with no commas is skipped).
+    var parens = text.match(/\(([^()]{3,90})\)/g) || [];
+    for (var pi = 0; pi < parens.length; pi++) {
+      var inner = parens[pi].slice(1, -1);
+      if (inner.indexOf(',') === -1) continue;
+      var items = inner.replace(/^\s*(e\.?g\.?|i\.?e\.?|hypotheses)\s*/i, '').split(',')
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s && /[A-Za-z]/.test(s) && s.split(/\s+/).length <= 3; });
+      if (items.length >= 2 && items.length <= 6) return items;
+    }
+    return [];
+  }
+  // Evidence chips: referenced hypotheses (hover shows statement + prediction, from
+  // d.hypotheses) and gate ids (informational). Returns '' when nothing is found.
+  function _decisionEvidenceHtml(text, d) {
+    text = String(text || '');
+    var chips = [];
+    var hyps = Array.isArray(d.hypotheses) ? d.hypotheses : [];
+    var byId = {};
+    // Hypothesis ids are slugs (e.g. "H1-syntrophy-first@study-…"); key them by the
+    // leading H<n>/C<n> label the decision text actually references.
+    hyps.forEach(function (h) {
+      if (!h || !h.id) return;
+      var k = (String(h.id).match(/([HC]\d+)/i) || [])[1];
+      if (k) byId[k.toUpperCase()] = h;
+    });
+    var seen = {};
+    (text.match(/\b[HC]\d+\b/g) || []).forEach(function (id) {
+      id = id.toUpperCase();
+      if (seen[id] || !byId[id]) return; seen[id] = 1;
+      var h = byId[id];
+      var pred = Array.isArray(h.predictions) ? h.predictions.join('; ') : (h.prediction || h.predictions || '');
+      var tip = (h.statement || '') + (pred ? ' — predicts: ' + pred : '');
+      chips.push('<span class="inv-dec-ev" title="' + _esc(tip) + '" ' +
+        'style="font-size:0.8em;font-weight:600;padding:1px 8px;border-radius:9px;background:#eef2ff;color:#4338ca;cursor:help">' +
+        _esc(id) + '</span>');
+    });
+    var gseen = {};
+    (text.match(/\bG\d+[·.\-][A-Za-z0-9]+/g) || []).forEach(function (g) {
+      if (gseen[g]) return; gseen[g] = 1;
+      chips.push('<span style="font-size:0.8em;font-weight:600;padding:1px 8px;border-radius:9px;background:#f1f5f9;color:#475569">' + _escInv(g) + '</span>');
+    });
+    if (!chips.length) return '';
+    return '<div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:5px;align-items:center">' +
+      '<span class="muted" style="font-size:0.8em;margin-right:1px">Evidence:</span>' + chips.join('') + '</div>';
+  }
+  // Pick an option: highlight the chosen chip and prefill the resolution note so
+  // Resolve is one click (the note stays editable to add a "why").
+  function _pickDecisionOption(btn) {
+    var wrap = btn.closest ? btn.closest('.inv-decision') : null;
+    var ta = wrap && wrap.querySelector('textarea');
+    if (!ta) return;
+    var opt = btn.getAttribute('data-opt') || '';
+    var chips = wrap.querySelectorAll('.inv-dec-opt');
+    Array.prototype.forEach.call(chips, function (c) {
+      var on = c === btn;
+      c.style.background = on ? '#1d4ed8' : '#f8fafc';
+      c.style.color = on ? '#fff' : '#334155';
+      c.style.borderColor = on ? '#1d4ed8' : '#cbd5e1';
+    });
+    var cur = ta.value.trim();
+    var md = cur.match(/—\s*(.*)$/);
+    var why = md ? md[1].trim() : '';
+    ta.value = 'Chose: ' + opt + ' — ' + why;
+    ta.focus();
+    try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+  }
+  window._pickDecisionOption = _pickDecisionOption;
+
+  // Resolve one open decision: read the note from the card, POST, then refresh
+  // the investigation detail so the cockpit re-renders with the moved decision.
+  // Passes the question as an optimistic-concurrency guard (the server 409s if
+  // the list shifted under a concurrent resolve). CSRF is handled by the
+  // same-origin guard middleware, like every other mutating POST.
+  function _resolveInvDecision(btn, index) {
+    var card = btn.closest('.inv-decision');
+    if (!card) return;
+    var ta = card.querySelector('textarea');
+    var note = ((ta && ta.value) || '').trim();
+    if (!note) {
+      if (typeof _showToast === 'function') _showToast('Enter a resolution note before resolving.', { danger: true });
+      else alert('Enter a resolution note before resolving.');
+      if (ta) ta.focus();
+      return;
+    }
+    var question = card.getAttribute('data-question') || '';
+    var invName = card.getAttribute('data-investigation') || window._currentIset || '';
+    var prev = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Resolving…';
+    apiFetch('POST', '/api/investigation-decision-resolve', {
+      investigation: invName, index: index, resolution: note, question: question
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j, status: r.status }; }); })
+      .then(function (res) {
+        if (!res.ok || (res.j && res.j.error)) {
+          var msg = 'Could not resolve: ' + ((res.j && res.j.error) || ('HTTP ' + res.status));
+          if (typeof _showToast === 'function') _showToast(msg, { danger: true }); else alert(msg);
+          btn.disabled = false; btn.textContent = prev;
+          return;
+        }
+        var ok = 'Decision resolved — ' + ((res.j && res.j.remaining) || 0) + ' still open';
+        if (typeof _showToast === 'function') _showToast(ok);
+        // Refresh the detail so the cockpit, log and count badge re-render.
+        if (typeof _vivRefreshDiscoveryViews === 'function') _vivRefreshDiscoveryViews(invName);
+        else if (typeof _openInvestigationDetail === 'function') _openInvestigationDetail(invName);
+      })
+      .catch(function (err) {
+        var msg = 'Could not resolve: ' + err;
+        if (typeof _showToast === 'function') _showToast(msg, { danger: true }); else alert(msg);
+        btn.disabled = false; btn.textContent = prev;
+      });
+  }
+  window._resolveInvDecision = _resolveInvDecision;
+
   // Flat tab switcher for the inquiry brief (scoped to the clicked brief).
   function _invBriefTab(btn, id) {
     var brief = btn.closest('.inv-brief');
@@ -9673,6 +12753,13 @@
     brief.querySelectorAll('.inv-brief-panel').forEach(function(p) {
       p.style.display = (p.getAttribute('data-panel') === id) ? '' : 'none';
     });
+    // Switching tabs re-fits the panel to the newly-shown tab (clears any sticky
+    // "show everything" so each tab gets its own fit). Deferred one frame so the
+    // just-revealed panel has laid out before we measure it.
+    var intro = document.getElementById('investigation-intro');
+    if (intro) intro._invExpandedFull = false;
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { _autofitInvIntro(); _syncInvIntroExpandBtn(); });
+    else { _autofitInvIntro(); _syncInvIntroExpandBtn(); }
   }
   window._invBriefTab = _invBriefTab;
 
@@ -9700,7 +12787,7 @@
     document.getElementById('investigations-list').style.display = 'none';
     document.getElementById('investigation-detail-view').style.display = '';
     document.getElementById('investigation-detail-title').textContent = name;
-    document.getElementById('investigation-detail-description').textContent = 'Loading…';
+    document.getElementById('investigation-detail-description').innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml() : 'Loading…';
 
     // Route through DataSource so snapshot mode reads api/investigation/<name>.json from
     // the static bundle instead of hitting the live /api/investigation/<name> endpoint
@@ -9713,7 +12800,19 @@
     _isetDetailFetch
       .then(function(d) {
         window._currentIsetData = d;
+        try { _vivLoadEvidence(name); } catch (_) {}
+        try { _vivLoadValidationPanel(name); } catch (_) {}
         document.getElementById('investigation-detail-title').textContent = d.title || d.name;
+        // Also refresh the VISIBLE chrome header (#ws-title) from the authoritative
+        // detail payload. _showInvestigationWorkspace set it from _isetIndex, which
+        // may not have loaded yet on a ?investigation= deep-link / auto-open — then
+        // it fell back to the slug (e.g. "eukaryogenesis" instead of "The
+        // Endosymbiotic Transition"). The detail payload always carries the display title.
+        var _wsTitleEl = document.getElementById('ws-title');
+        if (_wsTitleEl) {
+          var _wsLabel = d.title || d.name;
+          if (_wsLabel) { _wsTitleEl.textContent = _wsLabel; _wsTitleEl.title = _wsLabel; }
+        }
         var statusEl   = document.getElementById('investigation-detail-status');
         var effStatus  = d.effective_status || d.status || 'planning';
         var authStatus = d.status || 'planning';
@@ -9726,9 +12825,20 @@
         // Lead paragraph: render lead (preferred) or fall back to description.
         // Light markdown: paragraph splits, * bullets, `code`, **bold**.
         var leadEl = document.getElementById('investigation-detail-description');
-        // The inquiry brief renders the full opening — headline, verdict, meta,
-        // and the how-to-read / biology / background / glossary tabs — from `d`.
+        // The inquiry brief renders the full opening — headline, intro, meta, and
+        // the fixed canonical tab strip (Verdict / Background / Biology /
+        // Hypothesis & evidence / How to read / Glossary / Plan progress /
+        // Decisions) — all from `d`. The plan-progress board now lives inside its
+        // own compact tab (not appended as a separate board below).
         leadEl.innerHTML = _renderInvOpening(d);
+        // Fit the Details panel to the default (Overview) tab, deferred one frame
+        // so the brief has laid out. Each later tab switch re-fits (_invBriefTab).
+        if (window.requestAnimationFrame) requestAnimationFrame(function () { try { _autofitInvIntro(); _syncInvIntroExpandBtn(); } catch (_) {} });
+        else { try { _autofitInvIntro(); } catch (_) {} }
+
+        // Decision cockpit: the open expert decisions + campaign plan, surfaced
+        // prominently directly under the brief (built from d.executive).
+        try { _renderInvDecisionCockpit(d); } catch (_) { /* best-effort */ }
 
         // Phase B4: render today's study graph (unchanged), then layer each
         // study's typed evidence chain into its card. Falls back to the plain
@@ -9744,7 +12854,7 @@
           // the badges off; the graph still renders.
           var _isSnap = (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
           var _statusP = _isSnap ? Promise.resolve(null) :
-            fetch('/api/investigation-trigger-status?investigation=' + encodeURIComponent(slug))
+            apiFetch('GET', '/api/investigation-trigger-status?investigation=' + encodeURIComponent(slug))
               .then(function (r) { return r.ok ? r.json() : null; })
               .catch(function () { return null; });
           // Snapshot-aware: DataSource resolves to /api/investigation-graph/<slug>.json
@@ -9752,7 +12862,7 @@
           // 404s there, dropping the evidence chains from every card).
           var _graphP = (window.DataSource && window.DataSource.loadInvestigationGraph
             ? window.DataSource.loadInvestigationGraph(slug)
-            : fetch('/api/investigation-graph?investigation=' + encodeURIComponent(slug))
+            : apiFetch('GET', '/api/investigation-graph?investigation=' + encodeURIComponent(slug))
                 .then(function (r) { if (!r.ok) throw new Error('graph ' + r.status); return r.json(); })
           );
           _statusP.then(function (status) {
@@ -9770,7 +12880,30 @@
         _renderInvNeedsAttention(name);
       })
       .catch(function(err) {
-        document.getElementById('investigation-detail-description').textContent = 'Failed to load: ' + err;
+        // The detail payload failed to load (a transient network blip survives the
+        // DataSource retries, or a real error). Do NOT leave the previously-opened
+        // investigation's graph on screen — clear it so it can't be mistaken for
+        // THIS investigation, and offer a one-click retry.
+        try {
+          var _n = document.getElementById('investigation-dag-nodes');
+          var _e = document.getElementById('investigation-dag-edges');
+          if (_n) _n.innerHTML = '';
+          if (_e) _e.innerHTML = '';
+        } catch (_) { /* best-effort */ }
+        var leadEl = document.getElementById('investigation-detail-description');
+        if (leadEl) {
+          leadEl.innerHTML = '';
+          var p = document.createElement('p');
+          p.style.color = '#c00';
+          p.textContent = 'Failed to load this investigation: ' + err + '. ';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.cssText = 'font:inherit;font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #ccd;background:#fff;color:inherit;cursor:pointer';
+          btn.textContent = 'Retry';
+          btn.addEventListener('click', function () { _openInvestigationDetail(name); });
+          p.appendChild(btn);
+          leadEl.appendChild(p);
+        }
       });
   }
   window._openInvestigationDetail = _openInvestigationDetail;
@@ -9789,92 +12922,452 @@
     if (s === 'medium') return { dot: '#f59e0b', bg: '#fffbeb', bd: '#f59e0b', col: '#92400e' };
     return { dot: '#3b82f6', bg: '#eff6ff', bd: '#3b82f6', col: '#1e40af' };  // low / default
   }
-  function _renderInvNeedsAttention(name) {
-    var container = document.getElementById('investigation-needs-attention');
-    if (!container) return;
-    container.innerHTML = '';
-    var _fetch = fetch('/api/needs-attention?investigation=' + encodeURIComponent(name),
-                       {headers: {Accept: 'application/json'}})
-      .then(function(r) { return r.ok ? r.json() : null; });
-    _fetch.then(function(d) {
-      if (!d || !d.summary) return;
-      var lbl = '<span class="muted" style="font-size:0.85em">code-computed by the needs-attention scan (deterministic)</span>';
-      var total = (d.summary.total) || 0;
-      if (!total) {
-        // Quiet "nothing needs attention" state — not an empty dropdown.
-        container.innerHTML =
-          '<div class="needs-attention-banner" style="margin:10px 0 14px 0;padding:10px 14px;'
-          + 'background:#f0fdf4;border:1px solid #16a34a;border-left-width:5px;border-radius:6px;color:#166534">'
-          + '<strong>✓ Nothing needs attention</strong> ' + lbl + '</div>';
-        return;
+  // Needs-attention is a SINGLE surface now — the toolbar chip. Clicking it opens
+  // the same rich scan popover used for "all clear" (per-check pass counts + a
+  // drill-in link per flagged item). The old in-body banner that duplicated this
+  // below the header is gone. Kept as a named entry point for any caller: anchor
+  // the popover on the chip button.
+  function _aigShowNeedsAttention() {
+    var chip = document.querySelector('#aig-needs-attention-chip .aig-na-chip')
+            || document.getElementById('aig-needs-attention-chip');
+    if (chip && window._aigShowAllClearInfo) window._aigShowAllClearInfo(chip);
+  }
+  window._aigShowNeedsAttention = _aigShowNeedsAttention;
+
+  // "All clear" explainer popover: says what the deterministic needs-attention
+  // scan means and lists the checks behind it (all passing when all-clear), so
+  // the user can see there's nothing to act on — or what would be flagged.
+  // The honest headline for an investigation the scan flagged NOTHING in. "All
+  // clear" (green) is reserved for an investigation that has member studies AND
+  // at least one has run — otherwise there is simply nothing evaluated yet, which
+  // is a neutral state, not a validated one (issue #1618, bug 3: "✓ All clear" on
+  // an empty / never-run investigation read as if the work had passed).
+  function _naQuietState(summary) {
+    summary = summary || {};
+    var members = (summary.member_count != null) ? summary.member_count : null;
+    var evaluated = (summary.evaluated_count != null) ? summary.evaluated_count : null;
+    if (members === 0) return { label: 'No studies yet', cls: 'aig-na-quiet', color: '#475569' };
+    if (evaluated === 0) return { label: 'No runs yet', cls: 'aig-na-quiet', color: '#475569' };
+    return { label: '✓ All clear', cls: 'aig-na-clear', color: '#166534' };
+  }
+
+  function _aigCloseAllClearInfo() { var p = document.getElementById('aig-allclear-pop'); if (p) p.remove(); }
+  // Shared body of the needs-attention scan (honest headline + per-check rows with
+  // drill-in). Rendered both into the Needs-attention tab and the legacy popover.
+  function _aigScanBodyHtml(d) {
+    d = d || {};
+    var summary = d.summary || {};
+    var checks = d.checks || [];
+    var memberCount = (summary.member_count != null) ? summary.member_count : null;
+    var total = summary.total || 0;
+    // Group the live items by kind so a flagged check can list its actual refs.
+    var byKindItems = {};
+    (d.items || []).forEach(function (it) {
+      (byKindItems[it.kind] = byKindItems[it.kind] || []).push(it);
+    });
+    // Hover help per check — what the scan actually looks at (so the popover
+    // explains itself without a block of prose).
+    var HELP = {
+      uncovered_ac: 'Every acceptance criterion in the investigation is linked to a study that gates it.',
+      verdict_divergence: 'Each study’s computed verdict matches the gate its author declared (no silent divergence).',
+      hard_gate: 'No study has a failing hard gate in its latest run.',
+      test_regression: 'No behavior test that once passed is now failing.',
+      diagnostic_branch_needed: 'Any failed / needs-calibration verdict has a diagnostic study seeded to investigate why.',
+      invariant_regression: 'No declared invariant (invariant_check) has been invalidated or weakened.',
+      open_feedback: 'No expert feedback is left open (all applied or dismissed).',
+      param_drift: 'A run’s applied parameters still match the study’s enforced/pinned values.',
+      unregistered_confirmatory: 'Confirmatory studies are registered against the claim they confirm.',
+      stale_finding: 'No finding is stale relative to the run it was derived from.',
+      unresolved_composite: 'Every study\'s declared composite resolves to a registered composite id — so it can build and run.',
+      env_stale: 'Run environments (deps/image) are current, not stale.',
+      nondeterministic: 'Runs are reproducible (seeded / deterministic where required).',
+      phantom_observable: 'Every declared observable actually exists in the built composite’s structure.'
+    };
+    // Only the checks that FLAG something — the passing checks are rolled into one
+    // muted line so this tab is just a list of the things to fix, not a wall of ✓.
+    var flaggedChecks = checks.filter(function (c) { return (c.flagged || 0) > 0; });
+    var passingCount = checks.length - flaggedChecks.length;
+    var _quiet = _naQuietState(summary);
+
+    // Item kinds the scan flags that have NO corresponding check row (e.g.
+    // viz_broken) still count toward the badge (summary.total) but, without this,
+    // never render — so the tab reads "all clear" while the badge shows N. Build a
+    // synthetic section for each orphan kind from its items.
+    var _checkKinds = {};
+    checks.forEach(function (c) { _checkKinds[c.kind] = 1; });
+    var _orphanLabels = { viz_broken: 'Broken figures' };
+    var orphanChecks = Object.keys(byKindItems)
+      .filter(function (k) { return !_checkKinds[k]; })
+      .map(function (k) {
+        var its = byKindItems[k] || [];
+        return { kind: k, issue_label: _orphanLabels[k] || k.replace(/_/g, ' '),
+                 flagged: its.length, severity: (its[0] || {}).severity || 'medium' };
+      });
+
+    if (total === 0 || (flaggedChecks.length === 0 && orphanChecks.length === 0)) {
+      // Nothing to fix — honest quiet / all-clear, no green wall.
+      return '<div style="font-weight:700;color:' + _quiet.color + '">' + _esc(_quiet.label) + '</div>'
+        + (checks.length ? '<div class="muted" style="font-size:0.9em;margin-top:4px">✓ all ' + checks.length + ' checks clear'
+            + (memberCount != null ? ' across ' + memberCount + ' member stud' + (memberCount === 1 ? 'y' : 'ies') : '') + '</div>' : '')
+        + '<div style="margin-top:9px;padding-top:7px;border-top:1px solid #f1f5f9">'
+          + '<a href="#" onclick="window._aigOpenDecisionsTab&&window._aigOpenDecisionsTab();return false;" style="color:#2563eb;text-decoration:none;font-size:0.92em">What are these checks? Open the Decisions tab →</a>'
+        + '</div>';
+    }
+
+    // Build the visible sections AND a plain-text copy payload (one line per item,
+    // ready to paste straight to Claude). Each section carries a severity rank so
+    // the tab can lead with what matters and tuck the low-priority backlog behind
+    // an expander (0=high, 1=medium, 2=low).
+    var _SR = { high: 0, medium: 1, low: 2 };
+    var copyLines = [];
+    var sections = flaggedChecks.concat(orphanChecks).map(function (c) {
+      var help = HELP[c.kind] || '';
+      var items = byKindItems[c.kind] || [];
+      var flagged = c.flagged || items.length || 0;
+      var groupLabel = c.issue_label || c.label || c.kind;
+      // Section severity = worst (lowest-rank) of its items; fall back to the
+      // check's own severity when the scan gave a count but no per-item detail.
+      var rank = items.length
+        ? items.reduce(function (m, it) { var r = _SR[it.severity]; return (r != null && r < m) ? r : m; }, 3)
+        : (_SR[c.severity] != null ? _SR[c.severity] : 1);
+      var lis;
+      if (items.length) {
+        lis = items.map(function (it) {
+          var ref = (it.study || it.ref || '').toString();
+          var label = _esc((it.title || it.ref || it.kind || '').toString());
+          var detail = it.detail ? _esc(it.detail.toString()) : '';
+          var hint = it.action_hint ? _esc(it.action_hint.toString()) : '';
+          var studyTag = (it.study && it.title && it.title.indexOf(it.study) < 0)
+            ? ' <span class="muted" style="font-size:0.85em">· ' + _esc(it.study) + '</span>' : '';
+          // plain-text copy line
+          var ct = '- [' + groupLabel + '] ' + (it.title || it.ref || it.kind || '');
+          if (it.study && (!it.title || it.title.indexOf(it.study) < 0)) ct += ' (' + it.study + ')';
+          if (it.detail) ct += ' — ' + it.detail;
+          if (it.action_hint) ct += ' · ' + it.action_hint;
+          copyLines.push(ct);
+          // Link to exactly where it's fixed: the member study (opened to its
+          // conclusions tab); an investigation-level item (no study) → Decisions.
+          var link = ref
+            ? '<a href="#" onclick="_openStudyInsideInvestigation(\'' + _esc(ref) + '\',\'conclusions\');return false;" style="color:#2563eb;text-decoration:none">' + label + ' →</a>'
+            : '<a href="#" onclick="window._aigOpenDecisionsTab&&window._aigOpenDecisionsTab();return false;" style="color:#2563eb;text-decoration:none">' + label + ' →</a>';
+          // Bridged discovery-cycle fix (if this item maps to a GenerationRequest):
+          // a gate badge + a "Fix with agent" dispatch button. Absent in a
+          // snapshot (no fix backend) or for deterministic re-run-only kinds.
+          var fx = (window._naFixMap || {})[(it.kind || '') + '|' + ref];
+          var fixHtml = '';
+          if (fx) {
+            var auto = fx.gate === 'auto';
+            var badge = '<span title="discovery-cycle fix: ' + _esc(fx.kind)
+              + (fx.skill ? ' (skill ' + _esc(fx.skill) + ')' : '') + '" '
+              + 'style="font-size:0.78em;font-weight:600;border-radius:5px;padding:1px 6px;margin-right:6px;'
+              + (auto ? 'color:#166534;background:#dcfce7;border:1px solid #bbf7d0'
+                      : 'color:#92400e;background:#fef3c7;border:1px solid #fde68a') + '">'
+              + (auto ? '⚡ auto-fix' : '✋ review') + ' · ' + _esc(fx.kind) + '</span>';
+            var fixBtn = '<button type="button" class="na-fix-btn" data-sk="' + _esc(it.kind || '')
+              + '" data-ref="' + _esc(ref) + '" onclick="_naFixItem(this)" '
+              + 'style="font-size:0.78em;font-weight:600;color:#2563eb;background:#eff6ff;'
+              + 'border:1px solid #dbeafe;border-radius:5px;padding:1px 7px;cursor:pointer">🔧 Fix with agent</button>';
+            fixHtml = '<div style="margin-top:3px">' + badge + fixBtn + '</div>';
+          }
+          return '<li style="margin-top:4px;font-size:0.92em;line-height:1.3">'
+            + link + studyTag
+            + (detail ? '<span style="color:#475569;word-break:break-word"> — ' + detail + '</span>' : '')
+            + (hint ? '<span style="color:#aab4c0;font-size:0.92em"> · ' + hint + '</span>' : '')
+            + fixHtml
+            + '</li>';
+        }).join('');
+      } else {
+        // Flagged but the scan gave no per-item detail — surface count + a route.
+        copyLines.push('- [' + groupLabel + '] ' + flagged + ' flagged (see Decisions tab for detail)');
+        lis = '<li style="margin-top:4px;font-size:0.9em;color:#64748b">' + flagged + ' flagged — '
+          + '<a href="#" onclick="window._aigOpenDecisionsTab&&window._aigOpenDecisionsTab();return false;" style="color:#2563eb;text-decoration:none">open Decisions →</a></li>';
       }
-      var bySev = d.summary.by_severity || {};
-      var high = bySev.high || 0;
-      var head = '⚠ Needs attention — ' + high + ' high, ' + total + ' total';
-      // Human-readable name + which study tab a click should land on, per kind.
-      // These are follow-ups the deterministic scan flags — NOT app updates.
-      var _naKindMeta = {
-        diagnostic_branch_needed: {label: 'Diagnostic study needed', tab: 'conclusions'},
-        next_action_ready:        {label: 'Next action ready',        tab: 'conclusions'},
-        invariant_regression:     {label: 'Invariant regression',     tab: 'conclusions'},
-        uncovered_ac:             {label: 'Acceptance criterion uncovered', tab: 'tests'},
-        open_feedback:            {label: 'Open expert feedback',      tab: 'overview'}
-      };
-      var items = (d.items || []).map(function(it) {
-        var st = _naSeverityStyle(it.severity);
-        var ref = (it.study || it.ref || '').toString();
-        var kindRaw = (it.kind || '').toString();
-        var meta = _naKindMeta[kindRaw] || {label: kindRaw.replace(/_/g, ' '), tab: 'conclusions'};
-        var refHtml = ref ? '<code>' + _esc(ref) + '</code>' : '<span class="muted">—</span>';
-        var hint = it.action_hint ? ' &nbsp;·&nbsp; ' + _esc(it.action_hint.toString()) : '';
-        var titleLine = it.title
-          ? '<div style="font-size:0.9em;margin-top:2px">' + _esc(it.title.toString()) + '</div>'
-          : '';
-        // Clickable when the item names a study: open it at the relevant tab
-        // (verdict-based items → the conclusions/Decide tab).
-        var open = ref
-          ? ' role="button" tabindex="0" onclick="_openStudyInsideInvestigation(\'' + _esc(ref) + '\',\'' + meta.tab + '\')"'
-            + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}"'
-            + ' title="Open study &quot;' + _esc(ref) + '&quot; at its verdict"'
-          : '';
-        var arrow = ref ? '<span style="float:right;opacity:.55;font-size:0.9em">open →</span>' : '';
-        return '<li class="na-item' + (ref ? ' na-item-click' : '') + '"' + open
-          + ' style="margin-top:7px;padding:5px 8px 6px 10px;border-left:3px solid ' + st.bd + ';border-radius:4px'
-          + (ref ? ';cursor:pointer' : '') + '">'
-          + arrow
-          + '<span style="color:' + st.dot + ';font-weight:700">●</span> '
-          + '<strong style="font-size:0.9em">' + _esc(meta.label) + '</strong> &nbsp;·&nbsp; ' + refHtml + hint
-          + titleLine + '</li>';
-      }).join('');
-      var byKind = d.summary.by_kind || {};
-      var breakdown = Object.keys(byKind).sort(function(a, b) {
-        return (byKind[b] || 0) - (byKind[a] || 0);
-      }).map(function(k) {
-        var m = _naKindMeta[k];
-        return (byKind[k] || 0) + '× ' + _esc(m ? m.label : k.replace(/_/g, ' '));
-      }).join(' &nbsp;·&nbsp; ');
-      var sev = _naSeverityStyle(high ? 'high' : 'medium');
-      // Plain-language explainer so the panel is self-describing (the user asked
-      // "what ARE these?"): they're automated follow-ups, and each is clickable.
-      var explain = '<div class="muted" style="font-size:0.84em;margin:2px 14px 4px;line-height:1.45">'
-        + 'Automated checks (no AI) that flag studies needing a follow-up — e.g. a study whose '
-        + 'verdict is <em>failed</em> or <em>needs-calibration</em> but has no diagnostic study seeded '
-        + 'to investigate why. Not app updates. <strong>Click any item</strong> to open that study at the verdict.</div>';
-      container.innerHTML =
-        '<details class="needs-attention-banner" style="margin:10px 0 14px 0;background:' + sev.bg
-        + ';border:1px solid ' + sev.bd + ';border-left-width:5px;border-radius:6px;color:' + sev.col + '">'
-        + '<summary style="padding:10px 14px;cursor:pointer;list-style:none;outline:none">'
-        + '<strong>' + head + '</strong>'
-        + '<span class="na-toggle-hint" style="opacity:.6;font-style:italic;font-size:0.85em;margin-left:8px">— click to expand</span>'
-        + (breakdown ? '<div class="muted" style="font-size:0.82em;margin-top:5px">' + breakdown + '</div>' : '')
-        + '</summary>'
-        + explain
-        + '<ul style="margin:4px 0 12px 0;padding:0 14px 0 18px;list-style:none;font-size:0.92em">'
-        + items + '</ul>'
+      var sevDot = rank === 0 ? '#dc2626' : (rank === 1 ? '#d97706' : '#94a3b8');
+      var html = '<div style="margin-top:10px">'
+        + '<div style="font-weight:600;color:#b45309;font-size:0.92em;display:flex;align-items:baseline;gap:6px"' + (help ? ' title="' + _esc(help) + '"' : '') + '>'
+          + '<span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:' + sevDot + ';display:inline-block;transform:translateY(-1px)"></span>'
+          + '<span>' + _esc(groupLabel) + ' <span class="muted" style="font-weight:400">· ' + flagged + '</span></span></div>'
+        + '<ul style="margin:3px 0 0;padding:0;list-style:none">' + lis + '</ul>'
+        + '</div>';
+      return { rank: rank, html: html };
+    });
+    // Lead with the highest-severity sections; collapse the low-priority (rank 2)
+    // backlog behind an expander so a flood of low items can't bury the real work.
+    sections.sort(function (a, b) { return a.rank - b.rank; });
+    var primary = sections.filter(function (s) { return s.rank <= 1; });
+    var backlog = sections.filter(function (s) { return s.rank === 2; });
+    var sectionsHtml = primary.map(function (s) { return s.html; }).join('');
+    if (backlog.length) {
+      var backlogCount = backlog.reduce(function (n, s) {
+        var m = /·\s*(\d+)/.exec(s.html); return n + (m ? parseInt(m[1], 10) : 1);
+      }, 0);
+      sectionsHtml += '<details style="margin-top:11px">'
+        + '<summary style="cursor:pointer;color:#64748b;font-size:0.9em;font-weight:600;list-style:none">'
+          + '▸ ' + backlogCount + ' low-priority item' + (backlogCount === 1 ? '' : 's') + ' (' + backlog.length + ' check' + (backlog.length === 1 ? '' : 's') + ')</summary>'
+        + '<div style="margin-top:2px;opacity:0.9">' + backlog.map(function (s) { return s.html; }).join('') + '</div>'
         + '</details>';
-    }).catch(function() { /* tolerant — leave the panel empty */ });
+    }
+
+    var invName = (d.investigation || window._currentIset || '').toString();
+    var copyText = 'Needs attention — investigation "' + invName + '" (' + total + ' item' + (total === 1 ? '' : 's') + '):\n' + copyLines.join('\n');
+    var copyAttr = encodeURIComponent(copyText);
+
+    return (
+      '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px">'
+        + '<span style="font-weight:700;color:#b45309">⚠ ' + total + ' need' + (total === 1 ? 's' : '') + ' attention</span>'
+        + '<span style="display:flex;align-items:center;gap:10px">'
+          + (memberCount != null ? '<span class="muted" style="font-size:0.9em;white-space:nowrap">' + memberCount + ' member stud' + (memberCount === 1 ? 'y' : 'ies') + ' scanned</span>' : '')
+          + ((window._naFixSummary && window._naFixSummary.auto_fixable > 0)
+              ? '<button type="button" class="na-autofix-btn" onclick="_naRunAutoFix(this)" '
+                + 'title="Dispatch the safe (auto-gated) fixes to the discovery-cycle auditing agent" '
+                + 'style="font-size:0.84em;font-weight:600;color:#166534;background:#dcfce7;border:1px solid #bbf7d0;border-radius:6px;padding:3px 9px;cursor:pointer;white-space:nowrap">⚡ Run auto-fixes (' + window._naFixSummary.auto_fixable + ')</button>'
+              : '')
+          + '<button type="button" class="na-copy-btn" data-copy="' + copyAttr + '" onclick="_naCopy(this)" title="Copy the list as plain text — to paste straight to Claude" '
+            + 'style="font-size:0.84em;font-weight:600;color:#2563eb;background:#eff6ff;border:1px solid #dbeafe;border-radius:6px;padding:3px 9px;cursor:pointer;white-space:nowrap">⧉ Copy</button>'
+        + '</span>'
+      + '</div>'
+      + sectionsHtml
+      + (passingCount > 0 ? '<div class="muted" style="font-size:0.86em;margin-top:11px">✓ ' + passingCount + ' other check' + (passingCount === 1 ? '' : 's') + ' clear</div>' : '')
+      + '<div style="margin-top:9px;padding-top:7px;border-top:1px solid #f1f5f9">'
+        + '<a href="#" onclick="window._aigOpenDecisionsTab&&window._aigOpenDecisionsTab();return false;" '
+        + 'style="color:#2563eb;text-decoration:none;font-size:0.92em">What are these checks? Open the Decisions tab →</a>'
+      + '</div>'
+    );
+  }
+
+  // Copy the needs-attention list (plain text, from the button's data-copy) to the
+  // clipboard so the user can paste it straight to Claude. Async clipboard with a
+  // textarea+execCommand fallback (older/insecure contexts); brief "Copied ✓" ack.
+  function _naCopy(btn) {
+    if (!btn) return;
+    var t = btn.getAttribute('data-copy') || '';
+    try { t = decodeURIComponent(t); } catch (e) { /* keep raw */ }
+    var ack = function () {
+      var o = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', o);
+      btn.textContent = 'Copied ✓';
+      setTimeout(function () { btn.textContent = btn.getAttribute('data-label') || '⧉ Copy'; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ack).catch(function () { _naCopyFallback(t, ack); });
+    } else {
+      _naCopyFallback(t, ack);
+    }
+  }
+  function _naCopyFallback(t, ack) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      if (ack) ack();
+    } catch (e) { /* no-op */ }
+  }
+  window._naCopy = _naCopy;
+
+  // Legacy floating popover around the shared scan body (kept for back-compat).
+  function _aigShowAllClearInfo(anchor) {
+    if (document.getElementById('aig-allclear-pop')) { _aigCloseAllClearInfo(); return; }   // toggle
+    var pop = document.createElement('div');
+    pop.id = 'aig-allclear-pop';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'Needs-attention scan');
+    pop.style.cssText = 'position:absolute;z-index:80;background:#fff;border:1px solid #e2e8f0;border-radius:8px;'
+      + 'box-shadow:0 8px 28px rgba(0,0,0,0.16);padding:10px 12px;min-width:320px;max-width:440px;text-align:left;'
+      + 'max-height:78vh;overflow:auto;font-size:0.85em;color:#334155;line-height:1.32';
+    pop.innerHTML = _aigScanBodyHtml(window._lastNeedsAttention || {});
+    document.body.appendChild(pop);
+    var r = anchor.getBoundingClientRect();
+    var top = Math.round(r.bottom + (window.scrollY || window.pageYOffset || 0) + 6);
+    var left = Math.round(Math.min(r.left + (window.scrollX || window.pageXOffset || 0),
+                                   (window.innerWidth - pop.offsetWidth - 8) + (window.scrollX || 0)));
+    pop.style.top = top + 'px';
+    pop.style.left = Math.max(8, left) + 'px';
+  }
+  window._aigShowAllClearInfo = _aigShowAllClearInfo;
+  // "What are these checks?" -> open the investigation's Decisions tab, where the
+  // needs-attention / decisions items live with their full context. Makes sure the
+  // investigation overview is expanded first so the brief tabs are visible.
+  window._aigOpenDecisionsTab = function () {
+    _aigCloseAllClearInfo();
+    try {
+      if (_invOverviewCollapsed && _invOverviewCollapsed()) _toggleInvOverview();
+    } catch (e) { /* ignore */ }
+    var open = function () {
+      var btn = document.querySelector('.inv-brief-tab[onclick*="decisions"]');
+      if (btn) { btn.click(); if (btn.scrollIntoView) { try { btn.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {} } }
+    };
+    // The brief tabs may need a beat to render after expanding the overview.
+    if (document.querySelector('.inv-brief-tab[onclick*="decisions"]')) open();
+    else setTimeout(open, 60);
+  };
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && (e.target.closest('#aig-allclear-pop') || e.target.closest('.aig-na-chip'))) return;
+    _aigCloseAllClearInfo();
+  }, true);
+
+  // Needs-attention is now a TAB in the investigation-detail strip (not a top-bar
+  // chip). This fills the tab's panel (#inv-attention-mount) with the full scan and
+  // reflects the flagged count on the tab button's badge.
+  function _renderInvNeedsAttention(name) {
+    var mount = document.getElementById('inv-attention-mount');
+    var tab = document.querySelector('.inv-brief-tab[onclick*="attention"]');
+    if (!mount && !tab) return;
+    // Clear the "Scanning…" spinner with a note — so the tab never hangs on a
+    // 404 / failed load (e.g. a snapshot whose needs-attention JSON is missing,
+    // or a transient error). Only touch the mount when it's still OUR scan.
+    var _clear = function (msg) {
+      if (window._currentIset && window._currentIset !== name) return;
+      var m = document.getElementById('inv-attention-mount');
+      if (m) m.innerHTML = '<div class="muted" style="padding:6px 2px">' + msg + '</div>';
+    };
+    // Snapshot-aware: DataSource maps this to the baked
+    // /api/needs-attention/<slug>.json offline; live hits the query endpoint.
+    // Raw fetch (the .json-less live path) 404s in a bundle and hangs the tab.
+    var _load = (window.DataSource && window.DataSource.loadNeedsAttention)
+      ? window.DataSource.loadNeedsAttention(name)
+      : fetch('/api/needs-attention?investigation=' + encodeURIComponent(name),
+              {headers: {Accept: 'application/json'}})
+          .then(function (r) { return r.ok ? r.json() : null; });
+    _load
+      .then(function (d) {
+        if (!d || !d.summary) { _clear('Needs-attention scan unavailable.'); return; }
+        if (window._currentIset && window._currentIset !== name) return;  // stale
+        window._lastNeedsAttention = d;   // the popover/tab read this
+        var total = (d.summary.total) || 0;
+        // Honest quiet/clear state (issue #1618, bug 3): "✓ All clear" only when
+        // something was actually evaluated — otherwise "No studies yet" / "No runs
+        // yet", a neutral state, not a validated pass. Drives the tab's tooltip.
+        var _q = _naQuietState(d.summary);
+        // Best-effort: load the bridged fix-requests (live only; a published
+        // snapshot 404s → no fix UI, which is correct) so each item can show its
+        // mapped discovery-cycle fix + gate, then render.
+        _naLoadFixRequests(name).then(function () {
+          var m = document.getElementById('inv-attention-mount');
+          if (m) m.innerHTML = _aigScanBodyHtml(d);
+          try { _autofitInvIntroIfActive('attention'); } catch (e) { /* best-effort */ }
+        });
+        // Reflect the flagged count on the tab button (amber badge when > 0),
+        // and never let a quiet/never-run investigation read as a validated pass.
+        var tb = document.querySelector('.inv-brief-tab[onclick*="attention"]');
+        if (tb) {
+          var old = tb.querySelector('.inv-brief-tab-badge');
+          if (old) old.remove();
+          if (total > 0) {
+            tb.classList.add('inv-brief-tab-attn');
+            tb.title = total + ' item' + (total === 1 ? '' : 's') + ' need attention';
+            var b = document.createElement('span');
+            b.className = 'inv-brief-tab-badge attn';
+            b.textContent = total;
+            tb.appendChild(b);
+          } else {
+            tb.classList.remove('inv-brief-tab-attn');
+            tb.title = _q.label;   // "No studies yet" / "No runs yet" / "✓ All clear"
+          }
+        }
+      }).catch(function () { _clear('Needs-attention scan unavailable.'); });
   }
   window._renderInvNeedsAttention = _renderInvNeedsAttention;
+
+  // Load the needs-attention items bridged to typed discovery-cycle fix-requests
+  // (GET /api/needs-attention-requests/<slug>) and index them by scan_kind|ref so
+  // _aigScanBodyHtml can annotate each item with its mapped fix + gate. Live-only
+  // and best-effort: a published snapshot has no fix backend, so a 404 just leaves
+  // the map empty and no fix affordances render. Always resolves.
+  function _naLoadFixRequests(name) {
+    window._naFixMap = {}; window._naFixSummary = null; window._naFixName = name;
+    return fetch('/api/needs-attention-requests/' + encodeURIComponent(name),
+                 {headers: {Accept: 'application/json'}})
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rq) {
+        if (!rq) return;
+        window._naFixSummary = {name: name, auto_fixable: rq.auto_fixable || 0,
+                                total: rq.total || 0};
+        var map = {};
+        (rq.requests || []).forEach(function (req) {
+          var pv = req.provenance || {};
+          map[(pv.scan_kind || '') + '|' + (pv.ref || '')] =
+            {kind: req.kind, gate: req.gate, skill: req.skill || ''};
+        });
+        window._naFixMap = map;
+      })
+      .catch(function () { /* best-effort */ });
+  }
+
+  // A brief bottom-right toast for fix-dispatch outcomes.
+  function _naToast(msg, warn) {
+    try {
+      var t = document.createElement('div');
+      t.textContent = msg;
+      t.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;max-width:360px;'
+        + 'padding:10px 14px;border-radius:8px;font-size:0.9em;line-height:1.35;'
+        + 'box-shadow:0 2px 10px rgba(0,0,0,0.18);color:#fff;background:'
+        + (warn ? '#b45309' : '#166534');
+      document.body.appendChild(t);
+      setTimeout(function () { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; }, 3600);
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 4200);
+    } catch (e) { /* no-op */ }
+  }
+
+  // Summarize a /autofix or /fix outcome payload into a one-line toast.
+  function _naFixOutcomeMsg(j) {
+    if (!j) return {msg: 'No response from the fix agent.', warn: true};
+    if (j.filler_configured === false) {
+      return {msg: 'No auto-fix agent is configured ($VIVA_FILLER_CMD). '
+        + 'The fixes are queued for review in the discovery cycle.', warn: true};
+    }
+    var outs = j.outcomes || (j.outcome ? [j.outcome] : []);
+    var applied = outs.filter(function (o) { return o && o.outcome === 'applied'; }).length;
+    var queued = outs.filter(function (o) { return o && o.outcome === 'queued_for_review'; }).length;
+    var errs = outs.filter(function (o) { return o && o.outcome === 'error'; }).length;
+    if (!outs.length && j.found === false) return {msg: 'That item is no longer flagged.', warn: true};
+    return {msg: 'Auto-fix: ' + applied + ' applied, ' + queued + ' queued, ' + errs + ' error(s).',
+            warn: errs > 0 && applied === 0};
+  }
+
+  // "Run auto-fixes" — dispatch the safe (auto-gated) bridged fixes to the
+  // discovery-cycle filler / auditing agent, then re-scan so cleared items drop.
+  function _naRunAutoFix(btn) {
+    var name = (window._naFixSummary && window._naFixSummary.name) || window._currentIset;
+    if (!name) return;
+    var label = btn && btn.textContent;
+    if (btn) { btn.disabled = true; btn.textContent = '… running'; }
+    apiFetch('POST', '/api/needs-attention/' + encodeURIComponent(name) + '/autofix', {})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var o = _naFixOutcomeMsg(j); _naToast(o.msg, o.warn);
+        _renderInvNeedsAttention(name);
+      })
+      .catch(function () {
+        _naToast('Auto-fix failed to dispatch.', true);
+        if (btn) { btn.disabled = false; btn.textContent = label || '⚡ Run auto-fixes'; }
+      });
+  }
+  window._naRunAutoFix = _naRunAutoFix;
+
+  // Per-item "Fix with agent" — dispatch ONE needs-attention item (the click is
+  // the gate, so it fills even a normally review-gated kind), then re-scan.
+  function _naFixItem(btn) {
+    if (!btn) return;
+    var name = window._naFixName || window._currentIset;
+    var sk = btn.getAttribute('data-sk') || '';
+    var ref = btn.getAttribute('data-ref') || '';
+    if (!name) return;
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = '… fixing';
+    apiFetch('POST', '/api/needs-attention/' + encodeURIComponent(name) + '/fix',
+             {scan_kind: sk, ref: ref})
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        var o = _naFixOutcomeMsg(j); _naToast(o.msg, o.warn);
+        _renderInvNeedsAttention(name);
+      })
+      .catch(function () {
+        _naToast('Fix failed to dispatch.', true);
+        btn.disabled = false; btn.textContent = label || '🔧 Fix with agent';
+      });
+  }
+  window._naFixItem = _naFixItem;
 
   // "Run unblocked" — kick off every variant in the current investigation
   // whose required-before-run gates are satisfied. POSTs to start a
@@ -9889,11 +13382,7 @@
     var panel = document.getElementById('investigation-run-progress');
     if (btn) { btn.disabled = true; btn.textContent = '… queuing'; }
     if (panel) { panel.style.display = ''; panel.innerHTML = '<div class="inv-run-progress-banner">Queuing run-unblocked job…</div>'; }
-    fetch('/api/investigation-run-unblocked', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: name}),
-    }).then(function(r) {
+    apiFetch('POST', '/api/investigation-run-unblocked', {investigation: name}).then(function(r) {
       return r.json().then(function(j) { return {ok: r.ok, body: j, status: r.status}; });
     }).then(function(res) {
       if (!res.ok) {
@@ -9949,17 +13438,13 @@
     var panel = document.getElementById('investigation-run-progress');
     if (btn) { btn.disabled = true; btn.textContent = '… launching'; }
     if (panel) { panel.style.display = ''; panel.innerHTML = '<div class="inv-run-progress-banner">Launching reruns…</div>'; }
-    fetch('/api/investigation-rerun', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ investigation: name }),
-    }).then(function(r) {
+    apiFetch('POST', '/api/investigation-rerun', { investigation: name }).then(function(r) {
       return r.json().then(function(j) { return { ok: r.ok, body: j, status: r.status }; });
     }).then(function(res) {
-      if (btn) { btn.disabled = false; btn.textContent = '▶ Run current spec'; }
+      if (btn) { btn.disabled = false; btn.textContent = '▶'; }
       if (!res.ok) {
         var errMsg = 'Rerun failed: ' + ((res.body && res.body.error) || res.status);
-        if (typeof _showToast === 'function') _showToast(errMsg); else alert(errMsg);
+        if (typeof _showToast === 'function') _showToast(errMsg, { danger: true }); else alert(errMsg);
         if (panel) panel.innerHTML = '<div class="inv-run-progress-banner inv-run-error">' + _h(errMsg) + '</div>';
         return;
       }
@@ -9986,9 +13471,9 @@
         setTimeout(function() { _openInvestigationDetail(name); }, 500);
       }
     }).catch(function(err) {
-      if (btn) { btn.disabled = false; btn.textContent = '▶ Run current spec'; }
+      if (btn) { btn.disabled = false; btn.textContent = '▶'; }
       var netMsg = 'Network error: ' + err;
-      if (typeof _showToast === 'function') _showToast(netMsg); else alert(netMsg);
+      if (typeof _showToast === 'function') _showToast(netMsg, { danger: true }); else alert(netMsg);
       if (panel) panel.innerHTML = '<div class="inv-run-progress-banner inv-run-error">' + _h(netMsg) + '</div>';
     });
   }
@@ -10014,14 +13499,10 @@
       if (!prog.waiting) { lastDone = (prog.done || 0); return; }
       if ((prog.done || 0) === lastDone) return;   // nothing settled since last look
       lastDone = (prog.done || 0);
-      fetch(_api('/api/investigation-run-redrive'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: jobId })
-      }).catch(function() { /* best-effort: the next change re-tries */ });
+      apiFetch('POST', '/api/investigation-run-redrive', { job_id: jobId }).catch(function() { /* best-effort: the next change re-tries */ });
     }
     function tick() {
-      fetch('/api/investigation-run-unblocked-status?job_id=' + encodeURIComponent(jobId))
+      apiFetch('GET', '/api/investigation-run-unblocked-status?job_id=' + encodeURIComponent(jobId))
         .then(function(r) { return r.json().then(function(j) { return {ok: r.ok, body: j}; }); })
         .then(function(res) {
           if (!res.ok) return;
@@ -10124,28 +13605,399 @@
         for (var k in entry) { if (entry.hasOwnProperty(k)) e[k] = entry[k]; }
         if (!e.condition) e.condition = 'tests-passed';
         if (!e.relation) {
-          e.relation = (e.outputs_used && e.outputs_used.length) ? 'model-input' : 'leads-to';
+          // A synthesized dependency edge (interface input / prerequisite) is a
+          // "builds on" relation by default; an authored parent_relations entry
+          // can retype it to tests / motivates / alternative-to.
+          e.relation = 'builds-on';
         }
         out.push(e);
       }
     });
     return out;
   }
-  // W13 — edge-relation vocabulary → stroke styling + legend label.
+  // Four canonical edge relations → stroke styling + legend label. `arrow:false`
+  // renders undirected (alternative-to is a symmetric "competing approaches" tie,
+  // not a direction). Legacy relations are alias-mapped in _dagRelStyle.
   var _DAG_REL_STYLE = {
-    'leads-to':             { color: '#94a3b8', dash: null,  label: 'leads to' },
-    'model-input':          { color: '#2563eb', dash: null,  label: 'model input' },
-    'evidence':             { color: '#0d9488', dash: '5 3', label: 'evidence' },
-    'calibrates-threshold': { color: '#ca8a04', dash: '2 3', label: 'calibrates threshold' },
-    'refutes-alternative':  { color: '#dc2626', dash: '5 3', label: 'refutes alternative' },
+    'builds-on':      { color: '#2563eb', dash: null,  label: 'builds on',      arrow: true },
+    'tests':          { color: '#9333ea', dash: '7 3', label: 'tests',          arrow: true },
+    'motivates':      { color: '#d97706', dash: '2 4', label: 'motivates',      arrow: true },
+    'alternative-to': { color: '#64748b', dash: '1 4', label: 'alternative to', arrow: false },
+  };
+  var _DAG_REL_ALIASES = {
+    'leads-to': 'builds-on', 'leads to': 'builds-on',
+    'model-input': 'builds-on', 'model input': 'builds-on',
+    'evidence': 'builds-on', 'calibrates-threshold': 'builds-on', 'regulatory': 'builds-on',
+    'refutes': 'tests', 'refutes-alternative': 'tests',
+    'precedes': 'motivates', 'alternative': 'alternative-to',
   };
   function _dagRelStyle(rel) {
-    // Map legacy aliases onto the canonical vocabulary.
-    if (rel === 'regulatory') rel = 'calibrates-threshold';
-    if (rel === 'refutes')    rel = 'refutes-alternative';
-    if (rel === 'leads to')   rel = 'leads-to';
-    return _DAG_REL_STYLE[rel] || _DAG_REL_STYLE['leads-to'];
+    rel = String(rel || '').trim().toLowerCase();
+    rel = _DAG_REL_ALIASES[rel] || rel;
+    return _DAG_REL_STYLE[rel] || _DAG_REL_STYLE['builds-on'];
   }
+
+  // The investigation-graph legend (Progress / Verdict / Evidence / Edges),
+  // built from the same ontology tables the graph uses. Used to fill the "?"
+  // info-chip popover (it was previously an always-visible strip below the
+  // graph). Static content, so it can be rendered once.
+  function _buildDagLegendHtml() {
+    var _lg = function (color, icon, label) {
+      return '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:14px">' +
+        '<span style="color:' + color + ';font-size:1em">' + icon + '</span>' +
+        '<span>' + label + '</span></span>';
+    };
+    var _edgeLg = function (rel) {
+      var st = _dagRelStyle(rel);
+      var line = 'border-bottom:2px ' + (st.dash ? 'dashed' : 'solid') + ' ' + st.color;
+      return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px">' +
+        '<span style="width:18px;' + line + ';display:inline-block;line-height:0">&nbsp;</span>' +
+        '<span>' + st.label + '</span></span>';
+    };
+    var _tierLg = function (tv) {
+      var m = _TIER_META[tv], pips = '';
+      for (var i = 0; i < 3; i++) pips += '<span style="color:' + (i < m.pips ? '#334155' : '#cbd5e1') + '">●</span>';
+      return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px">' +
+        '<span style="font-size:0.85em;letter-spacing:1px">' + pips + '</span><span>' + m.label + '</span></span>';
+    };
+    var row = function (label, items) {
+      return '<div style="margin-top:8px"><div style="font-weight:600;color:#475569;margin-bottom:3px">' +
+        label + '</div><div style="display:flex;flex-wrap:wrap;align-items:center">' + items + '</div></div>';
+    };
+    return '<div style="font-size:0.78em;color:#64748b;line-height:1.5">' +
+      row('Progress', Object.keys(_EXEC_META).map(function (k) { var m = _EXEC_META[k]; return _lg(m.color, m.icon, m.label); }).join('')) +
+      row('Verdict', Object.keys(_VERDICT_META).map(function (k) { var m = _VERDICT_META[k]; return _lg(m.color, m.icon, m.label); }).join('')) +
+      row('Evidence', Object.keys(_TIER_META).map(_tierLg).join('')) +
+      row('Edges', Object.keys(_DAG_REL_STYLE).map(_edgeLg).join('')) +
+      '</div>';
+  }
+
+  // Fill the "?" info-chip popover with the legend (once) and wire the chip to
+  // toggle it, closing on outside click — same dropdown pattern as the study
+  // navigator's jump menu.
+  function _wireDagLegendPopover() {
+    var chip = document.getElementById('dag-legend-chip');
+    var pop = document.getElementById('dag-legend-popover');
+    if (!chip || !pop) return;
+    if (!pop.dataset.filled) { pop.innerHTML = _buildDagLegendHtml(); pop.dataset.filled = '1'; }
+    if (chip.dataset.wired) return;
+    chip.dataset.wired = '1';
+    chip.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = pop.style.display !== 'none' && pop.style.display !== '';
+      pop.style.display = open ? 'none' : 'block';
+      chip.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest || !e.target.closest('.dag-legend-wrap')) {
+        pop.style.display = 'none'; chip.setAttribute('aria-expanded', 'false');
+      }
+    }, true);
+  }
+  window._wireDagLegendPopover = _wireDagLegendPopover;
+
+  // Exit the embedded study and return to the full inline investigation graph —
+  // the ⛶ control's action (what closing the study / _wsResetStudyTabs restores).
+  function _aigExitToGraph() {
+    var inv = window._wsInvestigation || window._currentIset
+      || (window._wsStudyTabs && window._wsStudyTabs.investigation) || null;
+    _wsResetStudyTabs(inv);
+  }
+  window._aigExitToGraph = _aigExitToGraph;
+
+  // Collapsible "Investigation overview" (inline view, no study open). The prose
+  // blocks (#investigation-intro + #investigation-decision-cockpit) hide behind
+  // #inv-overview-toggle so the graph is prominent + top-aligned. DEFAULT
+  // COLLAPSED; the user's choice is remembered. Only governs the inline view —
+  // the study-open state hides the prose regardless.
+  function _invOverviewCollapsed() {
+    // Default OPEN: entering an investigation shows the overview at the top; it
+    // collapses when a study is opened.
+    try { var v = localStorage.getItem('inv-overview-collapsed'); return v === null ? false : v === '1'; }
+    catch (e) { return false; }
+  }
+  // Drag-resize the Details panel (#investigation-intro): the panel scrolls within
+  // a set height, and dragging the handle up past the panel collapses it (same
+  // state the Details toggle uses). Height persists in localStorage; wiring is
+  // idempotent (re-applies the stored height on every render).
+  function _wireInvIntroResize() {
+    var handle = document.getElementById('inv-intro-resize');
+    var intro = document.getElementById('investigation-intro');
+    if (!handle || !intro) return;
+    try {
+      var h = parseInt(localStorage.getItem('inv-overview-height') || '', 10);
+      if (h > 0) { intro.style.height = h + 'px'; intro.style.overflow = 'auto'; }
+    } catch (e) { /* ignore */ }
+    if (handle._wired) return;
+    handle._wired = true;
+    handle.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault();
+      var startY = ev.clientY, startH = intro.getBoundingClientRect().height, moved = false;
+      intro.style.overflow = 'auto';
+      try { handle.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      function _collapse() {
+        intro.style.height = '';
+        try { localStorage.setItem('inv-overview-collapsed', '1'); } catch (e2) { /* ignore */ }
+        _applyInvOverviewState();
+      }
+      function mv(e) {
+        if (Math.abs(e.clientY - startY) > 3) moved = true;
+        var nh = startH + (e.clientY - startY);
+        if (nh < 44) { _collapse(); up(); return; }   // dragged up past the panel -> collapse
+        intro.style.height = nh + 'px';
+      }
+      function up() {
+        document.removeEventListener('pointermove', mv);
+        document.removeEventListener('pointerup', up);
+        void moved;   // click-to-collapse removed (too reactive); use the collapse button
+        try { if (intro.style.height) localStorage.setItem('inv-overview-height', parseInt(intro.style.height, 10)); } catch (e) { /* ignore */ }
+      }
+      document.addEventListener('pointermove', mv);
+      document.addEventListener('pointerup', up);
+    });
+  }
+
+  // Per-tab auto-fit for the Details panel (#investigation-intro). The panel
+  // shows ONE brief tab at a time (Overview / Findings / Decisions / Validation /
+  // Needs attention …), and the tabs differ wildly in length. A single fixed
+  // height therefore leaves whitespace under a short tab and cuts off (or forces
+  // a scroll through) a long one. `_autofitInvIntro` sizes the panel to the
+  // ACTIVE tab: short tabs shrink to their content (no whitespace); tall tabs are
+  // capped at a viewport fraction and scroll within (no cut-off). The ▼ expand
+  // button removes the cap for the current tab (show-everything inline).
+  function _invIntroCap() { return Math.round(Math.min((window.innerHeight || 800) * 0.72, 760)); }
+
+  function _autofitInvIntro() {
+    var intro = document.getElementById('investigation-intro');
+    if (!intro) return;
+    if (_invOverviewCollapsed()) return;            // collapsed → nothing to size
+    if (intro._invExpandedFull) return;             // user chose "show everything" → honor until next switch
+    // Measure the active tab's natural height unconstrained, then fit-or-cap.
+    intro.style.height = 'auto';
+    intro.style.overflow = 'visible';
+    var natural = intro.scrollHeight;
+    var cap = _invIntroCap();
+    if (natural <= cap + 4) {
+      intro.style.height = '';                      // fits → natural height (no whitespace, no scrollbar)
+      intro.style.overflow = '';
+    } else {
+      intro.style.height = cap + 'px';              // too tall → cap + scroll (no cut-off)
+      intro.style.overflow = 'auto';
+    }
+  }
+  window._autofitInvIntro = _autofitInvIntro;
+
+  // Fit after an async tab fill (Validation / Needs attention load their bodies
+  // after the brief renders), but only when that tab is the one on screen.
+  function _autofitInvIntroIfActive(panelId) {
+    var p = document.querySelector('.inv-brief-panel[data-panel="' + panelId + '"]');
+    if (p && p.style.display !== 'none') _autofitInvIntro();
+  }
+  window._autofitInvIntroIfActive = _autofitInvIntroIfActive;
+
+  // ▼ expand toggle: grow the panel to show the FULL current tab inline (drop the
+  // viewport cap), or — when already expanded — return it to the per-tab fit.
+  // Expanding implies opening a collapsed panel first. The expanded state is
+  // sticky (survives async re-fits) until the next tab switch or a toggle back.
+  function _toggleInvIntroExpand() {
+    var intro = document.getElementById('investigation-intro');
+    if (!intro) return;
+    if (_invOverviewCollapsed()) {                  // expand implies "show it"
+      try { localStorage.setItem('inv-overview-collapsed', '0'); } catch (e) { /* ignore */ }
+      _applyInvOverviewState();
+    }
+    if (intro._invExpandedFull) {
+      intro._invExpandedFull = false;               // back to the capped per-tab fit
+      _autofitInvIntro();
+    } else {
+      intro._invExpandedFull = true;                // show the whole tab inline
+      intro.style.height = '';
+      intro.style.overflow = '';
+      try { localStorage.removeItem('inv-overview-height'); } catch (e) { /* ignore */ }
+    }
+    _syncInvIntroExpandBtn();
+  }
+  window._toggleInvIntroExpand = _toggleInvIntroExpand;
+
+  // Reflect expanded/fit state on the ▼ button (title + pressed look).
+  function _syncInvIntroExpandBtn() {
+    var intro = document.getElementById('investigation-intro');
+    var btn = document.querySelector('.bar-expand-btn');
+    if (!btn) return;
+    var full = !!(intro && intro._invExpandedFull);
+    btn.classList.toggle('on', full);
+    btn.setAttribute('aria-pressed', full ? 'true' : 'false');
+    btn.title = full ? 'Fit the details to the current tab' : 'Expand the details to show the whole tab';
+  }
+  window._syncInvIntroExpandBtn = _syncInvIntroExpandBtn;
+
+  function _applyInvOverviewState() {
+    var view = document.getElementById('investigation-detail-view');
+    if (!view) return;
+    // Safeguard: the investigation overview (intro + decision cockpit) must sit
+    // ABOVE the graph. The template already orders them that way, but enforce it
+    // defensively so no state (or a stale cached fragment) can leave the graph
+    // rendered above the overview — the overview opens below the graph otherwise.
+    // Idempotent: a no-op when the order is already correct.
+    var _graph = document.getElementById('investigation-dag-fs');
+    var _intro = document.getElementById('investigation-intro');
+    var _cockpit = document.getElementById('investigation-decision-cockpit');
+    if (_graph && _intro && _intro.parentNode === view && _graph.parentNode === view &&
+        (_intro.compareDocumentPosition(_graph) & Node.DOCUMENT_POSITION_PRECEDING)) {
+      view.insertBefore(_intro, _graph);
+      if (_cockpit && _cockpit.parentNode === view) view.insertBefore(_cockpit, _graph);
+    }
+    var collapsed = _invOverviewCollapsed();
+    view.classList.toggle('inv-overview-collapsed', collapsed);
+    var btn = document.getElementById('inv-overview-toggle');
+    if (btn) {
+      // "Details" toggle: the caret shows collapsed/expanded; when expanded the
+      // button takes a pressed/active look so it clearly reads as "showing the
+      // investigation details" rather than a dropdown menu.
+      btn.innerHTML = '<span class="inv-ov-caret" aria-hidden="true">' + (collapsed ? '▸' : '▾') + '</span> Details';
+      btn.setAttribute('title', collapsed ? 'Show the investigation details' : 'Hide the investigation details');
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      btn.classList.toggle('inv-toggle-on', !collapsed);
+    }
+    _wireInvIntroResize();
+    _updateBothCollapsed();
+  }
+  function _toggleInvOverview() {
+    var willOpen = _invOverviewCollapsed();   // currently collapsed -> this click opens it
+    try { localStorage.setItem('inv-overview-collapsed', willOpen ? '0' : '1'); } catch (e) { /* ignore */ }
+    _applyInvOverviewState();
+    // On open, bring the revealed overview (which sits ABOVE the graph in the DOM)
+    // into view — it works whether or not a study is open (the CSS un-hides the
+    // intro/cockpit in the study-open state when expanded).
+    if (willOpen) {
+      var intro = document.getElementById('investigation-intro');
+      if (intro && intro.scrollIntoView) { try { intro.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* ignore */ } }
+    }
+  }
+  window._toggleInvOverview = _toggleInvOverview;
+  window._applyInvOverviewState = _applyInvOverviewState;
+
+  // Graph-only vs full investigation detail. When a study is open, the relocated
+  // #investigation-detail-view is reduced to its graph region (#investigation-dag-fs)
+  // via the .inv-study-open class (CSS hides every other direct child) so the
+  // sticky pane is compact and the study stays reachable. Restoring removes the
+  // class — each child returns to its own inline/default display.
+  var _invStripPrevBand = null;
+  function _setInvProseForStudy(studyOpen) {
+    var view = document.getElementById('investigation-detail-view');
+    if (!view) return;
+    view.classList.toggle('inv-study-open', !!studyOpen);
+    // Compact navigation strip when a study is open: the graph shell is capped
+    // to a short height by CSS (.inv-study-open #investigation-dag-shell), which
+    // beats the inline height + the auto-refit. Here we only drop the semantic
+    // zoom to the lowest band (just study names) and restore the prior band on
+    // close, so the strip reads as a nav menu rather than a tall section.
+    if (studyOpen) {
+      if (_invStripPrevBand === null) _invStripPrevBand = aigBand;
+      _setAigBand(0);   // lowest detail — names only
+    } else if (_invStripPrevBand !== null) {
+      _setAigBand(_invStripPrevBand);
+      _invStripPrevBand = null;
+    }
+  }
+  window._setInvProseForStudy = _setInvProseForStudy;
+
+  // ── Graph-bar study navigator ─────────────────────────────────────────────
+  // ← prev / ⇄ jump / next → that navigates the EMBEDDED study, driven from the
+  // graph's OWN data (_lastDagArgs = [studies, chainsBySlug, studyEdges]) — no
+  // re-fetch. Mirrors study-detail.js _wireStudyNav's chain logic (prev/next
+  // along the leads-to chain + a grouped jump menu), but swaps the embedded
+  // study via _openStudyEmbeddedNewTab. Shown only while a study is open.
+  var _aigJumpWired = false;
+  function _renderGraphBarNav() {
+    var nav = document.getElementById('aig-study-nav');
+    if (!nav) return;
+    var current = (window._wsStudyTabs && window._wsStudyTabs.active) || null;
+    var studies = (_lastDagArgs && _lastDagArgs[0]) || [];
+    var edges = (_lastDagArgs && _lastDagArgs[2]) || [];
+    if (!current || !studies.length) { nav.style.display = 'none'; return; }
+
+    var strip = function (n) { return String(n == null ? '' : n).trim(); };
+    var nameOf = function (s) { return (typeof s === 'string') ? s : (s && (s.name || s.slug || s.study)); };
+    var titleOf = function (s) { return (s && typeof s === 'object' && s.title) ? s.title : nameOf(s); };
+    var order = studies.map(nameOf).filter(Boolean);
+    if (!order.length) { nav.style.display = 'none'; return; }
+    var byName = {}; studies.forEach(function (s) { var n = nameOf(s); if (n) byName[n] = s; });
+
+    // Parents/children from the graph edges (source -> target == leads-to),
+    // falling back to each study's parent_studies — same chain the graph draws.
+    var parentsOf = function (n) {
+      var out = [];
+      edges.forEach(function (e) { if (e && strip(e.target) === n && strip(e.source)) out.push(strip(e.source)); });
+      var s = byName[n], ps = (s && s.parent_studies) || [];
+      ps.forEach(function (pk) {
+        var pn = (pk && typeof pk === 'object') ? (pk.study || pk.name || pk.slug) : pk;
+        if (pn && out.indexOf(strip(pn)) === -1) out.push(strip(pn));
+      });
+      return out.filter(function (x) { return byName[x]; });
+    };
+    var childrenOf = function (n) {
+      var out = [];
+      edges.forEach(function (e) { if (e && strip(e.source) === n && strip(e.target) && byName[strip(e.target)]) out.push(strip(e.target)); });
+      order.forEach(function (m) { if (parentsOf(m).indexOf(n) >= 0 && out.indexOf(m) === -1) out.push(m); });
+      return out;
+    };
+
+    var curParents = parentsOf(current);
+    var curChildren = childrenOf(current);
+    var idx = order.indexOf(current);
+    var prev = (idx > 0) ? order[idx - 1] : (curParents[0] || null);
+    var next = curChildren[0] || ((idx >= 0 && idx < order.length - 1) ? order[idx + 1] : null);
+
+    var prevBtn = document.getElementById('aig-study-prev');
+    var nextBtn = document.getElementById('aig-study-next');
+    var jumpBtn = document.getElementById('aig-study-jump-btn');
+    var jumpMenu = document.getElementById('aig-study-jump-menu');
+    nav.style.display = '';
+
+    var go = function (slug) { if (slug && slug !== current && window._openStudyEmbeddedNewTab) window._openStudyEmbeddedNewTab(slug, (typeof _currentStudyTab === 'function' ? _currentStudyTab() : undefined)); };
+    if (prevBtn) {
+      prevBtn.disabled = !prev; prevBtn.title = prev ? ('Previous: ' + prev) : 'No previous study';
+      prevBtn.onclick = prev ? function () { go(prev); } : null;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = !next; nextBtn.title = next ? ('Next: ' + next) : 'No next study';
+      nextBtn.onclick = next ? function () { go(next); } : null;
+    }
+
+    if (jumpMenu && jumpBtn) {
+      var _item = function (n) {
+        return '<button type="button" class="aig-study-jump-item' + (n === current ? ' current' : '') +
+          '" data-slug="' + _esc(n) + '">' + _esc(titleOf(byName[n]) || n) + '</button>';
+      };
+      var html = '';
+      if (curParents.length) html += '<div class="aig-study-jump-group">Builds on</div>' + curParents.map(_item).join('');
+      if (curChildren.length) html += '<div class="aig-study-jump-group">Leads to</div>' + curChildren.map(_item).join('');
+      html += '<div class="aig-study-jump-group">All studies</div>' + order.map(_item).join('');
+      jumpMenu.innerHTML = html;
+      jumpMenu.querySelectorAll('.aig-study-jump-item').forEach(function (b) {
+        b.addEventListener('click', function () {
+          jumpMenu.style.display = 'none'; jumpBtn.setAttribute('aria-expanded', 'false');
+          go(b.getAttribute('data-slug'));
+        });
+      });
+      jumpBtn.onclick = function (ev) {
+        ev.stopPropagation();
+        var open = jumpMenu.style.display !== 'none' && jumpMenu.style.display !== '';
+        jumpMenu.style.display = open ? 'none' : 'block';
+        jumpBtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+      };
+      if (!_aigJumpWired) {
+        _aigJumpWired = true;
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest || !e.target.closest('.aig-study-jump-wrap')) {
+            jumpMenu.style.display = 'none'; jumpBtn.setAttribute('aria-expanded', 'false');
+          }
+        }, true);
+      }
+    }
+  }
+  window._renderGraphBarNav = _renderGraphBarNav;
 
   // Layout + render the DAG of study nodes for the active investigation.
   // Two orientations, chosen by chooseGraphOrientation() (aig-graph.js) or a
@@ -10163,19 +14015,58 @@
   // with the node as target. The buttons carry class `js-authoring` so they
   // hide automatically in the published snapshot and live read-only modes.
 
+  // Full-magnification "Plan" layer (semantic-zoom band 2 / _opts.plan): the
+  // design a study DECLARES before any composite is built — declared contract
+  // (typed-ports summary + conservation predicates), proposed mechanisms,
+  // proposed models & methods, and the success criteria. Each sub-block is
+  // omitted when empty; lists are capped (+ "…") so a node can't explode.
+  function _dagPlanHtml(s) {
+    var _cl = function (n) {
+      return 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + n +
+        ';line-clamp:' + n + ';overflow:hidden;';
+    };
+    var mech = Array.isArray(s.proposed_mechanisms) ? s.proposed_mechanisms : [];
+    var meth = Array.isArray(s.proposed_models_methods) ? s.proposed_models_methods : [];
+    var tests = Array.isArray(s.behavior_test_names) ? s.behavior_test_names : [];
+    var contract = s.contract || {};
+    var face = contract.face || {};
+    var ins = face.inputs || {}, outs = face.outputs || {};
+    var nIn = Object.keys(ins).length, nOut = Object.keys(outs).length;
+    var conds = Array.isArray(contract.conditions) ? contract.conditions : [];
+    var parts = [];
+    if (nIn || nOut || conds.length) {
+      var portBits = [];
+      Object.keys(ins).concat(Object.keys(outs)).forEach(function (n) {
+        var ports = ins[n] ? ins : outs;
+        var u = (ports[n] || {})._units;
+        portBits.push(n + (u ? ' (' + u + ')' : ''));
+      });
+      var portStr = portBits.slice(0, 5).map(_esc).join(', ') + (portBits.length > 5 ? ', …' : '');
+      var summary = nIn + ' in → ' + nOut + ' out · ' + conds.length +
+        ' predicate' + (conds.length === 1 ? '' : 's');
+      parts.push('<div><span style="font-weight:600;color:#475569">Contract:</span> ' + _esc(summary) +
+        (portStr ? '<div class="muted" style="' + _cl(2) + '">' + portStr + '</div>' : '') + '</div>');
+    }
+    var listBlock = function (label, arr, cap) {
+      if (!arr.length) return '';
+      var shown = arr.slice(0, cap).map(function (x) { return _esc(String(x)); }).join('; ');
+      return '<div style="margin-top:3px;' + _cl(3) + '"><span style="font-weight:600;color:#475569">' +
+        label + ':</span> ' + shown + (arr.length > cap ? ' …' : '') + '</div>';
+    };
+    parts.push(listBlock('Mechanisms', mech, 4));
+    parts.push(listBlock('Models &amp; methods', meth, 4));
+    parts.push(listBlock('Success criteria', tests, 5));
+    var body = parts.filter(Boolean).join('');
+    if (!body) return '';
+    return '<div class="dag-plan-layer" style="font-size:0.7em;margin-top:7px;padding-top:6px;' +
+      'border-top:1px dashed #e2e8f0;color:#64748b;line-height:1.35">' + body + '</div>';
+  }
+
   function _dagCacheBadgeHtml(slug) {
-    var st = _dagTriggerBySlug[slug];
-    if (!st) return '';
-    var cached = !!st.cached;
-    var bg = cached ? '#dcfce7' : '#f1f5f9';
-    var fg = cached ? '#166534' : '#475569';
-    var label = cached ? '● cached' : '○ compute';
-    var tip = cached
-      ? 'Output artifact is in the store — this study is pulled, not recomputed'
-      : 'No cached artifact — this study computes when triggered';
-    return '<span class="dag-cache-badge" title="' + _esc(tip) + '" ' +
-      'style="display:inline-block;font-size:0.62em;font-weight:700;padding:1px 7px;' +
-      'border-radius:9999px;background:' + bg + ';color:' + fg + '">' + label + '</span>';
+    // The cached/compute badge ("● cached" / "○ compute") was removed from the
+    // graph cards — it carried no useful signal for browsing. Kept as a no-op so
+    // existing call sites need no change.
+    return '';
   }
 
   function _dagTriggerControlsHtml(slug) {
@@ -10187,35 +14078,24 @@
     return '';
   }
 
-  // Download affordances for a graph study card: ↓ figures (this study's own
-  // figures) + ↓ notebook (the parent investigation's runnable notebook). Unlike
-  // the run/continue controls these are NOT authoring-gated — they survive into
-  // the read-only snapshot so shared links can still grab figures. Deliberately
-  // no ▶ run here: the small card stays uncluttered; running lives on the full
-  // study tab.
+  // The graph study cards intentionally carry NO download affordances anymore
+  // (↓ figures / ↓ notebook). Downloads now live prominently at the top of the
+  // full study tab (study-detail.html's header: ↓ figures / ↓ notebook) — one
+  // easy-access place instead of one per node, so the investigation graph stays
+  // clean. The run/continue launch actions were likewise moved to the study tab
+  // (see _dagTriggerControlsHtml). Kept as a no-op so existing call sites need
+  // no change.
   function _dagDownloadControlsHtml(slug) {
-    var lnk = 'font-size:0.66em;color:#3b82f6;text-decoration:none;white-space:nowrap';
-    return '<div class="dag-download-controls" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">' +
-      '<a href="#" title="Download this study\'s figures (and embedded HTML reports) as a zip" ' +
-        'onclick="window._vivStudyFiguresFromCard(event,\'' + _esc(slug) + '\');return false;" ' +
-        'style="' + lnk + '">↓ figures</a>' +
-      '<a href="#" title="Download this study\'s own runnable notebook (composite + parameters + figures)" ' +
-        'onclick="window._vivStudyNotebookFromCard(event,\'' + _esc(slug) + '\',\'' + _esc(_dagInvSlug || '') + '\');return false;" ' +
-        'style="' + lnk + '">↓ notebook</a>' +
-      '</div>';
+    return '';
   }
 
   function _triggerStudy(slug, onMissing, btnEl) {
     if (!_dagInvSlug) return;
     var original = btnEl ? btnEl.textContent : '';
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'triggering…'; }
-    fetch('/api/investigation-trigger', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
+    apiFetch('POST', '/api/investigation-trigger', {
         investigation: _dagInvSlug, target_study: slug, on_missing: onMissing,
-      }),
-    }).then(function (r) {
+      }).then(function (r) {
       return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
     }).then(function (res) {
       if (btnEl) { btnEl.disabled = false; btnEl.textContent = original; }
@@ -10248,7 +14128,7 @@
 
   function _refreshDagTriggerStatus() {
     if (!_dagInvSlug) return;
-    fetch('/api/investigation-trigger-status?investigation=' + encodeURIComponent(_dagInvSlug))
+    apiFetch('GET', '/api/investigation-trigger-status?investigation=' + encodeURIComponent(_dagInvSlug))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (status) {
         if (!status) return;
@@ -10260,8 +14140,245 @@
       .catch(function () {});
   }
 
+  // ---- Card-graph direct manipulation (investigation DAG) ----
+  // (A) RESIZE the SELECTED card from its right edge to set the GLOBAL card width for all
+  //     cards (drives aigWidthScale via _setAigWidthScale — the same knob as the width slider).
+  // (B) DRAG any card to reposition, with snap-to-grid, persisted per investigation. Only a
+  //     drag past a small threshold moves a card, so click-to-select / dblclick-to-open still
+  //     fire. _renderInvestigationDag applies the saved position map over the computed layout
+  //     (below) so manual placement survives re-renders, and edges redraw from the moved spots.
+  var _AIG_SNAP = 16;              // snap grid (layout px)
+  var _AIG_RESIZE_EDGE = 12;       // px from the selected card's right edge = resize handle
+  var _aigBandCardW = 150;         // _opts.cardW of the current band (set each render; resize -> scale)
+  var _aigPosKey = 'aig-card-pos:investigation';   // per-investigation localStorage key (set each render)
+  function _aigLoadPos() { try { return JSON.parse(localStorage.getItem(_aigPosKey) || '{}') || {}; } catch (e) { return {}; } }
+  function _aigSavePos(m) { try { localStorage.setItem(_aigPosKey, JSON.stringify(m)); } catch (e) {} }
+  var _aigRenderCtx = null;        // {pos, studies, CARD_W, gap} — for live collision during a drag
+  function _aigResolveOverlaps(pos, studies, CARD_W, gap, fixedSlug) {
+    // Iteratively separate overlapping card rectangles (CARD_W × measured height, + gap margin),
+    // pushing along the axis of LEAST overlap so cards never sit on top of each other. fixedSlug
+    // (optional) stays put and others yield around it (drag: the held card is fixed). Mutates
+    // pos[].x/y only — the caller writes the DOM. Returns true if anything moved.
+    var it, i, j, changed = false;
+    for (it = 0; it < 40; it++) {
+      var any = false;
+      for (i = 0; i < studies.length; i++) {
+        for (j = i + 1; j < studies.length; j++) {
+          var a = pos[studies[i].name], b = pos[studies[j].name];
+          if (!a || !b) continue;
+          var ah = a.h || 120, bh = b.h || 120;
+          var ox = Math.min(a.x + CARD_W, b.x + CARD_W) - Math.max(a.x, b.x) + gap;  // x-overlap (+gap)
+          var oy = Math.min(a.y + ah, b.y + bh) - Math.max(a.y, b.y) + gap;          // y-overlap (+gap)
+          if (ox <= 0 || oy <= 0) continue;        // already separated (with margin)
+          var af = (studies[i].name === fixedSlug), bf = (studies[j].name === fixedSlug);
+          if (af && bf) continue;
+          any = true; changed = true;
+          if (ox < oy) {                            // least overlap on X → push apart horizontally
+            var dx = (a.x <= b.x) ? ox : -ox;
+            if (af) b.x += dx; else if (bf) a.x -= dx; else { a.x -= dx / 2; b.x += dx / 2; }
+          } else {                                  // push apart vertically
+            var dy = (a.y <= b.y) ? oy : -oy;
+            if (af) b.y += dy; else if (bf) a.y -= dy; else { a.y -= dy / 2; b.y += dy / 2; }
+          }
+        }
+      }
+      if (!any) break;
+    }
+    // No clamp to 0 here — a left/top wall would jam cards against the edge instead of letting them
+    // separate. The render pass shifts the whole graph back on-canvas if the min goes past the padding.
+    return changed;
+  }
+  var _aigRevealKey = 'aig-card-reveal:investigation';   // per-investigation reveal (extra clamp lines) store
+  function _aigLoadReveal() { try { return JSON.parse(localStorage.getItem(_aigRevealKey) || '{}') || {}; } catch (e) { return {}; } }
+  function _aigSaveReveal(m) { try { localStorage.setItem(_aigRevealKey, JSON.stringify(m)); } catch (e) {} }
+  function _aigApplyReveal(node, boost) {
+    // Reveal more of the cut-off Asks/Finds text as the card gets BIGGER: relax each clamped section's
+    // line-clamp by (a) a WIDTH bonus that grows with the global card width (aigWidthScale) — so widening
+    // a card shows more text, not just the same lines reflowed wider — plus (b) the per-card bottom-edge
+    // reveal `boost`. A total >= 40 shows the full text. boost 0 + width 1.0 = the band default.
+    if (!node) return;
+    var ws = (typeof aigWidthScale === 'number') ? aigWidthScale : 1;
+    var widthBonus = Math.round(Math.max(0, ws - 1) * 8);   // +8 lines per +1.0 of width scale
+    node.querySelectorAll('.aig-clamp[data-clamp]').forEach(function (el) {
+      var base = parseInt(el.getAttribute('data-clamp'), 10) || 2;
+      var extra = widthBonus + (boost | 0);
+      var n = (extra >= 40) ? 999 : Math.max(base, base + extra);
+      el.style.webkitLineClamp = String(n);
+      el.style.lineClamp = String(n);
+    });
+  }
+  function _aigStartHeightResize(e, node, slug) {
+    e.preventDefault(); e.stopPropagation();
+    var startY = e.clientY, z = _aigNodeZoom(node);
+    var startBoost = (_aigLoadReveal()[slug]) || 0, cur = startBoost, raf = 0;
+    function flush() { raf = 0; _aigApplyReveal(node, cur); }   // reveal grows the card live as the browser reflows
+    function mm(ev) {
+      var dy = (ev.clientY - startY) / (z || 1);
+      cur = Math.max(0, Math.round(startBoost + dy / 18));      // ~18px of drag per extra line revealed
+      if (!raf) raf = requestAnimationFrame(flush);
+    }
+    function mu() {
+      document.removeEventListener('pointermove', mm, true);
+      document.removeEventListener('pointerup', mu, true);
+      if (raf) cancelAnimationFrame(raf);
+      flush();
+      var r = _aigLoadReveal();
+      if (cur > 0) r[slug] = cur; else delete r[slug];
+      _aigSaveReveal(r);
+      var _hA = _aigCaptureAnchor();   // keep the selected (resized) card fixed in place
+      if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);  // re-measure heights + re-resolve overlaps around the taller card
+      _aigRestoreAnchor(_hA);
+    }
+    document.addEventListener('pointermove', mm, true);
+    document.addEventListener('pointerup', mu, true);
+  }
+  function _aigNodeZoom(node) {
+    // Effective on-screen scale = rendered width / layout width (the CSS transform:scale zoom),
+    // read from the DOM so this doesn't depend on the zoom var's scope.
+    var lw = parseFloat(node.style.width) || _aigBandCardW || 150;
+    var rw = node.getBoundingClientRect().width;
+    return (lw > 0 && rw > 0) ? (rw / lw) : 1;
+  }
+  function _aigStartResizeSelected(e, node) {
+    e.preventDefault(); e.stopPropagation();
+    var startX = e.clientX, z = _aigNodeZoom(node);
+    var startLayoutW = parseFloat(node.style.width) || _aigBandCardW;
+    var base = _aigBandCardW || 150, pending = null, raf = 0;
+    function flush() { raf = 0; if (pending != null) { try { _setAigWidthScale(pending); } catch (x) {} pending = null; } }
+    function mm(ev) {
+      var newLayoutW = startLayoutW + (ev.clientX - startX) / (z || 1);
+      pending = newLayoutW / base;               // aigWidthScale = layout width / band base width
+      if (!raf) raf = requestAnimationFrame(flush);
+    }
+    function mu() {
+      document.removeEventListener('pointermove', mm, true);
+      document.removeEventListener('pointerup', mu, true);
+      if (raf) cancelAnimationFrame(raf);
+      flush();
+    }
+    document.addEventListener('pointermove', mm, true);
+    document.addEventListener('pointerup', mu, true);
+  }
+  function _aigStartMove(e, node, slug) {
+    var startX = e.clientX, startY = e.clientY, z = _aigNodeZoom(node);
+    var baseLeft = parseFloat(node.style.left) || 0, baseTop = parseFloat(node.style.top) || 0;
+    var moved = false, pending = null, raf = 0;
+    function flush() {
+      raf = 0;
+      if (!pending) return;
+      var ctx = _aigRenderCtx;
+      if (ctx && ctx.pos[slug]) {
+        ctx.pos[slug].x = pending.x; ctx.pos[slug].y = pending.y;
+        _aigResolveOverlaps(ctx.pos, ctx.studies, ctx.CARD_W, ctx.gap, slug);   // held card fixed; others yield
+        // No wall: if dragging left/up pushed any card past the padding, shift the whole graph back
+        // on-canvas (the held card sticks at the edge, the rest flow the other way) — never clips at 0.
+        var mnX = Infinity, mnY = Infinity;
+        ctx.studies.forEach(function (s) { var p = ctx.pos[s.name]; if (p) { if (p.x < mnX) mnX = p.x; if (p.y < mnY) mnY = p.y; } });
+        var sX = (mnX !== Infinity && mnX < ctx.padX) ? (ctx.padX - mnX) : 0;
+        var sY = (mnY !== Infinity && mnY < ctx.padY) ? (ctx.padY - mnY) : 0;
+        if (sX || sY) ctx.studies.forEach(function (s) { var p = ctx.pos[s.name]; if (p) { p.x += sX; p.y += sY; } });
+        ctx.studies.forEach(function (s) { var p = ctx.pos[s.name]; if (p) { p.node.style.left = p.x + 'px'; p.node.style.top = p.y + 'px'; } });
+      } else {
+        node.style.left = pending.x + 'px'; node.style.top = pending.y + 'px';
+      }
+      pending = null;
+    }
+    function mm(ev) {
+      var dx = (ev.clientX - startX) / (z || 1), dy = (ev.clientY - startY) / (z || 1);
+      if (!moved && (Math.abs(dx) + Math.abs(dy)) < 4) return;   // threshold: a real drag, not a click
+      moved = true; ev.preventDefault();
+      pending = { x: baseLeft + dx, y: baseTop + dy };
+      if (!raf) raf = requestAnimationFrame(flush);
+    }
+    function mu(ev) {
+      document.removeEventListener('pointermove', mm, true);
+      document.removeEventListener('pointerup', mu, true);
+      if (!moved) return;                         // a click (no real drag) → let select/open fire
+      ev.preventDefault(); ev.stopPropagation();
+      if (raf) cancelAnimationFrame(raf);
+      flush();
+      var fx = Math.round((parseFloat(node.style.left) || 0) / _AIG_SNAP) * _AIG_SNAP;
+      var fy = Math.round((parseFloat(node.style.top) || 0) / _AIG_SNAP) * _AIG_SNAP;
+      var m = _aigLoadPos(); m[slug] = { x: fx, y: fy }; _aigSavePos(m);
+      var _dA = _aigCaptureAnchor();   // keep the selected card fixed as the re-render settles
+      if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);  // settle at snap + redraw edges
+      _aigRestoreAnchor(_dA);
+    }
+    document.addEventListener('pointermove', mm, true);
+    document.addEventListener('pointerup', mu, true);
+  }
+  function _aigStartCornerResize(e, node, slug) {
+    // Bottom-right corner of the SELECTED card → resize BOTH at once: horizontal drag sets the global
+    // width (aigWidthScale), vertical drag reveals more text (per-card boost).
+    e.preventDefault(); e.stopPropagation();
+    var startX = e.clientX, startY = e.clientY, z = _aigNodeZoom(node);
+    var startLayoutW = parseFloat(node.style.width) || _aigBandCardW, base = _aigBandCardW || 150;
+    var startBoost = (_aigLoadReveal()[slug]) || 0, curBoost = startBoost, pendingW = null, raf = 0;
+    function flush() {
+      raf = 0;
+      var r = _aigLoadReveal(); if (curBoost > 0) r[slug] = curBoost; else delete r[slug]; _aigSaveReveal(r);
+      if (pendingW != null) { try { _setAigWidthScale(pendingW); } catch (x) {} }   // global width (re-renders, re-applies reveal)
+      var live = document.querySelector('.iset-dag-node[data-study="' + _aigCssEsc(slug) + '"]');
+      _aigApplyReveal(live || node, curBoost);                                      // live reveal (covers pure-vertical)
+    }
+    function mm(ev) {
+      var dx = (ev.clientX - startX) / (z || 1), dy = (ev.clientY - startY) / (z || 1);
+      pendingW = (startLayoutW + dx) / base;
+      curBoost = Math.max(0, Math.round(startBoost + dy / 18));
+      if (!raf) raf = requestAnimationFrame(flush);
+    }
+    function mu() {
+      document.removeEventListener('pointermove', mm, true);
+      document.removeEventListener('pointerup', mu, true);
+      if (raf) cancelAnimationFrame(raf);
+      flush();
+      var _cA = _aigCaptureAnchor();   // keep the selected (resized) card fixed in place
+      if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
+      _aigRestoreAnchor(_cA);
+    }
+    document.addEventListener('pointermove', mm, true);
+    document.addEventListener('pointerup', mu, true);
+  }
+  function _aigWireCardManipulation(host) {
+    if (!host || host._aigManipWired) return;
+    host._aigManipWired = true;
+    host.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !e.target.closest) return;
+      var node = e.target.closest('.iset-dag-node[data-study]');
+      if (!node) return;
+      // Leave clicks on interactive sub-elements (buttons, pills, the expand affordance) alone.
+      if (e.target.closest('button, a, [onclick], .aig-more-wrap, .aig-progress-pill, .aig-verdict-pill, .dag-followups-btn')) return;
+      var rect = node.getBoundingClientRect();
+      var sel = node.classList.contains('aig-node-selected');
+      var nearRight = (rect.right - e.clientX) <= _AIG_RESIZE_EDGE;
+      var nearBottom = (rect.bottom - e.clientY) <= _AIG_RESIZE_EDGE;
+      if (sel && nearRight && nearBottom) {
+        _aigStartCornerResize(e, node, node.dataset.study);    // bottom-right corner → width + reveal (diagonal)
+      } else if (sel && nearRight) {
+        _aigStartResizeSelected(e, node);                      // right edge of SELECTED → resize-to-width
+      } else if (sel && nearBottom) {
+        _aigStartHeightResize(e, node, node.dataset.study);    // bottom edge of SELECTED → reveal more text
+      } else {
+        _aigStartMove(e, node, node.dataset.study);            // anywhere else → drag-to-reposition
+      }
+    });
+    host.addEventListener('pointermove', function (e) {   // cursor hint: resize on the selected card's right edge
+      if (!e.target.closest) return;
+      var node = e.target.closest('.iset-dag-node.aig-node-selected');
+      if (!node) return;
+      var rect = node.getBoundingClientRect();
+      var rr = rect.right - e.clientX, rb = rect.bottom - e.clientY;
+      node.style.cursor = (rr <= _AIG_RESIZE_EDGE && rb <= _AIG_RESIZE_EDGE) ? 'nwse-resize'
+                        : (rr <= _AIG_RESIZE_EDGE) ? 'ew-resize'
+                        : (rb <= _AIG_RESIZE_EDGE) ? 'ns-resize' : 'grab';
+    });
+  }
+
   function _renderInvestigationDag(studies, chainsBySlug, studyEdges) {
     _lastDagArgs = [studies, chainsBySlug, studyEdges];
+    // Assigned to _layoutAndDraw below; each card's expand toggle calls it to
+    // re-measure + re-stack its column after the card grows/shrinks.
+    var _relayoutDag = null;
     // Prefer the server's computed study_edges for dependency layout: in the
     // member-interface model the per-study `parent_studies` / `pipeline_gate`
     // (what _dagEdges reads) is empty because prerequisites are declared as
@@ -10275,7 +14392,7 @@
       (_edgesByChild[tgt] = _edgesByChild[tgt] || []).push({
         study: src,
         condition: e.condition || 'tests-passed',
-        relation: e.artifact ? 'model-input' : 'leads-to',
+        relation: e.relation || (e.artifact ? 'model-input' : 'leads-to'),
         artifact: e.artifact,
       });
     });
@@ -10287,6 +14404,9 @@
     var _opts = window._layoutOptsForBand(aigBand);
     var shellEl = document.getElementById('investigation-dag-shell');
     if (shellEl) { shellEl.classList.remove('aig-zoom-far','aig-zoom-mid','aig-zoom-near'); shellEl.classList.add(_opts.cls); }
+    // Keep the card-width slider showing the persisted scale on (re-)render.
+    var _wsl = document.getElementById('aig-width-slider');
+    if (_wsl && String(_wsl.value) !== String(aigWidthScale)) _wsl.value = String(aigWidthScale);
 
 
     var nodesHost = document.getElementById('investigation-dag-nodes');
@@ -10295,7 +14415,19 @@
     edgesSvg.innerHTML  = '';
 
     if (!studies.length) {
-      nodesHost.innerHTML = '<p class="empty-state" style="padding:24px">No studies in this investigation.</p>';
+      // Offer the next step from the empty state instead of making the user
+      // hunt for "+ Study" (issue #1618, §1 — "Offer the next step in every
+      // empty state"). Pre-select THIS investigation in the dialog.
+      var _emptyInv = window._currentInvestigation || '';
+      nodesHost.innerHTML =
+        '<div class="empty-state" style="padding:24px;text-align:center">' +
+          '<p style="margin:0 0 10px">No studies in this investigation yet.</p>' +
+          '<button type="button" class="action-btn" id="iset-empty-add-study">+ Add a study</button>' +
+        '</div>';
+      var _emptyAddBtn = document.getElementById('iset-empty-add-study');
+      if (_emptyAddBtn) _emptyAddBtn.addEventListener('click', function () {
+        _openBrowseCreate('study', _emptyInv);
+      });
       return;
     }
 
@@ -10334,6 +14466,37 @@
     }
     studies.forEach(function(s) { if (depth[s.name] === undefined) depth[s.name] = 0; });
 
+    // Grid-pack the LOOSE (disconnected) studies. A study with no in-investigation
+    // prerequisite AND no in-investigation dependent is an isolated node — it carries
+    // no directional relationship, so forcing every loose study into one long depth-0
+    // breadth row reads as a misleading single line. Instead reassign the loose nodes
+    // to a compact ~square GRID of depth-levels (a block below the connected subgraph in
+    // TB / beside it in LR), so only genuinely CONNECTED studies keep the directional
+    // depth flow and the loose cards pack tightly for viewing. Loose nodes have no edges,
+    // so no lines are drawn to them — only their placement changes.
+    (function _gridPackLooseNodes() {
+      var loose = [];
+      studies.forEach(function(s) {
+        var hasParent = dagEdgesFor(s).some(function(p) { return byName[p.study]; });
+        var hasChild = (children[s.name] || []).length > 0;
+        if (!hasParent && !hasChild) loose.push(s);
+      });
+      if (loose.length < 3) return;   // 0–2 loose nodes already read fine as a short row
+      loose.sort(function(a, b) { return a.name.localeCompare(b.name); });
+      var looseSet = {};
+      loose.forEach(function(s) { looseSet[s.name] = true; });
+      // Deepest level occupied by a CONNECTED study — the loose grid starts just past it
+      // (base 0 when every study is loose, so the grid fills from the top).
+      var connMax = -1;
+      studies.forEach(function(s) {
+        if (!looseSet[s.name] && depth[s.name] > connMax) connMax = depth[s.name];
+      });
+      var base = connMax + 1;
+      // ~Square grid: perLevel cards per depth-level (row in TB / column in LR).
+      var perLevel = Math.max(2, Math.ceil(Math.sqrt(loose.length)));
+      loose.forEach(function(s, i) { depth[s.name] = base + Math.floor(i / perLevel); });
+    })();
+
     // Bin by depth.
     var byDepth = {};
     studies.forEach(function(s) {
@@ -10344,16 +14507,25 @@
       byDepth[d].sort(function(a, b) { return a.name.localeCompare(b.name); });
     });
 
-    // Orientation: auto-pick from the graph's shape (wide/shallow -> TB,
-    // deep/narrow -> LR) unless the user manually toggled it for this
-    // investigation, in which case the stored choice wins.
+    // Orientation. A transient MANUAL override (the ⇄/⇅ buttons, in-memory, held
+    // only within the current dock) wins; otherwise AUTO from the container aspect
+    // (_aigAutoOrient: dock side when docked, else the inline area's width≥height).
+    // The shape heuristic (chooseGraphOrientation) is a last-resort fallback for
+    // when nothing can be measured (e.g. a headless/test render). Auto is recomputed
+    // every render, so an initial load and every dock switch re-auto; a manual pick
+    // survives zoom/band re-renders because _aigManualOrient holds until the next
+    // dock switch clears it.
     var depthCounts = {};
     Object.keys(byDepth).forEach(function(d) { depthCounts[d] = byDepth[d].length; });
-    var _storedOrient = _getStoredGraphOrientation(window._currentIset);
-    var orient = _storedOrient ||
-      (window.chooseGraphOrientation ? window.chooseGraphOrientation(depthCounts) : 'LR');
+    var orient;
+    if (_aigManualOrient === 'LR' || _aigManualOrient === 'TB') {
+      orient = _aigManualOrient;
+    } else {
+      orient = _aigAutoOrient(depthCounts)
+        || (window.chooseGraphOrientation ? window.chooseGraphOrientation(depthCounts) : 'LR');
+    }
     if (shellEl) { shellEl.classList.remove('aig-orient-lr', 'aig-orient-tb'); shellEl.classList.add(orient === 'TB' ? 'aig-orient-tb' : 'aig-orient-lr'); }
-    _syncGraphOrientToggleUI(orient, !!_storedOrient);
+    _syncGraphOrientToggleUI(orient, _aigUserLayout);
 
     // Card HEIGHT is NOT fixed: each card grows to fit its full text. We render
     // once, measure each card, then stack + center by the measured heights
@@ -10362,8 +14534,15 @@
     //     dependency-depth axis — horizontal columns in LR, vertical rows in TB.
     //   - BREADTH_GAP (fixed): gap along the same-depth axis — vertical stack in
     //     LR, horizontal row in TB.
-    var CARD_W = _opts.cardW;
-    var DEPTH_GAP = _opts.xGap, BREADTH_GAP = 22;
+    // Card width is the band's cardW scaled by the viewer's width control, so
+    // cards can be widened/narrowed to read the Asks/Finds text independently of
+    // the zoom band. DEPTH_GAP widens a little with the cards so columns don't
+    // crowd; BREADTH_GAP (same-depth stacking) stays fixed.
+    var CARD_W = Math.round(_opts.cardW * aigWidthScale);
+    // Current band base width + per-investigation position store (for direct manipulation above).
+    _aigBandCardW = _opts.cardW;
+    _aigPosKey = 'aig-card-pos:' + (_dagInvSlug || 'investigation');
+    var DEPTH_GAP = Math.round(_opts.xGap * (1 + (aigWidthScale - 1) * 0.5)), BREADTH_GAP = 22;
     var PAD_X = 24, PAD_Y = 16;
     var svgNS = 'http://www.w3.org/2000/svg';
     var pos = {};
@@ -10399,26 +14578,26 @@
     //    top TBD, append, measure --
     studies.forEach(function(s) {
       var liveStatus = s.effective_status || s.status || 'planned';
-      // Derive confidence from the spine's gate_status VERDICT first, so the badge
-      // tracks the computed verdict rather than the drift-prone hand-set `status`
-      // (a stale `status: in_progress` on a passed study used to mis-show
-      // "Investigating"). Fall back to lifecycle status only when no gate verdict.
-      var gateV = String(s.gate_status || '').trim().toLowerCase();
-      var confidence = s.confidence || (function() {
-        if (gateV === 'passed' || gateV === 'pass') return 'Accepted';
-        if (gateV === 'partial' || gateV === 'needs_calibration') return 'Investigating';
-        if (gateV === 'failed' || gateV === 'failed_evaluation' || gateV === 'refuted' || gateV === 'blocked') return 'Refuted';
-        if (liveStatus === 'completed' || liveStatus === 'complete' || liveStatus === 'ran') return 'Accepted';
-        if (liveStatus === 'in_progress' || liveStatus === 'running') return 'Investigating';
-        if (liveStatus === 'failed' || liveStatus === 'invalid') return 'Refuted';
-        return 'Planned';
-      })();
-      var ss = ({
-        Accepted:      {color: '#16a34a', icon: '✓'},
-        Investigating: {color: '#ca8a04', icon: '◐'},
-        Planned:       {color: '#2563eb', icon: '○'},
-        Refuted:       {color: '#dc2626', icon: '✗'},
-      })[confidence] || {color: '#9ca3af', icon: '○'};
+      // Unified status source (see _studyStatusMeta): gate_status VERDICT first, then
+      // the hand-set confidence, then lifecycle status -- the SAME derivation the
+      // spine sidebar dot and the legend use, so the card badge can never disagree
+      // with the sidebar. Fixes the prior bug where `s.confidence || derive(...)` let
+      // a drift-prone hand-set `confidence: Investigating` mask a `blocked` gate.
+      // `Blocked` renders as its own state (slate ⊘), not as Refuted (red ✗).
+      // Two-axis ontology: PROGRESS (execution) and VERDICT (what the evidence
+      // supports) are shown as two prominent pills. The card color/border is the
+      // verdict color once the study is completed (the finding is the headline),
+      // else the execution-progress color.
+      var execMeta = _execMeta(s);
+      var _execNow = _execState(s);
+      var isCompleted = _execNow === 'completed';
+      var isParked = _execNow === 'parked';
+      var verdictMeta = _verdictMeta(s);              // null → pending (or parked)
+      var headColor = (isCompleted && verdictMeta) ? verdictMeta.color : execMeta.color;
+      var confidence = execMeta.label +
+        (verdictMeta ? ' · ' + verdictMeta.label : (isParked ? ' · future direction' : ''));
+      // Overview (far) band collapses the pills to glyphs only to stay readable.
+      var _pillCompact = !_opts.asks;
       var followUps = s.follow_up_studies || [];
 
       // Single display name everywhere: authored title:, else the shared
@@ -10428,11 +14607,18 @@
       // paragraph (e.g. pdmp-01), which blows the card up to fill the canvas —
       // so it's CSS line-clamped to a few lines below; the full text lives one
       // click away on the study page (and on hover via the node title).
-      var asks = (s.question || '').replace(/\s+/g, ' ').split(/[.?]/)[0].trim();
+      // At full magnification (_opts.asksFull) show the WHOLE question; at
+      // lower bands keep the first-sentence teaser so cards stay compact.
+      var _qFull = (s.question || '').replace(/\s+/g, ' ').trim();
+      var asks = _opts.asksFull ? _qFull : _qFull.split(/[.?]/)[0].trim();
       var findings = _asFindings(s.findings);
-      var claim = (s.claim ||
+      // Honesty gate: only an EVIDENCED study may headline its claim/finding under
+      // "Finds:". For a planned/proposed/running study the authored `claim:` is a
+      // prediction, so `claim` is left empty and the render below falls through to
+      // "pending evidence" (or "future direction" for a parked study).
+      var claim = _studyHasEvidence(s) ? (s.claim ||
         (findings[0] && (findings[0].summary || findings[0].statement || findings[0].id)) || ''
-      ).replace(/\s+/g, ' ').trim();
+      ).replace(/\s+/g, ' ').trim() : '';
       var moreN = findings.length > 1 ? findings.length - 1 : 0;
       // Shared line-clamp style — keeps every DAG card compact regardless of
       // how long its question/claim text is.
@@ -10443,20 +14629,56 @@
 
       var node = document.createElement('div');
       node.className = 'iset-dag-node';
-      // Single click opens the full study view directly — no quick-look
-      // side-card, no double-click.
-      node.onclick = function() {
-        _openStudyInsideInvestigation(s.name);
+      // Stamp the slug so _wsHighlightActiveDagNode can mark the node whose
+      // study is open in the detail panel below.
+      node.dataset.study = s.name;
+      // Three distinct gestures:
+      //   • first click on the card → SELECT only (highlight; no expand, no open).
+      //   • "… show full card" (the +N-more affordance) → EXPAND the card IN PLACE:
+      //     its top stays anchored and the full Asks/Finds/plan grow downward so
+      //     the card gets taller where it sits. Just a reader — it does NOT move
+      //     the "open" marker. Click again to collapse.
+      //   • second click on the selected card → OPEN it as the open study.
+      // A study can be both selected and open (then the "open" marker wins).
+      var _namesOnly = (aigBand === 0);
+      var _selectThis = function () {
+        if (window._aigSelected === s.name) return;
+        if (window._aigSelected) {
+          var prev = nodesHost.querySelector(
+            '.iset-dag-node[data-study="' + _aigCssEsc(window._aigSelected) + '"]');
+          if (prev) prev.classList.remove('aig-node-selected');
+        }
+        window._aigSelected = s.name;
+        node.classList.add('aig-node-selected');
       };
-      node.title = s.name + ' — ' + confidence + (claim ? '\n\nFinds: ' + claim : '') +
-        '\n\nClick to open the study';
+      var _aigNodeClick = function () {
+        if (window._aigSelected === s.name) {
+          _openStudyInsideInvestigation(s.name);   // second click opens
+          return;
+        }
+        _selectThis();                             // first click: select only
+      };
+      // "show full card" → select (if needed) + toggle the card's in-place
+      // expansion. Explicitly NOT an open: this gesture only reveals/hides the
+      // full detail, it never moves the open marker. The card's top-left stays
+      // anchored; the detail grows downward and the shell's scroll extent grows
+      // to match (see _aigAccommodateExpansion).
+      var _toggleExpandInPlace = function (ev) {
+        ev.stopPropagation();
+        _selectThis();
+        _aigSetNodeExpanded(node, !node.classList.contains('aig-node-expanded'));
+        _aigAccommodateExpansion();
+      };
+      node.onclick = _aigNodeClick;
+      node.title = s.name + ' — ' + confidence +
+        '\n\nClick to select · click again to open the study · "show full card" expands it in place';
       var x = (orient === 'TB')
         ? rowStartX[depth[s.name]] + breadthIndex[s.name] * (CARD_W + BREADTH_GAP)
         : PAD_X + depth[s.name] * (CARD_W + DEPTH_GAP);
       node.style.cssText =
         'position:absolute;left:' + x + 'px;top:0px;' +
         'width:' + CARD_W + 'px;' +
-        'background:#fff;border:1px solid #e5e7eb;border-top:3px solid ' + ss.color + ';' +
+        'background:#fff;border:1px solid #e5e7eb;border-top:3px solid ' + headColor + ';' +
         'border-radius:8px;padding:10px 12px;cursor:pointer;box-sizing:border-box;' +
         'box-shadow:0 1px 2px rgba(0,0,0,0.05);transition:box-shadow 0.1s,border-color 0.1s;';
 
@@ -10470,43 +14692,96 @@
           '</button>';
       }
       node.innerHTML =
-        // Meta row: icon (left) + status badge (right). The badge is alone on
-        // this row with space-between, so a nowrap label can never overflow the
-        // card. The title then spans the FULL card width on its own line below
-        // (no longer squeezed into a thin flex column beside the badge).
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">' +
-          '<span style="color:' + ss.color + ';font-size:1.05em;line-height:1;flex:none">' + ss.icon + '</span>' +
-          '<span class="aig-status-badge" role="button" tabindex="0" title="Why: open this study\'s finding & evidence" ' +
-            'style="font-size:0.62em;font-weight:700;color:' + ss.color + ';white-space:nowrap;cursor:pointer;text-decoration:underline dotted;flex:none">' +
-            _esc(confidence) + '</span>' +
+        // Meta row — two prominent, equally-weighted pills on the left (PROGRESS
+        // = execution status, VERDICT = what the evidence supports) + evidence
+        // pips on the right. Two parallel facts: how far it got, and what it
+        // found. The pills wrap under each other on a narrow card. (The ↗
+        // open-study button was removed — a second click on the selected card
+        // opens it.)
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:6px">' +
+          '<span style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">' +
+            _aigPill(execMeta, 'Progress (execution): ' + execMeta.label, 'aig-progress-pill aig-status-badge', _pillCompact, 'progress') +
+            _aigPill(verdictMeta || (isParked ? _VERDICT_PARKED : _VERDICT_PENDING),
+                     verdictMeta ? ('Verdict: ' + verdictMeta.label +
+                       (s.verdict_source === 'derived' ? ' (derived from graded tests, not authored)' : ''))
+                       : (isParked ? 'Parked — a deliberately-deferred future direction, not pending work'
+                                   : 'Verdict: pending — not yet concluded'),
+                     'aig-verdict-pill', _pillCompact, 'verdict') +
+            (isCompleted ? _aigUpstreamIncompleteChip(s.upstream_incomplete, _pillCompact) : '') +
+          '</span>' +
+          '<span style="display:flex;align-items:center;gap:6px;flex:none">' +
+            _tierPipsHtml(s) +
+          '</span>' +
         '</div>' +
         '<strong style="display:block;font-size:0.85em;line-height:1.3;color:#1e293b">' + _esc(prettyTitle) + '</strong>' +
         (_opts.asks && asks
-          ? '<div style="font-size:0.72em;margin-top:7px;line-height:1.35;color:#64748b;' + _clamp(2) + '">' +
+          ? '<div class="aig-clamp" data-clamp="' + (_opts.asksFull ? 10 : 2) + '" style="font-size:0.72em;margin-top:7px;line-height:1.35;color:#64748b;' + _clamp(_opts.asksFull ? 10 : 2) + '">' +
               '<span style="font-weight:600;color:#475569">Asks:</span> ' + _esc(asks) + '</div>'
           : '') +
         (_opts.finds
-          ? '<div style="font-size:0.72em;margin-top:5px;line-height:1.35;color:#64748b;' + _clamp(5) + '">' +
+          ? '<div class="aig-clamp" data-clamp="5" style="font-size:0.72em;margin-top:5px;line-height:1.35;color:#64748b;' + _clamp(5) + '">' +
               '<span style="font-weight:600;color:#475569">Finds:</span> ' +
-              (claim ? _esc(claim) : '<em style="color:#94a3b8">pending evidence</em>') +
+              (claim ? _esc(claim)
+                     : (isParked
+                          ? '<em style="color:#94a3b8">future direction — ' +
+                              (_parkedDirection(s) ? _esc(_parkedDirection(s)) : 'not yet investigated') + '</em>'
+                          : '<em style="color:#94a3b8">pending evidence</em>')) +
             '</div>'
           : '') +
-        (_opts.finds && moreN
-          ? '<div title="' + _esc(findings.slice(1).map(function (f) {
-                return '• ' + ((f.summary || f.statement || f.id || '').replace(/\s+/g, ' ').trim());
-              }).join('\n')) + '" ' +
-            'style="font-size:0.72em;margin-top:2px;color:#94a3b8;cursor:help">+' + moreN +
-            ' more finding' + (moreN === 1 ? '' : 's') + '</div>'
-          : '') +
+        // Universal "show full card" affordance: expands the card IN PLACE so ANY
+        // card's details are readable the same way — at EVERY zoom band, including
+        // the lowest (names-only, band 0) where the card shows nothing but its
+        // title. The full Asks/Finds/plan live in .aig-full-details below, hidden
+        // until expanded (then the compact preview rows + inline plan are hidden).
+        ('<div class="aig-more-wrap" style="margin-top:6px">' +
+            '<button type="button" class="aig-more-findings" tabindex="-1" aria-expanded="false" ' +
+              'title="Expand the full card in place (a separate action from click-to-select / double-click-to-open)">' +
+              '<span class="aig-more-icon" aria-hidden="true">⤢</span>' +
+              '<span class="aig-more-label" data-compact="' +
+                (moreN ? ('+' + moreN + ' more finding' + (moreN === 1 ? '' : 's')) : 'show full card') + '">' +
+                (moreN ? ('+' + moreN + ' more finding' + (moreN === 1 ? '' : 's')) : 'show full card') +
+              '</span>' +
+            '</button>' +
+          '</div>') +
+        // In-place full detail (hidden until expanded): full Asks / Finds / plan.
+        // Grows the card downward from its anchored top; replaces the removed
+        // floating pop-out. (The redundant inline "Open study →" button was
+        // removed — a second click on the selected card opens the study.)
+        ('<div class="aig-full-details" style="display:none;margin-top:8px;padding-top:8px;' +
+            'border-top:1px solid #eef2f7;font-size:0.78em;line-height:1.5;color:#1e293b">' +
+            _aigCardDetailHtml(s) +
+          '</div>') +
+        // Full-magnification Plan layer: declared contract + mechanisms +
+        // models/methods + success criteria (semantic-zoom band 2 only). Wrapped
+        // so the in-place expansion can hide this compact preview (the full plan
+        // lives inside .aig-full-details above).
+        (_opts.plan ? ('<div class="aig-plan-inline">' + _dagPlanHtml(s) + '</div>') : '') +
         (_opts.followups ? followUpsChip : '') +
         (_opts.chain && chainsBySlug && typeof window._chainBlockHtml === 'function'
           ? window._chainBlockHtml(chainsBySlug[s.name]) : '') +
+        // "Methods · Simulations" block (band-2 near zoom only). Reads the
+        // backend projection fields on the study node `s`.
+        (_opts.methods && typeof window._methodsBlockHtml === 'function'
+          ? window._methodsBlockHtml(s) : '') +
         // Layer-4: cached/compute badge + downloads (↓figures/↓notebook, all
         // modes) + run/continue buttons (live only).
         _dagCacheBadgeHtml(s.name) +
         _dagDownloadControlsHtml(s.name) +
         _dagTriggerControlsHtml(s.name);
       node._followUps = followUps;
+      node._study = s;                       // the in-place expanded detail reads this
+      // Breakdown behind each clickable axis pill (read on click by
+      // _aigToggleAxisPopover): the derived marker + the underlying signals, and
+      // for Verdict the study's findings in FULL.
+      node._axisData = {
+        progress: { meta: execMeta, label: 'Progress', rows: _aigProgressRows(s) },
+        verdict: {
+          meta: verdictMeta || (isParked ? _VERDICT_PARKED : _VERDICT_PENDING),
+          label: 'Verdict', rows: _aigVerdictRows(s),
+          findingsHtml: _aigAxisFindingsHtml(s.findings)
+        }
+      };
+      node.dataset.headColor = headColor;    // card's top accent
       nodesHost.appendChild(node);
       // Wire the pull-or-compute buttons (stopPropagation so the card's own
       // click-to-open handler doesn't also fire).
@@ -10514,6 +14789,21 @@
         b.addEventListener('click', function (ev) {
           ev.stopPropagation();
           _triggerStudy(b.getAttribute('data-slug'), 'error', b);
+        });
+      });
+      // Clickable Progress / Verdict pills → the breakdown popover. stopPropagation
+      // so a pill click interrogates the marker rather than selecting/opening the
+      // card. Enter/Space match the click for keyboard users (role="button").
+      node.querySelectorAll('.aig-axis-pill').forEach(function (pill) {
+        pill.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          _aigToggleAxisPopover(pill, node, pill.getAttribute('data-axis'));
+        });
+        pill.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault(); ev.stopPropagation();
+            _aigToggleAxisPopover(pill, node, pill.getAttribute('data-axis'));
+          }
         });
       });
       node.querySelectorAll('.dag-trigger-continue').forEach(function (b) {
@@ -10524,30 +14814,57 @@
       });
       var _badge = node.querySelector('.aig-status-badge');
       if (_badge) {
-        var _openReason = function (ev) {
-          ev.stopPropagation();
-          // The quick-look side-card is gone — the verdict badge opens the full
-          // study (its findings/evidence live there).
-          _openStudyInsideInvestigation(s.name);
-        };
-        _badge.addEventListener('click', _openReason);
-        _badge.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); _openReason(ev); } });
+        // Clicking the status pill behaves like clicking the card: select (then
+        // a second click opens), so the interaction is consistent everywhere.
+        var _onBadge = function (ev) { ev.stopPropagation(); _aigNodeClick(); };
+        _badge.addEventListener('click', _onBadge);
+        _badge.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); _onBadge(ev); } });
       }
+      // "+N more … show full card" → expand the card in place (reader only, no open).
+      node.querySelectorAll('.aig-more-findings').forEach(function (el) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.addEventListener('click', _toggleExpandInPlace);
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); _toggleExpandInPlace(ev); }
+        });
+      });
+      // (The inline "Open study →" button was removed — opening is the card's own
+      // second-click gesture, _aigNodeClick → _openStudyInsideInvestigation.)
       if (chainsBySlug && window._groupClaims && window._openInvestigationDrawer) {
         (function (study, chain) {
           var claims = window._groupClaims(chain);
           node.querySelectorAll('.aig-claim-row').forEach(function (row) {
             row.addEventListener('click', function (ev) {
               ev.stopPropagation();
-              _openStudyInsideInvestigation(study.name);
+              // Open the claim drawer — it shows the full claim text and each
+              // chain stage labelled (● Finding, ◆ Evidence, ▣ Decision,
+              // ★ Conclusion), with its own "Open full study →" button. This is
+              // what "click to read the evidence" should do, instead of silently
+              // navigating away to the study card.
+              var ci = parseInt(row.getAttribute('data-claim-index'), 10);
+              var claim = claims[ci];
+              if (claim) window._openInvestigationDrawer('claim', { claim: claim, study: study });
+              else _openStudyInsideInvestigation(study.name);
             });
           });
         })(s, chainsBySlug[s.name]);
       }
-      pos[s.name] = { x: x, node: node, depth: depth[s.name] };
+      pos[s.name] = { x: x, lx: x, node: node, depth: depth[s.name] };
     });
 
+    // Measure + position + draw, wrapped in a closure so it can RE-RUN. The
+    // first offsetHeight read can UNDER-measure a card before web fonts finish
+    // laying out its text; the column then stacks the cards too tightly and they
+    // overlap. Expanding a card in place also changes its height. Re-running
+    // this on the next frame, on document.fonts.ready, and on expand/collapse
+    // re-measures and re-stacks so neighbours never overlap. isInitial is true
+    // only for the first synchronous pass (it alone resets the scroll position).
+    function _layoutAndDraw(isInitial) {
     // Measure now that content is in the DOM (container is already visible).
+    // Apply each card's saved reveal (extra clamp lines from a bottom-edge drag) BEFORE measuring, so
+    // the measured height includes the revealed text and overlap-resolution spaces around the taller card.
+    (function () { var rev = _aigLoadReveal(); studies.forEach(function (s) { var p = pos[s.name]; if (p) _aigApplyReveal(p.node, rev[s.name] || 0); }); })();
     studies.forEach(function(s) { pos[s.name].h = pos[s.name].node.offsetHeight || 120; });
 
     // -- Pass 2: position the measured axis, then compute the canvas size --
@@ -10602,6 +14919,40 @@
       canvasW = PAD_X * 2 + (depths.length ? depths[depths.length - 1] : 0) * (CARD_W + DEPTH_GAP) + CARD_W;
     }
 
+    // Apply any user-dragged card positions (persisted per investigation, snap-to-grid) over the
+    // computed layout, grow the canvas to fit them, and wire drag/resize once. Edges below redraw
+    // from these positions. A loose OR connected card can be moved; only a drag past the threshold
+    // repositions, so click-to-select / dblclick-to-open still work.
+    (function _aigPlaceSeparateWire() {
+      var saved = _aigLoadPos(), GAP = Math.max(14, BREADTH_GAP);
+      // Reset to the layout baseline (lx from Pass 1, y from Pass 2) so re-renders don't accumulate,
+      // then apply saved (dragged) positions.
+      studies.forEach(function (s) {
+        var p = pos[s.name], sp = saved[s.name]; if (!p) return;
+        p.x = (sp && typeof sp.x === 'number') ? sp.x : (p.lx != null ? p.lx : p.x);
+        if (sp && typeof sp.y === 'number') p.y = sp.y;   // else keep the fresh Pass-2 layout y
+      });
+      // Separate ANY overlaps so cards never sit on top of each other (large/full-detail cards or
+      // manual placement push each other apart), then write the DOM + grow the canvas to fit.
+      _aigResolveOverlaps(pos, studies, CARD_W, GAP, window._aigSelected || null);  // selected card is the fixed anchor; others move around it
+      // No left/top wall: if separation (or a drag) pushed the leftmost/topmost card past the padding,
+      // shift the WHOLE graph back on-canvas so the leftmost sits at PAD_X and the topmost at PAD_Y,
+      // instead of jamming cards against x=0 / y=0 and overlapping there.
+      var minX = Infinity, minY = Infinity;
+      studies.forEach(function (s) { var p = pos[s.name]; if (p) { if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; } });
+      var shX = (minX !== Infinity && minX < PAD_X) ? (PAD_X - minX) : 0;
+      var shY = (minY !== Infinity && minY < PAD_Y) ? (PAD_Y - minY) : 0;
+      if (shX || shY) studies.forEach(function (s) { var p = pos[s.name]; if (p) { p.x += shX; p.y += shY; } });
+      studies.forEach(function (s) {
+        var p = pos[s.name]; if (!p) return;
+        p.node.style.left = p.x + 'px'; p.node.style.top = p.y + 'px';
+        if (p.x + CARD_W + PAD_X > canvasW) canvasW = p.x + CARD_W + PAD_X;
+        if (p.y + (p.h || 120) + PAD_Y > canvasH) canvasH = p.y + (p.h || 120) + PAD_Y;
+      });
+      _aigRenderCtx = { pos: pos, studies: studies, CARD_W: CARD_W, gap: GAP, padX: PAD_X, padY: PAD_Y };  // live drag
+    })();
+    _aigWireCardManipulation(nodesHost);
+
     nodesHost.style.width = canvasW + 'px';
     nodesHost.style.height = canvasH + 'px';
     edgesSvg.setAttribute('width', canvasW);
@@ -10609,17 +14960,32 @@
     edgesSvg.style.width = canvasW + 'px';
     edgesSvg.style.height = canvasH + 'px';
     // Loom-like viewport: remember the canvas dims and apply the current zoom.
-    // The shell keeps its CSS/user height (resize:vertical) instead of being
-    // forced to fit — content scrolls/zooms inside it.
+    // _applyAigZoom auto-fits the shell height to the content (capped at 88vh)
+    // so the DAG isn't vertically cramped; the user can still drag the
+    // resize:vertical handle to override (double-click the background re-fits).
     var shellSize = document.getElementById('investigation-dag-shell');
-    if (shellSize) { shellSize.dataset.canvasW = canvasW; shellSize.dataset.canvasH = canvasH; }
-    _applyAigZoom();
+    if (shellSize) {
+      shellSize.dataset.canvasW = canvasW; shellSize.dataset.canvasH = canvasH;
+      // The layout's natural canvas height, so _aigAccommodateExpansion can grow
+      // the scroll extent for an expanded card and shrink back to this baseline.
+      shellSize.dataset.layoutCanvasH = canvasH;
+      // Band-INVARIANT structural dims (same regardless of detail band) so the
+      // smart default can pick the band from the available space without
+      // oscillating: columns = depth levels, rows = widest column's card count.
+      var _cols = depths.length || 1;
+      var _rows = 1;
+      depths.forEach(function (d) { var n = (byDepth[d] || []).length; if (n > _rows) _rows = n; });
+      shellSize.dataset.cols = String(_cols);
+      shellSize.dataset.rows = String(_rows);
+    }
+    _applyAigZoom();            // sizes the inline pane to the full viewport height
+    _aigAutoFillInline();       // then picks a readable detail band + fits the zoom
 
     // Edges (drawn after positions are known), using measured heights.
     edgesSvg.innerHTML =
       '<defs><marker id="dag-arrowhead" viewBox="0 0 10 10" refX="9" refY="5" ' +
       'markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
-      '<path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker></defs>';
+      '<path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>';
     studies.forEach(function(s) {
       dagEdgesFor(s).forEach(function(p) {
         var pn = p.study;
@@ -10651,19 +15017,21 @@
                    ', ' + (x2 - dx) + ' ' + y2 +
                    ', ' + x2 + ' ' + y2;
         }
-        var rel = p.relation || 'leads-to';
+        var rel = p.relation || 'builds-on';
         var st = _dagRelStyle(rel);
         var path = document.createElementNS(svgNS, 'path');
         path.setAttribute('d', path_d);
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', st.color);
         path.setAttribute('stroke-width', '1.5');
-        path.setAttribute('marker-end', 'url(#dag-arrowhead)');
+        // Directed relations get an arrowhead; alternative-to is symmetric and
+        // rendered as a plain connector (no direction implied).
+        if (st.arrow !== false) path.setAttribute('marker-end', 'url(#dag-arrowhead)');
         if (st.dash) path.setAttribute('stroke-dasharray', st.dash);
         edgesSvg.appendChild(path);
         var labelText = st.label;
-        // model-input edges name the consumed upstream outputs when present.
-        if (rel === 'model-input' && p.outputs_used && p.outputs_used.length) {
+        // A builds-on edge names the consumed upstream outputs when present.
+        if (p.outputs_used && p.outputs_used.length) {
           labelText += ' (' + p.outputs_used.join(', ') + ')';
         }
         var label = document.createElementNS(svgNS, 'text');
@@ -10686,49 +15054,180 @@
       });
     });
 
-    // Auto-scroll the shell so the top of the DAG is in view.
+    // Auto-scroll the shell so the top of the DAG is in view (first pass only —
+    // a re-layout from a font-settle or an expand must not yank scroll to top).
     var shell = document.getElementById('investigation-dag-shell');
-    if (shell) shell.scrollTop = 0;
+    if (shell && isInitial) shell.scrollTop = 0;
 
-    // Legend (status colors + edge types) — created once below the shell.
-    var legendHost = document.getElementById('investigation-dag-legend');
-    if (!legendHost && shell && shell.parentNode) {
-      legendHost = document.createElement('div');
-      legendHost.id = 'investigation-dag-legend';
-      shell.parentNode.insertBefore(legendHost, shell.nextSibling);
+    // Legend moved behind the "?" info-chip popover (no longer an always-visible
+    // strip below the graph). Fill + wire it here so it's ready on first render.
+    _wireDagLegendPopover();
+    // (Re)build the graph-bar study navigator against the fresh graph data.
+    _renderGraphBarNav();
+    // Re-apply the open-study highlight after a (re-)render so it survives.
+    _wsHighlightActiveDagNode(window._wsStudyTabs && window._wsStudyTabs.active);
+    // Re-apply the SELECTED highlight after a (re-)render so it survives.
+    if (window._aigSelected) _aigApplySelection(window._aigSelected);
     }
-    if (legendHost) {
-      var _lg = function(color, icon, label) {
-        return '<span style="display:inline-flex;align-items:center;gap:4px;margin-right:14px">' +
-          '<span style="color:' + color + ';font-size:1em">' + icon + '</span>' +
-          '<span>' + label + '</span></span>';
-      };
-      legendHost.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;' +
-        'font-size:0.74em;color:#64748b;padding:8px 4px 0;border-top:1px solid #f1f5f9;margin-top:8px';
-      // W13 — edge-relation legend swatches (colored solid/dashed lines).
-      var _edgeLg = function(rel) {
-        var st = _dagRelStyle(rel);
-        var line = 'border-bottom:2px ' + (st.dash ? 'dashed' : 'solid') + ' ' + st.color;
-        return '<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px">' +
-          '<span style="width:18px;' + line + ';display:inline-block;line-height:0">&nbsp;</span>' +
-          '<span>' + st.label + '</span></span>';
-      };
-      legendHost.innerHTML =
-        '<span style="font-weight:600;color:#475569;margin-right:10px">Confidence:</span>' +
-        _lg('#16a34a', '✓', 'Accepted') + _lg('#ca8a04', '◐', 'Investigating') +
-        _lg('#2563eb', '○', 'Planned') + _lg('#dc2626', '✗', 'Refuted') +
-        '<span style="flex-basis:100%;height:0"></span>' +
-        '<span style="font-weight:600;color:#475569;margin:6px 10px 0 0">Edges:</span>' +
-        '<span style="margin-top:6px">' +
-          _edgeLg('leads-to') + _edgeLg('model-input') + _edgeLg('evidence') +
-          _edgeLg('calibrates-threshold') + _edgeLg('refutes-alternative') +
-        '</span>';
+    // Run once synchronously, then correct once final layout settles: the next
+    // animation frame catches post-innerHTML reflow, and document.fonts.ready
+    // catches web fonts that change text metrics (the usual cause of the
+    // column-overlap). In-place card expansion does NOT relayout — it anchors the
+    // card's top and grows the shell's scroll extent (see _aigAccommodateExpansion).
+    _relayoutDag = _layoutAndDraw;
+    _layoutAndDraw(true);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { _layoutAndDraw(false); });
     }
+    try {
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () { _layoutAndDraw(false); });
+      }
+    } catch (e) { /* document.fonts unsupported — initial + rAF passes stand */ }
   }
   window._renderInvestigationDag = _renderInvestigationDag;
+  // Re-run the last DAG render (same data) — used after the graph is relocated
+  // into / out of the dockable Graph panel so it re-measures + re-lays-out at the
+  // new container width. No-op if the graph hasn't been rendered yet.
+  window._reflowInvestigationDag = function () {
+    if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
+  };
 
   // ── Investigation-graph viewport: continuous zoom / pan / fit / fullscreen ──
   var aigZoom = 1;
+
+  // ── Unified zoom: ONE slider that drives semantic detail (band) AND view zoom
+  // together, from a zoomed-out overview (band 0, small) on the left up to the
+  // single-card level (band 2, large) on the right. The fine-grained Detail /
+  // Width / Zoom sliders live in the ⚙ Display popover and stay in sync. The map
+  // is segmented per band so crossing a detail threshold doesn't lurch in size:
+  // each band restarts its view-zoom range a little lower (bigger cards ⇒ less
+  // magnification) for a smooth ramp. u ∈ [0,100].
+  var _aigUserZoomed = false;         // once the user drives zoom, stop auto-fill
+  var _aigApplyingUnified = false;    // reentrancy guard (band change re-renders)
+  var _aigStudyActive = false;        // a study is open below -> shrink the pane
+  var _aigBandDeferred = false;       // a smart-band re-render is already queued
+  // Band 0 (names only) is reserved for the far-zoomed-out overview — a small
+  // slice of the slider. By the time the cards are any size to read, we're at
+  // band 1 (Question + Finds) already, and the top of the slider is band 2 (full
+  // study cards). Each band restarts its view-zoom a little lower so crossing a
+  // detail threshold keeps the on-screen card size roughly continuous.
+  var _AIG_UZ = [
+    { uLo: 0,  uHi: 12,  band: 0, zLo: 0.45, zHi: 0.70 },
+    { uLo: 13, uHi: 55,  band: 1, zLo: 0.60, zHi: 1.10 },
+    { uLo: 56, uHi: 100, band: 2, zLo: 0.75, zHi: 2.00 },
+  ];
+  function _aigSegForUnified(v) {
+    for (var i = 0; i < _AIG_UZ.length; i++) { if (v <= _AIG_UZ[i].uHi) return _AIG_UZ[i]; }
+    return _AIG_UZ[_AIG_UZ.length - 1];
+  }
+  function _aigUnifiedToBandZoom(u) {
+    var v = Math.max(0, Math.min(100, Number(u) || 0));
+    var seg = _aigSegForUnified(v);
+    var t = (v - seg.uLo) / (seg.uHi - seg.uLo);
+    return { band: seg.band, zoom: seg.zLo + Math.max(0, Math.min(1, t)) * (seg.zHi - seg.zLo) };
+  }
+  function _aigBandZoomToUnified(band, z) {
+    var seg = _AIG_UZ[Math.max(0, Math.min(2, band | 0))];
+    var t = Math.max(0, Math.min(1, (z - seg.zLo) / (seg.zHi - seg.zLo)));
+    return Math.round(seg.uLo + t * (seg.uHi - seg.uLo));
+  }
+  // Reflect the current (band, zoom) on the unified slider + the fine sliders,
+  // without stomping a control the user is actively dragging.
+  function _aigSyncZoomUI(band, z, u) {
+    if (u == null) u = _aigBandZoomToUnified(band, z);
+    var us = document.getElementById('aig-unified-zoom');
+    if (us && document.activeElement !== us) us.value = String(Math.round(u));
+    var ds = document.getElementById('aig-zoom-slider');
+    if (ds && document.activeElement !== ds) ds.value = String(band);
+    var vs = document.getElementById('aig-view-zoom-slider');
+    if (vs && document.activeElement !== vs) vs.value = String((Math.round(z * 100) / 100));
+  }
+  // ── Zoom anchored on the SELECTED study ───────────────────────────────────
+  // Zooming should keep the study you're looking at (the selected one, else the
+  // open one) in the same spot on screen, so you don't have to chase it around.
+  // Capture its on-screen centre before zoom, re-measure after, and scroll the
+  // shell by the delta. Falls back to no anchoring when nothing is selected/open.
+  function _aigNodeCentreInShell(shell, slug) {
+    var node = shell.querySelector('.iset-dag-node[data-study="' + _aigCssEsc(slug) + '"]');
+    if (!node) return null;
+    var sr = shell.getBoundingClientRect();
+    var nr = node.getBoundingClientRect();
+    return { x: (nr.left + nr.width / 2) - sr.left, y: (nr.top + nr.height / 2) - sr.top };
+  }
+  // The node to hold fixed while zooming: the SELECTED one if it's on screen,
+  // otherwise the node nearest the current viewport centre — i.e. whatever the
+  // user is looking at. Anchoring on the open node (which may be anywhere, even
+  // off-screen) is what made a docked zoom yank the view back to the top.
+  function _aigCaptureAnchor() {
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell) return null;
+    var nodes = shell.querySelectorAll('.iset-dag-node[data-study]');
+    if (!nodes.length) return null;
+    var sr = shell.getBoundingClientRect();
+    var cxV = sr.width / 2, cyV = sr.height / 2;
+    var measure = function (n) {
+      var r = n.getBoundingClientRect();
+      return {
+        x: (r.left + r.width / 2) - sr.left,
+        y: (r.top + r.height / 2) - sr.top,
+        vis: r.bottom > sr.top && r.top < sr.bottom && r.right > sr.left && r.left < sr.right,
+      };
+    };
+    // Prefer the selected node when it's actually visible.
+    if (window._aigSelected) {
+      for (var i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute('data-study') === window._aigSelected) {
+          var so = measure(nodes[i]);
+          if (so.vis) return { slug: window._aigSelected, x: so.x, y: so.y };
+          break;
+        }
+      }
+    }
+    // Otherwise the visible node closest to the viewport centre.
+    var best = null, bestO = null, bestD = Infinity;
+    for (var j = 0; j < nodes.length; j++) {
+      var o = measure(nodes[j]);
+      if (!o.vis) continue;
+      var d = (o.x - cxV) * (o.x - cxV) + (o.y - cyV) * (o.y - cyV);
+      if (d < bestD) { bestD = d; best = nodes[j]; bestO = o; }
+    }
+    return best ? { slug: best.getAttribute('data-study'), x: bestO.x, y: bestO.y } : null;
+  }
+  function _aigRestoreAnchor(a) {
+    if (!a) return;
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell) return;
+    var apply = function () {
+      var c = _aigNodeCentreInShell(shell, a.slug);
+      if (!c) return;
+      shell.scrollLeft += (c.x - a.x);
+      shell.scrollTop  += (c.y - a.y);
+    };
+    apply();                                            // after the synchronous layout
+    if (typeof requestAnimationFrame === 'function')    // and again after the rAF relayout
+      requestAnimationFrame(apply);
+  }
+
+  function _setAigUnifiedZoom(u, isUser) {
+    if (_aigApplyingUnified) return;
+    var _anchor = _aigCaptureAnchor();
+    _aigApplyingUnified = true;
+    try {
+      if (isUser) _aigUserZoomed = true;
+      var m = _aigUnifiedToBandZoom(u);
+      aigZoom = Math.max(0.3, Math.min(2, m.zoom));   // set zoom first so a band
+      _setAigBand(m.band);                            // re-render uses it
+      _applyAigZoom();                                // apply when band unchanged
+      _aigSyncZoomUI(m.band, aigZoom, u);
+    } finally { _aigApplyingUnified = false; }
+    _aigRestoreAnchor(_anchor);
+  }
+  window._setAigUnifiedZoom = _setAigUnifiedZoom;
+  // Fine-grained controls (in the ⚙ popover) call this so the auto-fill default
+  // steps aside and they own the zoom from then on.
+  window._aigMarkUserZoomed = function () { _aigUserZoomed = true; };
+
   function _applyAigZoom() {
     var shell = document.getElementById('investigation-dag-shell');
     var nodes = document.getElementById('investigation-dag-nodes');
@@ -10752,28 +15251,431 @@
     }
     spacer.style.width = (cw * z) + 'px';
     spacer.style.height = (ch * z) + 'px';
+
+    // Auto-fit the shell's HEIGHT to the (scaled) content so every study is
+    // visible without an internal vertical scrollbar — the long study chain
+    // still scrolls horizontally, but the graph is never vertically cramped.
+    // Capped at 88vh; honored until the user manually drags the resize handle
+    // (resize:vertical), after which their height sticks. Double-click the
+    // graph background clears the override and re-fits (see the pan handler).
+    if (!shell.dataset.userResized) {
+      // INLINE view (not collapsed): make the pane the FULL screen height — from the
+      // shell's top down to the bottom of the viewport — so the graph has the whole
+      // screen before a study is opened. _aigAutoFillInline then zooms the graph up
+      // to fill it. The collapsed state keeps the content-fit height (capped at 88vh).
+      var _fs = document.getElementById('investigation-dag-fs');
+      var _inline = _fs && !_fs.classList.contains('aig-collapsed');
+      var fitH;
+      if (_inline) {
+        var _vh = window.innerHeight || 900;
+        var _top = shell.getBoundingClientRect().top;
+        if (_aigStudyActive) {
+          // A study is open below: keep the graph's TOP where it is but shrink the
+          // pane to ~42% of the viewport so the study card below rises into view
+          // without scrolling. The graph still scrolls inside the shorter pane.
+          fitH = Math.max(Math.round(_vh * 0.42), 220);
+        } else {
+          // No study open: fill the screen from the pane's top down.
+          fitH = Math.max(Math.min(Math.round(_vh - _top - 16), Math.round(_vh * 0.94)), 360);
+        }
+      } else {
+        var maxH = Math.round((window.innerHeight || 900) * 0.88);
+        fitH = Math.min(Math.max(Math.ceil(ch * z) + 20, 260), maxH);
+      }
+      shell._aigProgrammaticResize = true;
+      shell.style.height = fitH + 'px';
+      setTimeout(function () { shell._aigProgrammaticResize = false; }, 60);
+    }
+    // One-time: watch for a genuine user resize (drag of the resize handle) so
+    // auto-fit steps aside once they've set a height themselves.
+    if (!shell._aigResizeObserved && typeof ResizeObserver !== 'undefined') {
+      shell._aigResizeObserved = true;
+      try {
+        new ResizeObserver(function () {
+          if (shell._aigProgrammaticResize) return;
+          shell.dataset.userResized = '1';
+          // Drag the graph↔study divider all the way up (shell shrinks past the
+          // threshold) → collapse the inline graph to the "Investigation graph" bar.
+          var fs = document.getElementById('investigation-dag-fs');
+          if (fs && !fs.classList.contains('aig-collapsed')
+              && shell.offsetParent !== null && shell.clientHeight > 0 && shell.clientHeight < 72) {
+            _aigCollapseInline();
+          }
+        }).observe(shell);
+      } catch (_e) { /* ResizeObserver unavailable — auto-fit still works */ }
+    }
+    // Keep the Zoom slider in sync when zoom changes programmatically (e.g. fit).
+    var _zs = document.getElementById('aig-view-zoom-slider');
+    if (_zs && document.activeElement !== _zs) _zs.value = String(aigZoom);
   }
-  function _aigZoomBy(f) { aigZoom = Math.max(0.3, Math.min(2.2, aigZoom * f)); _applyAigZoom(); }
+  function _aigZoomBy(f) {
+    var _anchor = _aigCaptureAnchor();
+    aigZoom = Math.max(0.3, Math.min(2.2, aigZoom * f));
+    _applyAigZoom();
+    _aigRestoreAnchor(_anchor);
+  }
+  // Absolute zoom from the Zoom slider (same control style as Detail/Width).
+  function _setAigZoom(v) {
+    var _anchor = _aigCaptureAnchor();
+    aigZoom = Math.max(0.3, Math.min(2, Number(v) || 1));
+    _applyAigZoom();
+    if (!_aigApplyingUnified) _aigSyncZoomUI(aigBand, aigZoom);
+    _aigRestoreAnchor(_anchor);
+  }
+  window._setAigZoom = _setAigZoom;
+  // Collapse the inline investigation graph to a thin "Investigation graph" bar
+  // (triggered by dragging the graph↔study divider all the way up, or a control),
+  // and expand it back (click the bar) to a normal height.
+  // When BOTH the Details panel and the graph are collapsed, lay their two slim
+  // re-expand bars out on a single row (CSS .inv-both-collapsed) instead of two.
+  function _updateBothCollapsed() {
+    var view = document.getElementById('investigation-detail-view');
+    var fs = document.getElementById('investigation-dag-fs');
+    if (!view) return;
+    var both = view.classList.contains('inv-overview-collapsed') &&
+               !!(fs && fs.classList.contains('aig-collapsed'));
+    view.classList.toggle('inv-both-collapsed', both);
+  }
+  window._updateBothCollapsed = _updateBothCollapsed;
+  function _aigCollapseInline() {
+    var fs = document.getElementById('investigation-dag-fs');
+    if (fs) fs.classList.add('aig-collapsed');
+    _aigSyncGraphToggle();
+    _updateBothCollapsed();
+  }
+  function _aigExpandInline() {
+    var fs = document.getElementById('investigation-dag-fs');
+    if (fs) fs.classList.remove('aig-collapsed');
+    _updateBothCollapsed();
+    var shell = document.getElementById('investigation-dag-shell');
+    if (shell) {
+      shell._aigProgrammaticResize = true;
+      shell.style.height = '460px';
+      delete shell.dataset.userResized;   // let auto-fit resume
+      setTimeout(function () { shell._aigProgrammaticResize = false; }, 80);
+    }
+    try { if (typeof window._aigFit === 'function') window._aigFit(); } catch (e) { /* ignore */ }
+    _aigSyncGraphToggle();
+  }
+  // Is the inline investigation graph actually VISIBLE right now? It can be hidden
+  // either by the collapsed class OR by having zero height (no study / fresh
+  // render before auto-fill), so judge by real visibility, not just the class.
+  function _aigGraphShown() {
+    var fs = document.getElementById('investigation-dag-fs');
+    if (!fs || fs.classList.contains('aig-collapsed')) return false;
+    var sh = document.getElementById('investigation-dag-shell');
+    return !!(sh && sh.offsetParent !== null && sh.getBoundingClientRect().height > 8);
+  }
+  window._aigGraphShown = _aigGraphShown;
+  // Toggle the inline investigation graph from the header-nav "Graph" button
+  // (next to Overview). The standalone slim "Investigation graph" bar was removed;
+  // this header button is the always-available toggle. Expanding always gives the
+  // graph a visible height (_aigExpandInline sets it + fits).
+  function _aigToggleInline() {
+    var fs = document.getElementById('investigation-dag-fs');
+    if (!fs) return;
+    if (_aigGraphShown()) _aigCollapseInline();
+    else _aigExpandInline();
+  }
+  // Keep the header "Graph" button's caret + state in sync with the graph,
+  // whatever toggles it (this button, the graph↔study divider drag, the dock
+  // control). Caret ▾ = graph shown, ▸ = graph hidden.
+  function _aigSyncGraphToggle() {
+    var btn = document.getElementById('inv-graph-toggle');
+    if (!btn) return;
+    var shown = _aigGraphShown();
+    btn.innerHTML = '<span class="inv-graph-caret" aria-hidden="true">' + (shown ? '▾' : '▸') + '</span> Graph';
+    btn.setAttribute('aria-expanded', shown ? 'true' : 'false');
+    btn.setAttribute('title', shown ? 'Hide the investigation graph' : 'Show the investigation graph');
+    btn.classList.toggle('inv-toggle-on', shown);
+  }
+  window._aigCollapseInline = _aigCollapseInline;
+  window._aigExpandInline = _aigExpandInline;
+  window._aigToggleInline = _aigToggleInline;
+  window._aigSyncGraphToggle = _aigSyncGraphToggle;
   function _aigFit() {
     var shell = document.getElementById('investigation-dag-shell');
     if (!shell) return;
     var cw = parseFloat(shell.dataset.canvasW) || 1, ch = parseFloat(shell.dataset.canvasH) || 1;
-    var z = Math.min((shell.clientWidth - 10) / cw, (shell.clientHeight - 10) / ch);
-    aigZoom = Math.max(0.3, Math.min(1.5, z || 1));
+    var z = Math.min((shell.clientWidth - 16) / cw, (shell.clientHeight - 16) / ch);
+    // Floor lowered 0.3 -> 0.08 so "fit to screen" can zoom OUT far enough to show ALL cards even for a
+    // large graph with tall full-detail cards (the old 0.3 floor left big graphs clipped).
+    aigZoom = Math.max(0.08, Math.min(1.5, z || 1));
     _applyAigZoom();
     shell.scrollLeft = 0; shell.scrollTop = 0;
   }
-  function _aigFullscreen() {
+  // Reflow the graph viewport at the CURRENT zoom — re-apply the transform and
+  // resize the scroll spacer to match the (unchanged) scale, WITHOUT recomputing
+  // the zoom to fit. Relocating or resizing the dockable Graph panel then pans /
+  // reflows the view but never changes the zoom level the user set. This is the
+  // fix for "resize or re-dock snaps the graph to fit": the dock callbacks used to
+  // call _aigFit (which overwrites aigZoom); they now call this.
+  function _aigReflowKeepZoom() {
     var shell = document.getElementById('investigation-dag-shell');
     if (!shell) return;
-    if (document.fullscreenElement) { document.exitFullscreen(); }
-    else if (shell.requestFullscreen) { shell.requestFullscreen().then(function () { setTimeout(_aigFit, 150); }); }
+    _applyAigZoom();   // re-apply the current aigZoom + re-size the scroll extent
+  }
+  window._aigReflowKeepZoom = _aigReflowKeepZoom;
+  // Fit to the container UNLESS the user has taken the zoom over (_aigUserZoomed),
+  // in which case keep their zoom and just reflow. Used when the graph ENTERS or
+  // LEAVES the dock (an initial-ish fit) so the first dock view is sized sensibly,
+  // while still honoring the user's zoom intent lever.
+  function _aigFitOrKeep() {
+    if (_aigUserZoomed) { _aigReflowKeepZoom(); return; }
+    _aigFit();
+  }
+  window._aigFitOrKeep = _aigFitOrKeep;
+  // Default pre-study INLINE view: after _applyAigZoom has sized the pane to the
+  // full viewport height, zoom the graph UP to fill that height (as large as it
+  // goes, capped at 2×). The wide study chain scrolls horizontally. Skipped when
+  // the graph is collapsed, or once the user has resized the pane.
+  function _aigAutoFillInline() {
+    if (_aigUserZoomed || _aigApplyingUnified) return;   // user owns zoom now
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell || shell.dataset.userResized) return;
+    var fs = document.getElementById('investigation-dag-fs');
+    if (!fs || fs.classList.contains('aig-collapsed')) return;
+    var ch = parseFloat(shell.dataset.canvasH) || 0;
+    var h = shell.clientHeight || 0;
+    if (ch < 1 || h < 40) return;
+
+    // SMART default detail: pick the semantic band from how much VERTICAL room
+    // each row of cards would get when the graph fills the pane height. A wide,
+    // zoomed-out graph gives each card little room, so paragraph text would be
+    // unreadable — show names only (band 0). More room -> Asks/Finds (band 1) ->
+    // full cards (band 2). This uses the BAND-INVARIANT row count so switching
+    // the band doesn't change the decision (no oscillation).
+    var rows = parseInt(shell.dataset.rows, 10) || 1;
+    var rowPx = (h - 24) / rows;                     // px budget per card row at fill
+    var targetBand = rowPx < 110 ? 0 : (rowPx < 175 ? 1 : 2);
+    if (targetBand !== aigBand) {
+      // DEFER the re-render: _aigAutoFillInline runs from inside _layoutAndDraw,
+      // BEFORE this pass draws its edges. Re-rendering synchronously here would
+      // let the current (stale) pass finish drawing edges on top of the new
+      // layout — misaligned edges. A 0ms timeout lets this pass complete, then
+      // re-renders cleanly at the readable band (its own pass fits the zoom).
+      if (!_aigBandDeferred) {
+        _aigBandDeferred = true;
+        setTimeout(function () { _aigBandDeferred = false; _setAigBand(targetBand); }, 0);
+      }
+      return;
+    }
+
+    // Band is right for the space -> fit the view zoom to the pane. Fit BOTH
+    // dimensions (like the Fit button) so a WIDE multi-study network shows the
+    // whole graph on first paint instead of overflowing horizontally (filling
+    // height alone left a wide chain zoomed-in, needing a horizontal scroll to
+    // see it). Fall back to the height fit when the canvas width isn't measured.
+    var cw = parseFloat(shell.dataset.canvasW) || 0;
+    var w = shell.clientWidth || 0;
+    var zH = (h - 16) / ch;
+    var zFit = (cw > 1 && w > 40) ? Math.min(zH, (w - 16) / cw) : zH;
+    var z = Math.max(0.3, Math.min(2, zFit));
+    if (Math.abs(z - aigZoom) < 0.02) { _aigSyncZoomUI(aigBand, aigZoom); return; }
+    aigZoom = z;
+    _applyAigZoom();
+    _aigSyncZoomUI(aigBand, aigZoom);
+    shell.scrollTop = 0;
+  }
+  window._aigAutoFillInline = _aigAutoFillInline;
+  function _aigFullscreen() {
+    // Fullscreen the WRAPPER (toolbar + shell), not the shell alone, so the
+    // graph controls (semantic zoom, +/− view zoom, fit, orientation, download)
+    // stay on screen in fullscreen. Fall back to the shell if the wrapper is
+    // absent (older markup), and to the webkit-prefixed API (Safari).
+    var fs = document.getElementById('investigation-dag-fs')
+          || document.getElementById('investigation-dag-shell');
+    if (!fs) return;
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      (document.exitFullscreen || document.webkitExitFullscreen || function () {}).call(document);
+      return;
+    }
+    var req = fs.requestFullscreen || fs.webkitRequestFullscreen;
+    if (!req) return;
+    var p = req.call(fs);
+    if (p && p.then) p.then(function () { setTimeout(_aigFit, 150); });
+    else setTimeout(_aigFit, 200);
+  }
+  // Expand (snap-to-top): grow the graph pane to nearly the full viewport height
+  // and scroll it to the top of the screen, WITHOUT going fullscreen — so the whole
+  // workbench interface (rail, tabs) stays available. Toggles back to the normal
+  // pane height. A taller alternative to the browser-fullscreen (⛶) button.
+  function _aigExpand() {
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell) return;
+    var expanded = shell.classList.toggle('aig-expanded');
+    var btn = document.getElementById('aig-expand-btn');
+    if (btn) {
+      btn.textContent = expanded ? '⤓' : '⤒';
+      btn.title = expanded ? 'Collapse graph to the normal pane height'
+                           : 'Expand graph — snap to top and grow it tall (workbench stays)';
+    }
+    if (expanded) {
+      // Snap the graph to the top of the viewport, then fit it to the taller area.
+      try { shell.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      catch (_) { shell.scrollIntoView(true); }
+      setTimeout(_aigFit, 220);
+    } else {
+      setTimeout(_aigFit, 60);
+    }
   }
   window._aigZoomBy = _aigZoomBy;
   window._aigFit = _aigFit;
+  // Fill to screen (toolbar ⤢ Fit): fit the WHOLE graph to the viewport in both
+  // dimensions and CENTRE it — the on-demand "re-fit + centre now" control. Unlike
+  // the passive auto-fill, it runs even after the user has taken over the view.
+  function _aigFillToScreen() {
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell) return;
+    var cw = parseFloat(shell.dataset.canvasW) || 1, ch = parseFloat(shell.dataset.canvasH) || 1;
+    var z = Math.min((shell.clientWidth - 16) / cw, (shell.clientHeight - 16) / ch);
+    // Floor lowered 0.3 -> 0.08 so Fill-to-screen zooms OUT far enough to show ALL cards even for a large
+    // graph with tall full-detail cards (the 0.3 floor left big graphs clipped / not fully visible).
+    aigZoom = Math.max(0.08, Math.min(2, z || 1));
+    _applyAigZoom();
+    // Centre the now-fully-visible graph in the viewport.
+    shell.scrollLeft = Math.max(0, (cw * aigZoom - shell.clientWidth) / 2);
+    shell.scrollTop  = Math.max(0, (ch * aigZoom - shell.clientHeight) / 2);
+    try { _aigSyncZoomUI(aigBand, aigZoom); } catch (_e) { /* ignore */ }
+  }
+  window._aigFillToScreen = _aigFillToScreen;
   window._aigFullscreen = _aigFullscreen;
+  window._aigExpand = _aigExpand;
+
+  // ── Download the investigation graph as PNG / PDF ────────────────────────
+  // The DAG is bespoke HTML (positioned cards + an SVG edge layer), not a loom
+  // graph, so we rasterize it with html-to-image. Both that and jsPDF are
+  // lazy-loaded from a CDN only when the user actually downloads — keeping the
+  // page light and not breaking offline use of the rest of the toolbar.
+  function _aigLoadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.async = true;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var _htiP = null, _jspdfP = null;
+  function _ensureHtmlToImage() {
+    if (window.htmlToImage) return Promise.resolve(window.htmlToImage);
+    if (!_htiP) _htiP = _aigLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js')
+      .then(function () { return window.htmlToImage; });
+    return _htiP;
+  }
+  function _ensureJsPdf() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+    if (!_jspdfP) _jspdfP = _aigLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+      .then(function () { return window.jspdf.jsPDF; });
+    return _jspdfP;
+  }
+  function _aigNotify(msg) {
+    if (typeof window._notify === 'function') { try { window._notify(msg); return; } catch (_e) {} }
+    try { window.alert(msg); } catch (_e) {}
+  }
+  function _aigExport(fmt) {
+    var shell = document.getElementById('investigation-dag-shell');
+    var nodes = document.getElementById('investigation-dag-nodes');
+    var edges = document.getElementById('investigation-dag-edges');
+    if (!shell || !nodes) { _aigNotify('Investigation graph is not ready to export yet.'); return; }
+    var cw = Math.ceil(parseFloat(shell.dataset.canvasW) || nodes.offsetWidth || shell.scrollWidth || 0);
+    var ch = Math.ceil(parseFloat(shell.dataset.canvasH) || nodes.offsetHeight || shell.scrollHeight || 0);
+    if (!cw || !ch) { _aigNotify('Investigation graph has no measured size yet — try again after it renders.'); return; }
+    // Snapshot live view state, then lay the whole canvas out unscaled so the
+    // export captures the FULL graph (not just the scrolled/zoomed viewport).
+    var prev = {
+      zoom: aigZoom, sl: shell.scrollLeft, st: shell.scrollTop,
+      height: shell.style.height, width: shell.style.width,
+      overflow: shell.style.overflow, maxH: shell.style.maxHeight,
+      resize: shell.style.resize, cursor: shell.style.cursor,
+      userResized: shell.dataset.userResized,
+    };
+    shell.dataset.userResized = '1';            // stop auto-fit from fighting us
+    aigZoom = 1;
+    [nodes, edges].forEach(function (el) { if (el) el.style.transform = 'scale(1)'; });
+    shell.style.overflow = 'visible'; shell.style.maxHeight = 'none';
+    shell.style.height = ch + 'px'; shell.style.width = cw + 'px';
+    shell.style.resize = 'none'; shell.scrollLeft = 0; shell.scrollTop = 0;
+    function _restore() {
+      shell.style.height = prev.height; shell.style.width = prev.width;
+      shell.style.overflow = prev.overflow; shell.style.maxHeight = prev.maxH;
+      shell.style.resize = prev.resize; shell.style.cursor = prev.cursor;
+      if (prev.userResized === undefined) delete shell.dataset.userResized;
+      else shell.dataset.userResized = prev.userResized;
+      aigZoom = prev.zoom; _applyAigZoom();
+      shell.scrollLeft = prev.sl; shell.scrollTop = prev.st;
+    }
+    var base = (typeof _dagInvSlug === 'string' && _dagInvSlug) ? _dagInvSlug : 'investigation';
+    var opts = { backgroundColor: '#ffffff', width: cw, height: ch, pixelRatio: 2, style: { transform: 'none' } };
+    _ensureHtmlToImage().then(function (hti) {
+      return hti.toPng(shell, opts).then(function (dataUrl) {
+        if (fmt === 'pdf') {
+          return _ensureJsPdf().then(function (JsPDF) {
+            var pdf = new JsPDF({ orientation: cw >= ch ? 'landscape' : 'portrait', unit: 'px', format: [cw, ch] });
+            pdf.addImage(dataUrl, 'PNG', 0, 0, cw, ch);
+            pdf.save(base + '-investigation-graph.pdf');
+          });
+        }
+        var a = document.createElement('a');
+        a.href = dataUrl; a.download = base + '-investigation-graph.png';
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    }).catch(function (e) {
+      _aigNotify('Graph download failed: ' + (e && e.message ? e.message : e));
+    }).then(_restore, _restore);
+  }
+  function _aigCloseDownloadMenu() {
+    var menu = document.getElementById('aig-dl-menu');
+    var btn = document.getElementById('aig-dl-btn');
+    if (menu) menu.style.display = 'none';
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function _aigToggleDownloadMenu(ev) {
+    if (ev) ev.stopPropagation();
+    var menu = document.getElementById('aig-dl-menu');
+    var btn = document.getElementById('aig-dl-btn');
+    if (!menu) return;
+    var open = menu.style.display !== 'none' && menu.style.display !== '';
+    menu.style.display = open ? 'none' : 'block';
+    if (btn) btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+  }
+  function _aigDownloadMenuPick(fmt) {
+    _aigCloseDownloadMenu();
+    _aigExport(fmt);
+  }
+  // Close the download menu on any outside click (capture so card handlers that
+  // stopPropagation don't swallow it).
+  document.addEventListener('click', function (e) {
+    var ctl = e.target.closest && e.target.closest('.aig-dl-ctl');
+    if (!ctl) _aigCloseDownloadMenu();
+  }, true);
+  window._aigExport = _aigExport;
+  window._aigToggleDownloadMenu = _aigToggleDownloadMenu;
+  window._aigDownloadMenuPick = _aigDownloadMenuPick;
+  // ⚙ Display settings popover (Detail / Width / Zoom sliders), same pattern as
+  // the Export menu — click to toggle, outside-click to close.
+  function _aigCloseSettings() {
+    var m = document.getElementById('aig-settings-menu'), b = document.getElementById('aig-settings-btn');
+    if (m) m.style.display = 'none';
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+  function _aigToggleSettings(ev) {
+    if (ev) ev.stopPropagation();
+    var m = document.getElementById('aig-settings-menu'), b = document.getElementById('aig-settings-btn');
+    if (!m) return;
+    var open = m.style.display === 'block';
+    m.style.display = open ? 'none' : 'block';
+    if (b) b.setAttribute('aria-expanded', open ? 'false' : 'true');
+  }
+  window._aigToggleSettings = _aigToggleSettings;
+  document.addEventListener('click', function (e) {
+    var ctl = e.target.closest && e.target.closest('.aig-settings-ctl');
+    if (!ctl) _aigCloseSettings();
+  }, true);
   // Drag anywhere on the shell background to pan (card clicks still work).
   document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') return;   // touch pan + pinch is owned by _aigWireTouch
     var shell = e.target.closest && e.target.closest('#investigation-dag-shell');
     if (!shell || (e.target.closest && e.target.closest('.iset-dag-node'))) return;
     var sx = e.clientX, sy = e.clientY, sl = shell.scrollLeft, st0 = shell.scrollTop, moved = false;
@@ -10783,10 +15685,187 @@
       document.removeEventListener('pointermove', mv);
       document.removeEventListener('pointerup', up);
       shell.style.cursor = '';
+      // A real pan means the user now owns the view — stop auto-fit from snapping
+      // it back to the fit on the next re-render / resize / poll.
+      if (moved) { try { window._aigMarkUserZoomed(); } catch (_e) { /* ignore */ } }
     }
     document.addEventListener('pointermove', mv);
     document.addEventListener('pointerup', up);
   });
+  // Double-click the graph background clears a manual resize and re-fits the
+  // shell height to the content.
+  document.addEventListener('dblclick', function (e) {
+    var shell = e.target.closest && e.target.closest('#investigation-dag-shell');
+    if (!shell || (e.target.closest && e.target.closest('.iset-dag-node'))) return;
+    delete shell.dataset.userResized;
+    _applyAigZoom();
+  });
+
+  // Full-width resize bar below the graph: grab anywhere on it (not just a corner
+  // grip) to drag the graph height up/down. Dragging all the way up collapses the
+  // graph to its "Investigation graph" bar. Uses pointer capture so the drag
+  // keeps tracking even over the study iframe below.
+  var _AIG_RESIZE_COLLAPSE_AT = 72;
+  function _aigWireResizeBar() {
+    var bar = document.getElementById('aig-resize-bar');
+    if (!bar || bar._aigWired) return;
+    bar._aigWired = true;
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var shell = document.getElementById('investigation-dag-shell');
+      if (!shell) return;
+      e.preventDefault();
+      var startY = e.clientY;
+      var startH = shell.getBoundingClientRect().height;
+      var maxH = Math.round((window.innerHeight || 900) * 0.92);
+      var done = false;
+      bar.classList.add('dragging');
+      document.body.style.cursor = 'row-resize';
+      try { bar.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+      function finish() {
+        if (done) return; done = true;
+        bar.removeEventListener('pointermove', mv);
+        bar.removeEventListener('pointerup', up);
+        bar.removeEventListener('pointercancel', up);
+        bar.classList.remove('dragging');
+        document.body.style.cursor = '';
+      }
+      function mv(ev) {
+        var h = startH + (ev.clientY - startY);
+        if (h < _AIG_RESIZE_COLLAPSE_AT) {
+          // Dragged all the way up -> collapse to the "Investigation graph" bar.
+          shell.dataset.userResized = '1';
+          if (typeof window._aigCollapseInline === 'function') window._aigCollapseInline();
+          finish();
+          return;
+        }
+        h = Math.max(_AIG_RESIZE_COLLAPSE_AT, Math.min(h, maxH));
+        shell._aigProgrammaticResize = false;
+        shell.dataset.userResized = '1';   // a manual height sticks; auto-fit steps aside
+        shell.style.height = h + 'px';
+      }
+      function up() { finish(); }
+      bar.addEventListener('pointermove', mv);
+      bar.addEventListener('pointerup', up);
+      bar.addEventListener('pointercancel', up);
+    });
+  }
+  window._aigWireResizeBar = _aigWireResizeBar;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _aigWireResizeBar);
+  else _aigWireResizeBar();
+
+  // The collapsed "Investigation graph" bar reveals the graph on a DOWNWARD DRAG
+  // as well as on click (its onclick already calls _aigExpandInline). So you can
+  // drag the slim bar back down to pull the graph out, without hunting for the
+  // header "Graph" button.
+  function _aigWireCollapsedBar() {
+    var bar = document.querySelector('#investigation-dag-fs .aig-collapsed-bar');
+    if (!bar || bar._aigDragWired) return;
+    bar._aigDragWired = true;
+    bar.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      var fs = document.getElementById('investigation-dag-fs');
+      if (!fs || !fs.classList.contains('aig-collapsed')) return;
+      var startY = e.clientY, fired = false;
+      try { bar.setPointerCapture(e.pointerId); } catch (_) { /* older browsers */ }
+      function mv(ev) {
+        if (!fired && (ev.clientY - startY) > 6) {
+          fired = true;
+          if (typeof window._aigExpandInline === 'function') window._aigExpandInline();
+          up();
+        }
+      }
+      function up() {
+        bar.removeEventListener('pointermove', mv);
+        bar.removeEventListener('pointerup', up);
+        bar.removeEventListener('pointercancel', up);
+      }
+      bar.addEventListener('pointermove', mv);
+      bar.addEventListener('pointerup', up);
+      bar.addEventListener('pointercancel', up);
+    });
+  }
+  window._aigWireCollapsedBar = _aigWireCollapsedBar;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _aigWireCollapsedBar);
+  else _aigWireCollapsedBar();
+
+  // Ctrl/⌘ + mouse-wheel (and trackpad pinch, which the browser delivers as a
+  // wheel event with ctrlKey=true) zooms the investigation graph via the UNIFIED
+  // zoom — so it adjusts semantic detail (band) AND magnification together, just
+  // like the Zoom slider. A plain wheel still scrolls the page normally (we only
+  // hijack it with the modifier). The zoom is anchored on the cursor.
+  function _aigWireWheelZoom() {
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell || shell._aigWheelWired) return;
+    shell._aigWheelWired = true;
+    shell.addEventListener('wheel', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) return;     // only with a modifier / pinch
+      e.preventDefault();
+      var us = document.getElementById('aig-unified-zoom');
+      var curU = us ? parseFloat(us.value) : _aigBandZoomToUnified(aigBand, aigZoom);
+      if (isNaN(curU)) curU = _aigBandZoomToUnified(aigBand, aigZoom);
+      var d = e.deltaY;
+      if (e.deltaMode === 1) d *= 16;            // line mode -> ~pixels
+      else if (e.deltaMode === 2) d *= 400;      // page mode
+      var newU = Math.max(0, Math.min(100, curU - d * 0.06));   // up = zoom in
+      if (Math.abs(newU - curU) < 0.01) return;
+      // Scroll anchoring is handled inside _setAigUnifiedZoom (it holds the
+      // viewport-centre study fixed, docked or inline, across both the scale and
+      // any band re-render) — no separate math here, which previously fought it.
+      _setAigUnifiedZoom(newU, true);
+    }, { passive: false });
+  }
+  window._aigWireWheelZoom = _aigWireWheelZoom;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _aigWireWheelZoom);
+  else _aigWireWheelZoom();
+
+  // Touch: one-finger PAN + two-finger PINCH-zoom on the graph shell, so the
+  // investigation graph is navigable on a phone. touch-action:none on the shell
+  // (template) keeps these gestures from scrolling / zooming the PAGE instead; the
+  // mouse/pen pan path (pointerdown above) ignores touch so the two never fight.
+  // Both gestures mark the view user-owned, so auto-fit won't snap it back.
+  function _aigWireTouch() {
+    var shell = document.getElementById('investigation-dag-shell');
+    if (!shell || shell._aigTouchWired) return;
+    shell._aigTouchWired = true;
+    var mode = 0, sx = 0, sy = 0, sl = 0, st = 0, startDist = 1, startZoom = 1;
+    function dist(t) {
+      var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    shell.addEventListener('touchstart', function (e) {
+      if (e.target.closest && e.target.closest('.iset-dag-node')) return;   // let node taps through
+      if (e.touches.length === 1) {
+        mode = 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; sl = shell.scrollLeft; st = shell.scrollTop;
+      } else if (e.touches.length >= 2) {
+        mode = 2; startDist = dist(e.touches) || 1; startZoom = aigZoom;
+      }
+    }, { passive: true });
+    shell.addEventListener('touchmove', function (e) {
+      if (mode === 1 && e.touches.length === 1) {
+        e.preventDefault();
+        shell.scrollLeft = sl - (e.touches[0].clientX - sx);
+        shell.scrollTop  = st - (e.touches[0].clientY - sy);
+      } else if (mode === 2 && e.touches.length >= 2) {
+        e.preventDefault();
+        aigZoom = Math.max(0.3, Math.min(2, startZoom * (dist(e.touches) / startDist)));
+        _applyAigZoom();
+        try { _aigSyncZoomUI(aigBand, aigZoom); } catch (_e) { /* ignore */ }
+      }
+    }, { passive: false });
+    function end(e) {
+      if (mode) { try { window._aigMarkUserZoomed(); } catch (_e) { /* ignore */ } }
+      if (!e.touches || e.touches.length === 0) { mode = 0; }
+      else if (e.touches.length === 1) {
+        mode = 1; sx = e.touches[0].clientX; sy = e.touches[0].clientY; sl = shell.scrollLeft; st = shell.scrollTop;
+      }
+    }
+    shell.addEventListener('touchend', end, { passive: true });
+    shell.addEventListener('touchcancel', end, { passive: true });
+  }
+  window._aigWireTouch = _aigWireTouch;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _aigWireTouch);
+  else _aigWireTouch();
 
   function _setAigBand(b) {
     var nb = Math.max(0, Math.min(2, b | 0));
@@ -10794,10 +15873,29 @@
     if (sl && String(sl.value) !== String(nb)) sl.value = String(nb);
     // No band change → keep the slider synced (above) but skip the re-render.
     if (nb === aigBand) return;
+    var _anchor = _aigCaptureAnchor();   // keep the selected study fixed on screen (same as zoom)
     aigBand = nb;
+    if (!_aigApplyingUnified) _aigSyncZoomUI(aigBand, aigZoom);
     if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
+    _aigRestoreAnchor(_anchor);
   }
   window._setAigBand = _setAigBand;
+
+  // Card-width control (independent of the zoom band). Scales the study cards so
+  // the viewer can widen them to read the Asks/Finds text, or narrow them to fit
+  // more of the graph. Persisted per viewer; re-lays-out the DAG on change.
+  function _setAigWidthScale(scale) {
+    var s = Math.max(AIG_WIDTH_MIN, Math.min(AIG_WIDTH_MAX, Number(scale) || 1));
+    var sl = document.getElementById('aig-width-slider');
+    if (sl && String(sl.value) !== String(s)) sl.value = String(s);
+    if (s === aigWidthScale) return;
+    var _anchor = _aigCaptureAnchor();   // keep the selected study fixed on screen (same as zoom)
+    aigWidthScale = s;
+    try { localStorage.setItem('aig-width-scale', String(s)); } catch (e) {}
+    if (_lastDagArgs) _renderInvestigationDag(_lastDagArgs[0], _lastDagArgs[1], _lastDagArgs[2]);
+    _aigRestoreAnchor(_anchor);
+  }
+  window._setAigWidthScale = _setAigWidthScale;
 
   // Semantic zoom is driven ONLY by the top-right zoom slider (_setAigBand).
   // Scroll-to-zoom-into-a-card was removed intentionally — hijacking the wheel
@@ -10912,11 +16010,7 @@
   // surfaces converge on the same backend.
   function _seedFollowupAndOpen(parentName, idx) {
     if (!confirm('Seed a new study from this follow-up?\n\nA new study.yaml will be created under studies/<new-name>/.')) return;
-    fetch('/api/study-seed-followup', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({parent: parentName, followup_idx: idx}),
-    }).then(function(r) { return r.json().then(function(d) { return {status: r.status, body: d}; }); })
+    apiFetch('POST', '/api/study-seed-followup', {parent: parentName, followup_idx: idx}).then(function(r) { return r.json().then(function(d) { return {status: r.status, body: d}; }); })
       .then(function(res) {
         if (res.status !== 200 || res.body.error) {
           alert('Seed failed: ' + (res.body.error || res.status));
@@ -10945,11 +16039,7 @@
     var payload = {parent: parentName};
     if (proposalId) payload.proposal_id = proposalId;
     payload.proposal_idx = proposalIdx;
-    fetch('/api/study-seed-followup', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(d) { return {status: r.status, body: d}; }); })
+    apiFetch('POST', '/api/study-seed-followup', payload).then(function(r) { return r.json().then(function(d) { return {status: r.status, body: d}; }); })
       .then(function(res) {
         if (res.status !== 200 || res.body.error) {
           alert('Seed failed: ' + (res.body.error || res.status));
@@ -11025,12 +16115,15 @@
   // DAG (no jump to the legacy Studies tab). The iframe is the same
   // /studies/<name> route the standalone embed uses.
   function _openStudyInsideInvestigation(name, tab) {
-    // Unified with every other study-open entry point: route through the single
-    // workspace router so a graph node / ref link / needs-attention button opens
-    // the study exactly like clicking a study card — the investigation context
-    // collapses to the slim bar and the study opens as a tab in the porthole.
-    // (Previously this embedded a separate panel BELOW the graph with its own
-    // Pop-out/×, leaving the context expanded — the inconsistency this fixes.)
+    // Open the study as a free-floating, redockable Study WINDOW (study-panel.js,
+    // on VivPanelDock) — independent of the investigation graph, which stays put.
+    // You can move / redock / collapse the study window like the Chat / Code / Graph
+    // panels. Falls back to the porthole router when the study panel isn't present
+    // (e.g. an older published snapshot bundle without study-panel.js).
+    if (window.StudyPanel && typeof window.StudyPanel.open === 'function') {
+      window.StudyPanel.open(name, tab);
+      return;
+    }
     _openStudyEmbeddedNewTab(name, tab);
   }
   window._openStudyInsideInvestigation = _openStudyInsideInvestigation;
@@ -11072,26 +16165,106 @@
       ? base + '/reports/investigation-' + encodeURIComponent(name) + '.html'
       : '/api/investigation-report/' + encodeURIComponent(name);
   }
-  function _downloadInvestigationReport(name) {
+  // The pre-baked PDF in a static bundle (publish.py renders it with headless
+  // Chromium when available). Only meaningful in snapshot mode.
+  function _investigationReportPdfUrl(name) {
+    var cfg = window.__DASH_CONFIG__ || {};
+    var base = cfg.basePath || '';
+    return base + '/reports/investigation-' + encodeURIComponent(name) + '.pdf';
+  }
+  // In-flight exports keyed by `${name}|${fmt}`. We guard only against firing the
+  // SAME export twice (the "downloaded it 3×" bug) — different exports can run
+  // concurrently, and the Export dropdown stays enabled so you can pick another
+  // item while one is still rendering. Progress is surfaced via toasts, not by
+  // disabling the menu.
+  var _invReportInflight = {};
+  function _downloadInvestigationReport(name, fmt) {
     name = name || window._wsInvestigation || window._currentIset;
     if (!name) {
       console.warn('_downloadInvestigationReport: no current investigation');
       return;
     }
+    fmt = (fmt === 'pdf') ? 'pdf' : 'html';
     var cfg = window.__DASH_CONFIG__ || {};
-    // Live: hit the endpoint with ?download=1 so the server sends
-    // Content-Disposition: attachment and the browser saves it. Snapshot: the
-    // pre-rendered static file, downloaded via the anchor's `download` attr.
-    var url = _investigationReportUrl(name) + (cfg.mode === 'snapshot' ? '' : '?download=1');
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'investigation-' + name + '.html';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    var _save = function (href, dl) {
+      var a = document.createElement('a');
+      a.href = href; a.download = dl; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    // Static snapshot: both the HTML and the (pre-baked) PDF report are plain files
+    // in the bundle — serve the requested one directly, no server render. The PDF
+    // is baked at publish time only when headless Chromium was available there; if
+    // it's missing, fall back to the HTML rather than downloading a 404 page named
+    // ".pdf" (which the OS then rejects as a corrupt file).
+    if (cfg.mode === 'snapshot') {
+      if (fmt === 'pdf') {
+        var _pdfUrl = _investigationReportPdfUrl(name);
+        fetch(_pdfUrl, { method: 'HEAD' })
+          .then(function (r) {
+            if (r && r.ok) { _save(_pdfUrl, 'investigation-' + name + '.pdf'); return; }
+            if (typeof _showToast === 'function') _showToast('PDF isn’t available in this read-only snapshot — downloading the HTML report instead');
+            _save(_investigationReportUrl(name), 'investigation-' + name + '.html');
+          })
+          .catch(function () { _save(_investigationReportUrl(name), 'investigation-' + name + '.html'); });
+        return;
+      }
+      _save(_investigationReportUrl(name), 'investigation-' + name + '.html');
+      return;
+    }
+    // Live report (HTML or PDF): the server renders a LARGE self-contained file
+    // (every figure inlined; PDF also goes through headless Chromium), which
+    // takes several seconds. Only block a duplicate of the SAME export.
+    var key = name + '|' + fmt;
+    var isPdf = (fmt === 'pdf');
+    if (_invReportInflight[key]) {
+      if (typeof _showToast === 'function') _showToast((isPdf ? 'PDF' : 'Report') + ' is still being prepared — one moment…');
+      return;
+    }
+    _invReportInflight[key] = true;
+    var ext = isPdf ? '.pdf' : '.html';
+    if (typeof _showToast === 'function')
+      _showToast(isPdf ? 'Rendering PDF… this can take ~20s (you can start another export meanwhile)' : 'Preparing report… (a large self-contained file)');
+    fetch(_investigationReportUrl(name) + (isPdf ? '?format=pdf' : ''))
+      .then(function (r) {
+        if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+        return r.blob();
+      })
+      .then(function (blob) {
+        var u = URL.createObjectURL(blob);
+        _save(u, 'investigation-' + name + ext);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 8000);
+        if (typeof _showToast === 'function') _showToast((isPdf ? 'PDF' : 'Report') + ' downloaded.');
+      })
+      .catch(function (e) {
+        var m = (e && e.message) || String(e);
+        if (typeof _showToast === 'function') _showToast((isPdf ? 'PDF export' : 'Report') + ' failed: ' + m, { danger: true });
+        else alert((isPdf ? 'PDF export' : 'Report download') + ' failed:\n' + m);
+      })
+      .then(function () {   // finally — clear this export's in-flight flag
+        delete _invReportInflight[key];
+      });
   }
   window._downloadInvestigationReport = _downloadInvestigationReport;
+
+  // "↓ report ▾" chooser (HTML / PDF) in the investigation header.
+  function _toggleInvReportMenu(ev) {
+    if (ev) ev.stopPropagation();
+    var m = document.getElementById('inv-report-menu');
+    if (!m) return;
+    var open = m.style.display !== 'none';
+    m.style.display = open ? 'none' : 'block';
+    if (!open) {
+      setTimeout(function () {
+        document.addEventListener('click', _closeInvReportMenu, { once: true, capture: true });
+      }, 0);
+    }
+  }
+  function _closeInvReportMenu() {
+    var m = document.getElementById('inv-report-menu');
+    if (m) m.style.display = 'none';
+  }
+  window._toggleInvReportMenu = _toggleInvReportMenu;
+  window._closeInvReportMenu = _closeInvReportMenu;
 
   // Per-card actions on the Investigations LIST (don't require opening the
   // investigation) — open the report for the named investigation directly.
@@ -11132,12 +16305,200 @@
     if (ev) ev.stopPropagation();
     var c = window.__DASH_CONFIG__ || {};
     var base = c.basePath || '';
-    var url = (c.mode === 'snapshot')
-      ? base + '/figures/' + encodeURIComponent(name) + '/figures.zip'
-      : '/api/investigation/' + encodeURIComponent(name) + '/figures.zip';
+    // Snapshot bundles no longer store a duplicate figures.zip (it doubled the
+    // figures footprint on disk + in gh-pages history). The gallery files ARE
+    // published (for "Open in browser"); rebuild the zip from them client-side.
+    if (c.mode === 'snapshot') { _vivFiguresZipClient(base, name); return; }
+    var url = '/api/investigation/' + encodeURIComponent(name) + '/figures.zip';
     var a = document.createElement('a');
     a.href = url; a.download = name + '-figures.zip';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+
+  // Lazily load JSZip once (snapshot download only — never on the hot path).
+  function _vivEnsureJSZip() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (window._jsZipLoading) return window._jsZipLoading;
+    window._jsZipLoading = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = function () { window.JSZip ? resolve(window.JSZip) : reject(new Error('JSZip missing')); };
+      s.onerror = function () { reject(new Error('JSZip failed to load')); };
+      document.head.appendChild(s);
+    });
+    return window._jsZipLoading;
+  }
+
+  // Build an investigation's figures zip in the browser from the published
+  // gallery files (listed in figures/<name>/files.json). Falls back to opening
+  // the gallery when zipping isn't possible (offline, blocked CDN, fetch error).
+  window._vivFiguresZipClient = function (base, name) {
+    var dir = base + '/figures/' + encodeURIComponent(name);
+    var note = (window._toast || function (m) { try { console.log(m); } catch (e) {} });
+    note('Building figures zip…');
+    fetch(dir + '/files.json')
+      .then(function (r) { if (!r.ok) throw new Error('manifest ' + r.status); return r.json(); })
+      .then(function (files) {
+        return _vivEnsureJSZip().then(function (JSZip) {
+          var zip = new JSZip();
+          return Promise.all((files || []).map(function (rel) {
+            var u = dir + '/' + rel.split('/').map(encodeURIComponent).join('/');
+            return fetch(u)
+              .then(function (r) { if (!r.ok) throw new Error(rel + ' ' + r.status); return r.blob(); })
+              .then(function (b) { zip.file(rel, b); });
+          })).then(function () { return zip.generateAsync({ type: 'blob' }); });
+        });
+      })
+      .then(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name + '-figures.zip';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} }, 10000);
+        note('Figures zip ready.');
+      })
+      .catch(function (err) {
+        try { console.error('figures zip (client) failed', err); } catch (e) {}
+        note('Could not build the zip — opening the gallery instead.');
+        window.open(dir + '/index.html', '_blank', 'noopener');
+      });
+  };
+
+  // ── "Open in the browser" link variants (vs. the ↓ download handlers above) ──
+  // Report: open the self-contained HTML report inline in a new tab. Live route
+  // serves it inline by default (no ?download); snapshot is a plain .html file.
+  window._vivReportOpen = function (ev, name) {
+    if (ev) ev.stopPropagation();
+    name = name || window._wsInvestigation || window._currentIset;
+    if (!name) return;
+    window.open(_investigationReportUrl(name), '_blank', 'noopener');
+  };
+  // Report download, HTML or PDF (wraps the existing exporter).
+  window._vivReportDownload = function (ev, name, fmt) {
+    if (ev) ev.stopPropagation();
+    _downloadInvestigationReport(name, fmt);
+  };
+  // Notebook: open inline so the browser shows it (live serves ?download=0 inline;
+  // snapshot opens the static .ipynb).
+  window._vivNotebookOpen = function (ev, name) {
+    if (ev) ev.stopPropagation();
+    name = name || window._wsInvestigation || window._currentIset;
+    if (!name) return;
+    var c = window.__DASH_CONFIG__ || {};
+    var base = c.basePath || '';
+    var url = (c.mode === 'snapshot')
+      ? base + '/investigation-notebooks/' + encodeURIComponent(name) + '.ipynb'
+      : '/api/investigation-notebook/' + encodeURIComponent(name) + '?download=0';
+    window.open(url, '_blank', 'noopener');
+  };
+  // Figures: open a standalone figure gallery in a new tab.
+  // Live: the server renders /figures.html (figures inlined). Snapshot: the
+  // publish extracts the gallery (index.html + figure files) to figures/<name>/,
+  // so open that — NOT the report (the old fallback, which showed the report).
+  window._vivFiguresOpen = function (ev, name) {
+    if (ev) ev.stopPropagation();
+    name = name || window._wsInvestigation || window._currentIset;
+    if (!name) return;
+    var c = window.__DASH_CONFIG__ || {};
+    var base = c.basePath || '';
+    var url = (c.mode === 'snapshot')
+      ? base + '/figures/' + encodeURIComponent(name) + '/index.html'
+      : '/api/investigation/' + encodeURIComponent(name) + '/figures.html';
+    window.open(url, '_blank', 'noopener');
+  };
+
+  // Shared LINKS cell for an investigation (used by both the List table and the
+  // Cards view) — each artifact offers open-in-browser AND download, so nothing
+  // is forced to auto-download. report: open HTML | download HTML | download PDF;
+  // notebook: open | download .ipynb; figures (when present): open gallery | zip.
+  // Close every open row-level Shortcuts menu (list table + card view).
+  window._closeRowShortcuts = function () {
+    var ms = document.querySelectorAll('.inv-row-shortcuts-menu');
+    for (var i = 0; i < ms.length; i++) {
+      ms[i].style.display = 'none';
+      // Restore the markup defaults so a reopened menu starts from a clean
+      // absolute/right-aligned anchor (the open path lifts it to fixed).
+      ms[i].style.position = 'absolute';
+      ms[i].style.left = 'auto';
+      ms[i].style.right = '0';
+      ms[i].style.top = '100%';
+      ms[i].style.marginTop = '4px';
+      var b = ms[i].previousElementSibling;
+      if (b && b.setAttribute) b.setAttribute('aria-expanded', 'false');
+    }
+  };
+  // Toggle a single row's Shortcuts dropdown (btn's next sibling is its menu).
+  // Mirrors the investigation-detail _toggleInvReportMenu: stopPropagation keeps
+  // the row/card's own onclick from firing, and the outside-click closer is
+  // registered on a 0ms timeout so THIS click doesn't immediately close it.
+  window._toggleRowShortcuts = function (ev, btn) {
+    if (ev) ev.stopPropagation();
+    var menu = btn.nextElementSibling;
+    if (!menu) return;
+    var isOpen = menu.style.display !== 'none' && menu.style.display !== '';
+    window._closeRowShortcuts();          // close any other open menu first
+    btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+    if (!isOpen) {
+      // Lift the menu to position:fixed so it escapes the list table's
+      // overflow-x:auto / overflow:hidden clipping (last-row menus were cut
+      // off at the panel bottom). Anchor it to the button's viewport rect,
+      // right-aligned, and flip it above the button when it would spill past
+      // the bottom edge.
+      menu.style.display = 'block';
+      menu.style.position = 'fixed';
+      menu.style.right = 'auto';
+      menu.style.marginTop = '0';
+      var r = btn.getBoundingClientRect();
+      var left = r.right - menu.offsetWidth;
+      if (left < 8) left = 8;
+      var top = r.bottom + 4;
+      if (top + menu.offsetHeight > window.innerHeight - 8) {
+        top = r.top - menu.offsetHeight - 4;   // open upward
+      }
+      if (top < 8) top = 8;
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      setTimeout(function () {
+        document.addEventListener('click', window._closeRowShortcuts, { once: true, capture: true });
+      }, 0);
+    }
+  };
+  // LINKS cell for an investigation (used by both the List table and the cards):
+  // a single "Shortcuts ▾" button that opens the SAME grouped menu as the
+  // investigation-detail ↓ Shortcuts (Report / Notebook / Figures, each with
+  // open-in-browser + download), instead of a row of inline text links.
+  window._vivInvLinksHtml = function (iset) {
+    var nm = _esc(iset.name);
+    var _mi = 'class="btn-mini" role="menuitem" style="display:block;width:100%;text-align:left;border:none;background:transparent"';
+    var _sec = function (t) {
+      return '<div style="padding:6px 8px 2px;font-size:0.72em;font-weight:700;text-transform:uppercase;' +
+        'letter-spacing:0.04em;color:#94a3b8">' + t + '</div>';
+    };
+    var items =
+      _sec('Report') +
+        '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivReportOpen(event,\'' + nm + '\')">Open in browser</button>' +
+        '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivReportDownload(event,\'' + nm + '\',\'html\')">Download HTML</button>' +
+        '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivReportDownload(event,\'' + nm + '\',\'pdf\')">Download PDF</button>' +
+      _sec('Notebook') +
+        '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivNotebookOpen(event,\'' + nm + '\')">Open in browser</button>' +
+        '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivNotebookFromCard(event,\'' + nm + '\')">Download .ipynb</button>';
+    if (iset.n_figures) {
+      items +=
+        _sec('Figures') +
+          '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivFiguresOpen(event,\'' + nm + '\')">Open in browser</button>' +
+          '<button ' + _mi + ' onclick="window._closeRowShortcuts();window._vivFiguresFromCard(event,\'' + nm + '\')">Download (zip)</button>';
+    }
+    items +=
+      _sec('Manage') +
+        '<button ' + _mi + ' onclick="window._invDelete(event,\'' + nm + '\')"><span style="color:#dc2626">Delete investigation…</span></button>';
+    return '<span class="inv-row-shortcuts" style="position:relative;display:inline-flex">' +
+      '<button type="button" class="btn-mini" aria-haspopup="true" aria-expanded="false" ' +
+        'title="Shortcuts — open in the browser or download (report, notebook, figures)" ' +
+        'onclick="window._toggleRowShortcuts(event, this)">Shortcuts ▾</button>' +
+      '<div class="inv-row-shortcuts-menu" role="menu" style="display:none;position:absolute;right:0;top:100%;' +
+        'margin-top:4px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.14);' +
+        'z-index:70;min-width:190px;padding:4px">' + items + '</div>' +
+    '</span>';
   };
   // A single study's OUTPUTS (its image figures + any embedded HTML report /
   // dashboard and its viz assets) as a zip.
@@ -11155,8 +16516,8 @@
     // simply absent (404). A bare `<a download>` to a 404 silently does nothing,
     // which reads as a broken button. Fetch first: download the blob when it
     // exists, otherwise tell the user why there's nothing to grab.
-    function _notify(msg) {
-      if (typeof _showToast === 'function') _showToast(msg); else window.alert(msg);
+    function _notify(msg, opts) {
+      if (typeof _showToast === 'function') _showToast(msg, opts); else window.alert(msg);
     }
     fetch(url).then(function (r) {
       if (!r.ok) {
@@ -11173,45 +16534,34 @@
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       window.setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
     }).catch(function (e) {
-      _notify('Figures download failed: ' + e);
+      _notify('Figures download failed: ' + e, { danger: true });
     });
-  };
-  // A study's ↓ notebook is its parent investigation's runnable notebook (there
-  // is no per-study notebook). In the graph the parent is the open investigation.
-  window._vivStudyNotebookFromCard = function (ev, slug) {
-    if (ev) ev.stopPropagation();
-    var inv = window._wsInvestigation || window._currentIset || '';
-    if (inv && window._vivNotebookFromCard) window._vivNotebookFromCard(ev, inv);
   };
   // ▶ run — launch a study's CURRENT baseline spec as a new run (live only).
   window._vivRunStudyFromRow = function (ev, slug) {
     if (ev) ev.stopPropagation();
     if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') return;
-    if (!confirm("Run this study's current baseline spec as a new run?")) return;
-    fetch('/api/study-run-baseline', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({study: slug}),
-    }).then(function (r) { return r.json(); }).then(function (j) {
-      var id = j && (j.run_id || j.simulation_id);
-      var msg = id ? ('Run launched — ' + id) : ('Run: ' + ((j && j.error) || 'done'));
-      if (typeof _showToast === 'function') _showToast(msg); else alert(msg);
-    }).catch(function (e) { alert('Run failed: ' + e); });
+    _confirmGate("Run this study's current baseline spec as a new run?").then(function (_ok) {
+      if (!_ok) return;
+      apiFetch('POST', '/api/study-run-baseline', {study: slug}).then(function (r) { return r.json(); }).then(function (j) {
+        var id = j && (j.run_id || j.simulation_id);
+        var msg = id ? ('Run launched — ' + id) : ('Run: ' + ((j && j.error) || 'done'));
+        if (typeof _showToast === 'function') _showToast(msg); else alert(msg);
+      }).catch(function (e) { alert('Run failed: ' + e); });
+    });
   };
   // ↻ reproduce — replay a study's most recent run's recorded manifest (live
   // only). Resolves the latest run id from /api/simulations first.
   window._vivReproduceStudyFromRow = function (ev, slug) {
     if (ev) ev.stopPropagation();
     if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') return;
-    fetch('/api/simulations?study=' + encodeURIComponent(slug))
+    apiFetch('GET', '/api/simulations?study=' + encodeURIComponent(slug))
       .then(function (r) { return r.json(); })
       .then(function (j) {
         var rows = (j && (j.simulations || j.runs)) || [];
         var latest = rows[0] && (rows[0].run_id || rows[0].id || rows[0].name);
         if (!latest) { alert('No run to reproduce yet for ' + slug + '.'); return; }
-        return fetch('/api/study-reproduce', {
-          method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({study: slug, run_id: latest}),
-        }).then(function (r) { return r.json(); }).then(function (res) {
+        return apiFetch('POST', '/api/study-reproduce', {study: slug, run_id: latest}).then(function (r) { return r.json(); }).then(function (res) {
           var id = res && res.run_id;
           var msg = id ? ('Reproduce launched — ' + id) : ('Reproduce: ' + ((res && res.error) || 'done'));
           if (typeof _showToast === 'function') _showToast(msg); else alert(msg);
@@ -11344,7 +16694,7 @@
     var setStatus = function(txt) { if (statusEl) statusEl.textContent = txt || ''; };
     btn.disabled = true;
     setStatus('refreshing…');
-    fetch('/api/study-refresh-viz/' + encodeURIComponent(study), {method: 'POST'})
+    apiFetch('POST', '/api/study-refresh-viz/' + encodeURIComponent(study))
       .then(function(r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -11354,7 +16704,7 @@
         var errs = results.filter(function(x) { return x && x.status === 'error'; }).length;
         var ok = results.filter(function(x) { return x && x.status === 'rendered'; }).length;
         // Re-fetch the freshly-stamped charts and rebuild the section body.
-        return fetch('/api/study-charts/' + encodeURIComponent(study))
+        return apiFetch('GET', '/api/study-charts/' + encodeURIComponent(study))
           .then(function(r) { return r.ok ? r.json() : {charts: []}; })
           .then(function(j) {
             var container = document.getElementById('study-' + study + '-charts');
@@ -11447,6 +16797,11 @@
   // "needs work" verdict pill are wrong for them.
   function _isInformationalStudy(s) {
     if (!s || typeof s !== 'object') return false;
+    // Canonical marker first (study_type / kind), so a study need not carry a
+    // report block to be flagged informational; report.verdict is kept below only
+    // for back-compat with studies authored before the report.* collapse.
+    var kind = String(s.study_type || s.kind || '').trim().toLowerCase();
+    if (kind === 'informational' || kind === 'descriptive' || kind === 'reference') return true;
     var verdict = String(((s.report || {}).verdict) || s.verdict || '').trim().toLowerCase();
     if (verdict === 'informational' || verdict === 'descriptive') return true;
     var gate = String(s.gate_status || '').trim().toLowerCase();
@@ -12122,10 +17477,7 @@
   // Back-compat shim for any old callers (sidebar groups still use this).
   // The investigation a study belongs to (from the iset index), or '' if none.
   function _investigationForStudy(slug) {
-    var iset = (window._isetIndex || []).find(function(i) {
-      return (i.studies || []).indexOf(slug) !== -1;
-    });
-    return iset ? iset.name : '';
+    return _investigationForStudyMap()[slug] || '';   // O(1) reverse lookup
   }
 
   // Is `slug` a member of investigation `invName`? Used so opening a study from
@@ -12133,16 +17485,43 @@
   // several investigations; _investigationForStudy returns only the FIRST).
   function _studyInInvestigation(slug, invName) {
     if (!invName) return false;
-    var iset = (window._isetIndex || []).find(function(i) { return i.name === invName; });
+    var iset = _isetByName()[invName];   // O(1)
     return !!(iset && (iset.studies || []).indexOf(slug) !== -1);
   }
   window._studyInInvestigation = _studyInInvestigation;
   window._investigationForStudy = _investigationForStudy;
 
-  function _openStudyEmbeddedNewTab(name, tab) {
+  function _openStudyEmbeddedNewTab(name, tab, ev) {
+    // In a popped-out Studies panel window there is no investigation content to
+    // show here — route the navigation to the opener (the main window) so the
+    // popped-out list CONTROLS the main window's selected study, and reflect the
+    // selection in this window's own list.
+    try {
+      if (document.body && document.body.classList.contains('viv-popout') &&
+          window.opener && !window.opener.closed &&
+          typeof window.opener._openStudyEmbeddedNewTab === 'function') {
+        window.opener._openStudyEmbeddedNewTab(name, tab, ev);
+        // The Studies popout quietly controls the main window's selected study and
+        // does NOT steal focus.
+        _selectStudyInRail(name);
+        return;
+      }
+    } catch (e) { /* cross-origin / closed opener — fall back to local nav */ }
     // Single router: show the study's OWN investigation workspace, then
     // open/focus its study tab. Never the legacy icon view, never full-window nav.
     // Optional `tab` deep-links the porthole to a study sub-tab (e.g. conclusions).
+    // Prefer the dockable Study WINDOW (study-panel.js) for EVERY study-open gesture
+    // — a graph-node double-click, a study card in the Studies browser, or a ref
+    // link — so they all retarget the one reusable Study panel (wherever the user
+    // has docked it) instead of embedding a fresh study below the graph. Falls back
+    // to the in-porthole router below when the panel isn't present (e.g. a published
+    // snapshot bundle without study-panel.js).
+    if (window.StudyPanel && typeof window.StudyPanel.open === 'function' &&
+        document.getElementById('viv-study-panel')) {
+      window.StudyPanel.open(name, tab);
+      try { _selectStudyInRail(name); } catch (e) { /* ignore */ }
+      return;
+    }
     // Prefer the investigation you're already viewing if this study belongs to it,
     // so opening a study from investigation B's graph doesn't reroute to the study's
     // primary (first) investigation A. Fall back to the first-membership lookup.
@@ -12151,7 +17530,7 @@
     if (inv) {
       if (window._wsInvestigation !== inv) _showInvestigationWorkspace(inv);
       else _showWorkspace();
-      _wsOpenStudyTab(name, tab);
+      _wsOpenStudyTab(name, tab, ev);
     } else {
       // Ungrouped study: minimal workspace (no graph), just the study tab.
       window._wsInvestigation = null;
@@ -12162,10 +17541,11 @@
       var view = document.getElementById('investigation-detail-view');
       if (view && view.parentNode === ctx) view.style.display = 'none';
       else if (ctx) ctx.innerHTML = '';
-      var t = document.getElementById('ws-title'); if (t) t.textContent = 'Study: ' + name;
+      var t = document.getElementById('ws-title'); if (t) { t.textContent = name; t.title = name; }
+      var tk = document.getElementById('ws-title-kicker'); if (tk) tk.textContent = 'Study';
       var a = document.getElementById('ws-actions'); if (a) a.innerHTML = '';
       _wsResetStudyTabs(null);
-      _wsOpenStudyTab(name, tab);
+      _wsOpenStudyTab(name, tab, ev);
     }
     _selectStudyInRail(name);
   }
@@ -12180,9 +17560,8 @@
     var sel = '.viv-rail-sublink[data-study-name="' +
       (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]';
     var leaf = document.querySelector(sel);
-    if (!leaf) return;
+    if (!leaf) { _renderRailStudyStepper(null); return; }
     leaf.classList.add('rail-study-active');
-    leaf.style.background = '#eef2ff';
     // If its investigation group is collapsed, expand it so the leaf is visible.
     var grp = leaf.closest('[data-rail-group], .viv-rail-investigations-group');
     if (grp && grp.classList.contains('collapsed') &&
@@ -12191,6 +17570,123 @@
       if (hdr) _vivToggleInvGroup(hdr);
     }
     try { leaf.scrollIntoView({ block: 'nearest' }); } catch (e) { /* ignore */ }
+    _renderRailStudyStepper(leaf);
+  }
+
+  // The tab currently open in the study porthole, so stepping to another study
+  // re-opens it on the SAME tab. _setStudyTab (study-detail.js) postMessages the
+  // active tab up on every switch; fall back to reading the iframe directly.
+  window._wsStudyTabs = window._wsStudyTabs || {};
+  function _currentStudyTab() {
+    // Prefer the tab the study iframe reported via postMessage (cross-origin-safe
+    // on the shared shell). Otherwise read the active pillar straight from the
+    // LIVE study panel frame (viv-study-frame, the dockable Study window), then
+    // the legacy inline porthole frame (ws-study-frame). Same-origin reads only;
+    // a cross-origin frame throws and falls through to the reported tab / undefined.
+    if (window._wsStudyTabs && window._wsStudyTabs.tab) return window._wsStudyTabs.tab;
+    var ids = ['viv-study-frame', 'ws-study-frame'];
+    for (var i = 0; i < ids.length; i++) {
+      try {
+        var f = document.getElementById(ids[i]);
+        var p = f && f.contentWindow && f.contentWindow.document.querySelector('.study-pillar.active');
+        if (p && p.dataset && p.dataset.kind) return p.dataset.kind;
+      } catch (e) { /* cross-frame — ignore, try the next / fall through */ }
+    }
+    return undefined;
+  }
+  window._currentStudyTab = _currentStudyTab;
+  window.addEventListener('message', function (ev) {
+    if (ev && ev.data && typeof ev.data === 'object' && ev.data._vwStudyTab) {
+      window._wsStudyTabs = window._wsStudyTabs || {};
+      window._wsStudyTabs.tab = ev.data._vwStudyTab;
+      _updateRailStepperPosition();   // keep the stepper's tab hint fresh
+    }
+  });
+  // Keyboard: Alt+↑ / Alt+↓ step through studies (keeping the open tab), as long
+  // as a study is open and you're not typing in a field.
+  document.addEventListener('keydown', function (ev) {
+    if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+    var t = ev.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (!document.querySelector('.viv-rail-sublink.rail-study-active')) return;
+    ev.preventDefault();
+    window._railStepStudy(ev.key === 'ArrowUp' ? -1 : 1);
+  });
+
+  // The study leaves of the currently-open study's rail group, in display order.
+  function _railStudySiblings(activeLeaf) {
+    // The active study's group; with none selected, fall back to the first
+    // investigation group (else every study leaf in the rail) so the stepper can
+    // start from the top.
+    var grp = activeLeaf ? activeLeaf.closest('.viv-rail-investigations-group') : null;
+    if (!grp) {
+      grp = document.querySelector('#viv-rail-investigations .viv-rail-investigations-group') ||
+            document.getElementById('viv-rail-investigations');
+    }
+    if (!grp) return [];
+    return Array.prototype.slice.call(grp.querySelectorAll('.viv-rail-sublink[data-study-name]'));
+  }
+  // Step to the previous (dir<0) / next (dir>0) study, keeping the same open tab.
+  // With no study selected, ▼ opens the first study and ▲ opens the last.
+  window._railStepStudy = function (dir) {
+    var active = document.querySelector('.viv-rail-sublink.rail-study-active[data-study-name]');
+    var leaves = _railStudySiblings(active);
+    if (!leaves.length) return;
+    var i = active ? leaves.indexOf(active) : -1;
+    var j = (i < 0) ? (dir < 0 ? leaves.length - 1 : 0) : i + (dir < 0 ? -1 : 1);
+    if (j < 0 || j >= leaves.length) return;
+    var slug = leaves[j].getAttribute('data-study-name');
+    if (slug && window._openStudyEmbeddedNewTab) window._openStudyEmbeddedNewTab(slug, _currentStudyTab());
+  };
+
+  // A compact prev/next stepper pinned at the top of the Studies rail. Always
+  // visible once the study list is present (not only when a study is selected):
+  // ▲/▼ walk the current investigation's studies (keeping the open tab), with an
+  // "n / N" position readout ("– / N" when nothing is selected yet).
+  function _renderRailStudyStepper(activeLeaf) {
+    var host = document.getElementById('viv-rail-investigations');
+    if (!host) return;
+    var bar = document.getElementById('viv-rail-study-stepper');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'viv-rail-study-stepper';
+      // Full-width opaque band (sticky, pins to the top of the scroll region);
+      // the bordered card lives inside so the study list scrolls cleanly beneath.
+      bar.innerHTML =
+        '<div class="viv-rail-step-card">' +
+          '<button type="button" id="viv-rail-step-prev" title="Previous study (keeps the open tab)" aria-label="Previous study">▲</button>' +
+          '<span id="viv-rail-step-pos" title="Study position in this investigation"></span>' +
+          '<button type="button" id="viv-rail-step-next" title="Next study (keeps the open tab)" aria-label="Next study">▼</button>' +
+        '</div>';
+      host.parentNode.insertBefore(bar, host);
+      bar.querySelector('#viv-rail-step-prev').addEventListener('click', function () { window._railStepStudy(-1); });
+      bar.querySelector('#viv-rail-step-next').addEventListener('click', function () { window._railStepStudy(1); });
+    }
+    // Prefer to sit on the SAME row as the search field (one compact bar); fall
+    // back to a band above the list when there's no search head.
+    var searchHead = document.getElementById('viv-rail-studies-head');
+    if (searchHead && bar.parentNode !== searchHead) searchHead.appendChild(bar);
+    else if (!searchHead && bar.parentNode !== host.parentNode) host.parentNode.insertBefore(bar, host);
+    _updateRailStepperPosition();
+  }
+  // Exposed so the Studies panel can mount the stepper as soon as the list renders
+  // (independent of any study being selected).
+  window._renderRailStudyStepper = _renderRailStudyStepper;
+  function _updateRailStepperPosition() {
+    var bar = document.getElementById('viv-rail-study-stepper');
+    if (!bar) return;
+    var active = document.querySelector('.viv-rail-sublink.rail-study-active[data-study-name]');
+    var leaves = _railStudySiblings(active);
+    var i = active ? leaves.indexOf(active) : -1;
+    var n = leaves.length;
+    var prev = bar.querySelector('#viv-rail-step-prev');
+    var next = bar.querySelector('#viv-rail-step-next');
+    var pos = bar.querySelector('#viv-rail-step-pos');
+    // With nothing selected (i<0) both arrows are live (▼ → first, ▲ → last).
+    if (prev) prev.disabled = (n === 0) || (i === 0);
+    if (next) next.disabled = (n === 0) || (i >= 0 && i >= n - 1);
+    if (pos) pos.textContent = n ? ((i >= 0 ? (i + 1) : '–') + ' / ' + n) : '';
   }
   window._selectStudyInRail = _selectStudyInRail;
 
@@ -12199,21 +17695,6 @@
   // Map a study's free-form status string to a small colored dot. Keeps the
   // rail rows readable: the study NAME gets the full row width, the dot is a
   // glanceable status, the full status text is shown in the title tooltip.
-  function _railStatusColor(status) {
-    var s = String(status || '').toLowerCase();
-    if (s.indexOf('fail') !== -1 || s.indexOf('invalid') !== -1 || s.indexOf('blocked') !== -1) return '#ef4444';   // red
-    if (s.indexOf('pending') !== -1 || s.indexOf('refresh') !== -1 || s.indexOf('needs') !== -1) return '#f59e0b';// amber
-    if (s.indexOf('inconclusive') !== -1 || s.indexOf('partial') !== -1) return '#d97706'; // dark amber
-    if (s.indexOf('running') === 0) return '#3b82f6';                                // blue
-    // 'pass' covers the gate verdict 'passed' as well as 'passing'/'passes'.
-    if (s.indexOf('done') === 0 || s.indexOf('ran') === 0 || s.indexOf('complete') !== -1
-        || s.indexOf('evaluated') !== -1 || s.indexOf('confirmed') !== -1 || s.indexOf('pass') !== -1
-        || s.indexOf('accept') !== -1 || s.indexOf('decided') !== -1
-        || s.indexOf('-wins') !== -1 || s.indexOf('in-band') !== -1) return '#16a34a'; // green
-    if (s.indexOf('evaluate') === 0) return '#6366f1';                               // indigo (mid-pass action)
-    return '#9ca3af';                                                                // gray (planned/unknown)
-  }
-
   // Pinned studies: a per-user convenience, kept in localStorage (no workspace
   // write). A pinned study is duplicated into a "Pinned" strip at the top of the
   // STUDIES rail for quick access while still appearing in its own group.
@@ -12239,29 +17720,171 @@
   }
   window._toggleStudyPin = _toggleStudyPin;
 
-  // Single-row per study: [dot] name [pin]. Full status string in tooltip. The
-  // pin toggle sits at the right; clicking it pins/unpins without opening the
-  // study (stopPropagation). Used by the grouped, pinned, and ungrouped layouts.
+  // ── Rail drag-to-reorder (investigations + studies) ───────────────────────
+  // Replaces pinning: the user drags investigation groups and studies into any
+  // order; the order is remembered per-browser (localStorage, like every other
+  // rail preference). `viv.invOrder` is the investigation order (iset names);
+  // `viv.studyOrder` maps an iset name -> its studies' slug order. Items with no
+  // saved position keep the default sort (MRU / topological depth) after the
+  // explicitly-ordered ones, so a fresh workspace reads sensibly.
+  function _loadInvOrder() {
+    try { var a = JSON.parse(window.localStorage.getItem('viv.invOrder') || '[]'); return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function _saveInvOrder(order) {
+    try { window.localStorage.setItem('viv.invOrder', JSON.stringify(order)); } catch (e) { /* private mode */ }
+  }
+  function _loadStudyOrder() {
+    try { var o = JSON.parse(window.localStorage.getItem('viv.studyOrder') || '{}'); return (o && typeof o === 'object') ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function _saveStudyOrder(map) {
+    try { window.localStorage.setItem('viv.studyOrder', JSON.stringify(map)); } catch (e) { /* private mode */ }
+  }
+  // Stable sort of `items` (each with `.name`) by a saved order array: names in
+  // `order` come first in that order, the rest keep `fallbackCmp`, appended.
+  function _applyUserOrder(items, order, fallbackCmp) {
+    var idx = {};
+    (order || []).forEach(function (n, i) { idx[n] = i; });
+    return items.slice().sort(function (a, b) {
+      var ia = idx[a.name], ib = idx[b.name];
+      var aIn = ia !== undefined, bIn = ib !== undefined;
+      if (aIn && bIn) return ia - ib;
+      if (aIn !== bIn) return aIn ? -1 : 1;
+      return fallbackCmp(a, b);
+    });
+  }
+
+  // The element the dragged item should be inserted BEFORE, given the pointer Y
+  // — the standard flexless HTML5 sortable computation.
+  function _dragAfterElement(container, sel, y) {
+    var els = Array.prototype.slice.call(container.querySelectorAll(sel + ':not(.viv-rail-dragging)'));
+    var closest = { offset: Number.NEGATIVE_INFINITY, el: null };
+    els.forEach(function (child) {
+      var box = child.getBoundingClientRect();
+      var offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) closest = { offset: offset, el: child };
+    });
+    return closest.el;
+  }
+  // Wire a drag-to-reorder scope: dragging any element matching `handleSel`
+  // reorders the `itemSel` items within `container` live; `onDrop` fires with the
+  // new DOM order once the drag ends. `moveSel` maps a handle to the element that
+  // actually moves (its closest itemSel ancestor).
+  function _wireSortable(container, handleSel, itemSel, onDrop) {
+    if (!container || container.__vivSortable) return;
+    container.__vivSortable = true;
+    var dragEl = null;
+    var _dragRaf = 0, _dragY = 0;    // coalesce dragover geometry reads to one per frame
+    container.addEventListener('dragstart', function (e) {
+      var handle = e.target.closest ? e.target.closest(handleSel) : null;
+      if (!handle) return;
+      var item = handle.closest(itemSel);
+      if (!item || !container.contains(item)) return;
+      dragEl = item;
+      item.classList.add('viv-rail-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', ''); } catch (_) { /* Firefox needs a payload */ }
+      e.stopPropagation();  // don't let a nested scope (studies) also start a group drag
+    });
+    container.addEventListener('dragover', function (e) {
+      if (!dragEl || !container.contains(dragEl)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      // _dragAfterElement reads getBoundingClientRect() for every row (a forced
+      // reflow). dragover fires continuously, so coalesce to one reposition per
+      // animation frame instead of per event — smooth even with many rows.
+      _dragY = e.clientY;
+      if (_dragRaf) return;
+      _dragRaf = requestAnimationFrame(function () {
+        _dragRaf = 0;
+        if (!dragEl || !container.contains(dragEl)) return;
+        var after = _dragAfterElement(container, itemSel, _dragY);
+        if (after == null) container.appendChild(dragEl);
+        else if (after !== dragEl) container.insertBefore(dragEl, after);
+      });
+    });
+    container.addEventListener('drop', function (e) { if (dragEl) { e.preventDefault(); e.stopPropagation(); } });
+    container.addEventListener('dragend', function () {
+      if (_dragRaf) { cancelAnimationFrame(_dragRaf); _dragRaf = 0; }
+      if (!dragEl) return;
+      dragEl.classList.remove('viv-rail-dragging');
+      dragEl = null;
+      if (typeof onDrop === 'function') onDrop();
+    });
+  }
+  // After each rail render, make the investigation groups and each group's
+  // studies drag-sortable, persisting the new order.
+  function _wireRailDnd() {
+    var host = document.getElementById('viv-rail-investigations');
+    if (!host) return;
+    // Investigation groups (exclude the "Ungrouped" folder — it has no stable id).
+    _wireSortable(
+      host, '.viv-rail-grip-inv', '.viv-rail-investigations-group[data-iset]',
+      function () {
+        var names = Array.prototype.slice
+          .call(host.querySelectorAll('.viv-rail-investigations-group[data-iset]'))
+          .map(function (el) { return el.getAttribute('data-iset'); })
+          .filter(function (n) { return n && n !== '__ungrouped__'; });
+        _saveInvOrder(names);
+        _renderRailInvestigationGroups();
+      }
+    );
+    // Studies within each group.
+    host.querySelectorAll('.viv-rail-investigations-group[data-iset] .viv-rail-investigations-group-items')
+      .forEach(function (items) {
+        var group = items.closest('.viv-rail-investigations-group');
+        var iset = group && group.getAttribute('data-iset');
+        if (!iset || iset === '__ungrouped__') return;
+        _wireSortable(items, '.viv-rail-grip-study', '.viv-rail-sublink[data-study-name]', function () {
+          var slugs = Array.prototype.slice
+            .call(items.querySelectorAll('.viv-rail-sublink[data-study-name]'))
+            .map(function (el) { return el.getAttribute('data-study-name'); })
+            .filter(Boolean);
+          var map = _loadStudyOrder();
+          map[iset] = slugs;
+          _saveStudyOrder(map);
+          _renderRailInvestigationGroups();
+        });
+      });
+  }
+
+  // A drag grip (⠿) shown at the left of a reorderable row on hover.
+  function _railGrip(cls) {
+    return '<span class="viv-rail-grip ' + cls + '" draggable="true" aria-hidden="true"'
+      + ' title="Drag to reorder"'
+      + ' onclick="event.preventDefault();event.stopPropagation();return false;">'
+      + '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor">'
+      + '<circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/>'
+      + '<circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/>'
+      + '<circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg></span>';
+  }
+
+  // Single-row per study: [grip] [dot] name. Full status string in tooltip.
+  // Used by the grouped and ungrouped layouts.
   function _railStudyItem(s, opts) {
     opts = opts || {};
-    var status = s.status || 'planned';
-    var color = _railStatusColor(status);
-    var indent = opts.indent ? '28px' : '12px';
+    // Two-axis source so the rail dot agrees with the investigation-graph card:
+    // the verdict when the study has one, otherwise the execution-progress color.
+    // Never null (the graph card uses the same _verdictMeta || _execMeta pair).
+    var _sm = _verdictMeta(s) || _execMeta(s);
+    var status = _sm.label;
+    var color = _sm.color;
+    var indent = opts.indent ? '16px' : '8px';
     var fontSize = opts.indent ? '0.85em' : '0.86em';
     var nameColor = opts.indent ? '#64748b' : '#374151';
-    var pinned = _isStudyPinned(s.name);
     var tip = _esc(s.name) + ' — ' + _esc(status) + (s.blocked ? ' (blocked)' : '');
-    var pinBtn = '<span class="viv-rail-pin' + (pinned ? ' pinned' : '') + '" role="button" tabindex="0" ' +
-           'aria-label="' + (pinned ? 'Unpin study' : 'Pin study to top') + '" ' +
-           'title="' + (pinned ? 'Unpin' : 'Pin to top') + '" ' +
-           'onclick="event.preventDefault();event.stopPropagation();_toggleStudyPin(\'' + _esc(s.name) + '\');return false;">📌</span>';
-    return '<a class="viv-rail-sublink' + (pinned ? ' viv-rail-sublink-pinned' : '') + '" data-study-name="' + _esc(s.name) + '" ' +
-           'onclick="event.preventDefault();_openStudyEmbeddedNewTab(\'' + _esc(s.name) + '\');return false;" ' +
+    var grip = opts.orderable ? _railGrip('viv-rail-grip-study') : '';
+    // Stamp the precomputed (lowercased) search haystack so the live filter can
+    // show/hide this row by a substring scan without rebuilding any DOM.
+    var hay = _esc(_studyHay(s, opts.groupTitle));
+    return '<a class="viv-rail-sublink" data-study-name="' + _esc(s.name) + '" data-rail-hay="' + hay + '" draggable="false" ' +
+           'onclick="event.preventDefault();_openStudyEmbeddedNewTab(\'' + _esc(s.name) + '\', (document.querySelector(\'.viv-rail-sublink.rail-study-active\') && typeof _currentStudyTab===\'function\') ? _currentStudyTab() : undefined);return false;" ' +
            'href="#" title="' + tip + '" ' +
-           'style="display:flex;align-items:center;gap:8px;padding:4px 14px 4px ' + indent + ';color:' + nameColor + ';text-decoration:none;font-size:' + fontSize + ';">' +
+           'style="display:flex;align-items:center;gap:6px;padding:4px 14px 4px ' + indent + ';color:' + nameColor + ';text-decoration:none;font-size:' + fontSize + ';">' +
+             grip +
              '<span aria-hidden="true" style="flex:none;width:8px;height:8px;border-radius:50%;background:' + color + ';display:inline-block"></span>' +
-             '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">' + _esc(s.name) + '</span>' +
-             pinBtn +
+             '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">' + _esc(s.title || s.name) + '</span>' +
            '</a>';
   }
 
@@ -12271,33 +17894,44 @@
     // Need both: window._investigations (all studies) AND window._isetIndex (groups).
     // If either isn't loaded yet, fall back to a loading message + kick the missing one.
     if (!Array.isArray(window._isetIndex)) window._isetIndex = [];
-    if (!Array.isArray(window._investigations) || !window._investigations.length) {
+    // Studies not FETCHED yet (still undefined, not an array) → show the spinner
+    // and kick the load. A loaded-but-EMPTY array ([]) is NOT "still loading": it
+    // means the workspace genuinely has no studies, so fall through and render the
+    // (empty) groups below — which show a proper "No studies" state. Treating []
+    // as "not loaded" re-fetched forever and spun on "Loading…" (e.g. an
+    // investigation with zero studies).
+    if (!Array.isArray(window._investigations)) {
       // No studies in memory yet → fall back to the legacy render until they arrive.
       if (typeof _renderRailInvestigationsLegacy === 'function') return _renderRailInvestigationsLegacy();
-      host.innerHTML = '<p class="viv-rail-empty" style="font-size:0.85em;color:#9ca3af;padding:4px 12px">Loading…</p>';
+      if (window.ProgressTrack) {
+        window.ProgressTrack.loading(host);
+        host.firstElementChild.classList.add('viv-loading-compact');
+      } else {
+        host.innerHTML = '<p class="viv-rail-empty" style="font-size:0.85em;color:#9ca3af;padding:4px 12px">Loading…</p>';
+      }
       if (typeof _loadInvestigations === 'function') _loadInvestigations();
       return;
     }
 
-    var memberSet = {};         // studySlug -> [isetName, ...]
-    window._isetIndex.forEach(function(iset) {
-      (iset.studies || []).forEach(function(slug) {
-        (memberSet[slug] = memberSet[slug] || []).push(iset.name);
-      });
-    });
-
     // Group studies: each iset gets its members; leftovers go to "Ungrouped".
     var groups = [];   // [{name, title, studies: [study, ...]}]
     var seen = {};
+    var _studyOrderMap = _loadStudyOrder();
+    // Index studies by name ONCE so membership resolution is O(1) per slug. A
+    // per-slug Array.find made every rail render O(N^2) — the dominant cost of a
+    // rebuild on large workspaces (e.g. sms-ecoli).
+    var _studyByName = {};
+    (window._investigations || []).forEach(function(s) { _studyByName[s.name] = s; });
     window._isetIndex.forEach(function(iset) {
       var members = (iset.studies || [])
-        .map(function(slug) { return window._investigations.find(function(s) { return s.name === slug; }); })
+        .map(function(slug) { return _studyByName[slug]; })
         .filter(Boolean);
       members.forEach(function(s) { seen[s.name] = true; });
-      // Sort within group by topological depth (the same map computed in
-      // _renderInvestigations); if unavailable, fall back to alpha.
+      // Order within group: the user's saved drag order first, then anything
+      // unmoved by topological depth (the same map computed in
+      // _renderInvestigations), falling back to alpha.
       var depthMap = window._investigationsDepth || {};
-      members.sort(function(a, b) {
+      members = _applyUserOrder(members, _studyOrderMap[iset.name], function(a, b) {
         var da = depthMap[a.name] || 0, db = depthMap[b.name] || 0;
         return da - db || a.name.localeCompare(b.name);
       });
@@ -12314,15 +17948,37 @@
     // Order: pinned first (in pin order), then most-recently-opened, then the
     // never-opened rest by topological depth then title. The active
     // investigation was just opened so MRU floats it to the top of the unpinned.
+    // Order: the user's saved drag order first; anything they haven't moved
+    // falls back to most-recently-opened, then topological depth / title.
     var _mru = _loadInvMru();
-    var _pins = _loadPinnedInvestigations();
-    var ordered = groups.slice().sort(function(a, b) {
-      var ap = _pins.indexOf(a.name), bp = _pins.indexOf(b.name);
-      var aP = ap !== -1, bP = bp !== -1;
-      if (aP !== bP) return aP ? -1 : 1;
-      if (aP && bP) return ap - bp;
+    var _invOrder = _loadInvOrder();
+    // Preserve the CURRENT on-screen order AND open/collapsed state across a
+    // re-render: a group already in the rail keeps its position and its
+    // expanded-ness, so navigating to a study never reshuffles the list or closes
+    // another open investigation ("stay where I put them"). Only groups new to the
+    // rail (first load, a freshly-created investigation) fall back to the saved /
+    // default state below.
+    var _domOrder = {};
+    var _domCollapsed = {};
+    (function () {
+      var _i = 0;
+      var _host = document.getElementById('viv-rail-investigations');
+      if (_host) {
+        _host.querySelectorAll('.viv-rail-investigations-group[data-iset]').forEach(function (el) {
+          var k = el.getAttribute('data-iset');
+          if (k && !(k in _domOrder)) {
+            _domOrder[k] = _i++;
+            _domCollapsed[k] = el.classList.contains('collapsed');
+          }
+        });
+      }
+    })();
+    var ordered = _applyUserOrder(groups, _invOrder, function(a, b) {
+      var ao = (a.name in _domOrder) ? _domOrder[a.name] : Infinity;
+      var bo = (b.name in _domOrder) ? _domOrder[b.name] : Infinity;
+      if (ao !== bo) return ao - bo;   // keep the order the user is already seeing
       var am = _mru[a.name] || 0, bm = _mru[b.name] || 0;
-      if (am !== bm) return bm - am;   // most-recently-opened first
+      if (am !== bm) return bm - am;   // new groups: most-recently-opened first
       var da = railDepthMap[a.name] || 0, db = railDepthMap[b.name] || 0;
       return da - db || String(a.title || a.name).localeCompare(String(b.title || b.name));
     });
@@ -12333,35 +17989,47 @@
     var ungrouped = window._investigations.filter(function(s) { return !seen[s.name]; });
     ungrouped.sort(function(a, b) { return String(a.name).localeCompare(String(b.name)); });
 
-    if (!window._pinnedStudies) _loadPinnedStudies();
     var hasActive = ordered.some(function(g) { return g.name === currentSlug; });
 
+    var _invExpandedState = _loadInvExpanded();
     function _railGroupHtml(g, forceOpen) {
       var isActive = g.name === currentSlug;
-      // Collapsed unless active, or the caller forces it open (first group when
-      // there is no active investigation), so the rail opens on something.
-      var collapsed = (isActive || forceOpen) ? '' : ' collapsed';
+      // Open/collapsed precedence, most-authoritative first:
+      //   1. the ACTIVE investigation always opens — navigating to it must reveal
+      //      its studies;
+      //   2. any OTHER group keeps its CURRENT on-screen state — so navigating
+      //      never closes another open investigation or reopens a collapsed one
+      //      ("stay where I put them");
+      //   3. on a fresh load (nothing on screen yet) restore the user's PERSISTED
+      //      toggle (localStorage);
+      //   4. otherwise the default: open the forced-first group, else collapsed.
+      var _dom = _domCollapsed[g.name];
+      var _saved = _invExpandedState[g.name];
+      var _open = isActive ? true
+                : (_dom !== undefined) ? !_dom
+                : (_saved !== undefined) ? _saved
+                : forceOpen;
+      var collapsed = _open ? '' : ' collapsed';
+      // Remember the default collapse state so the live filter can restore it when
+      // the search is cleared (it force-opens matching groups while searching).
+      var defaultCollapsed = collapsed ? ' data-default-collapsed="1"' : '';
       var activeCls = isActive ? ' rail-iset-active' : '';
       var clickName = g._ungrouped
         ? ''
         : ' onclick="window._railOpenInvestigationDetail(\'' + _esc(g.name) + '\');event.stopPropagation();"';
       var nameStyle = g._ungrouped ? '' : 'cursor:pointer;';
-      return '<div class="viv-rail-investigations-group' + collapsed + activeCls + '" data-iset="' + _esc(g.name) + '">'
+      return '<div class="viv-rail-investigations-group' + collapsed + activeCls + '" data-iset="' + _esc(g.name) + '"' + defaultCollapsed + '>'
         + '<div class="viv-rail-investigations-group-header" onclick="_vivToggleInvGroup(this)"'
         + ' title="' + _esc(g.title || g.name) + (g._ungrouped ? '' : ' — open investigation') + '">'
+        + (g._ungrouped ? '' : _railGrip('viv-rail-grip-inv'))
         + '<span class="viv-rail-investigations-group-arrow viv-arrow">▾</span>'
         + '<span class="viv-rail-investigations-group-name" style="' + nameStyle + '"' + clickName + '>'
         + _esc(g.title || g.name) + '</span>'
-        + (g._ungrouped ? '' :
-            '<span class="viv-rail-pin viv-rail-inv-pin' + (_isInvestigationPinned(g.name) ? ' pinned' : '') + '"'
-            + ' role="button" tabindex="0"'
-            + ' title="' + (_isInvestigationPinned(g.name) ? 'Unpin investigation' : 'Pin investigation to top') + '"'
-            + ' onclick="event.preventDefault();event.stopPropagation();_toggleInvestigationPin(\'' + _esc(g.name) + '\');return false;">📌</span>')
         + '<span class="viv-rail-investigations-group-count">' + g.studies.length + '</span>'
         + '</div>'
         + '<div class="viv-rail-investigations-group-items">'
         + (g.studies.length
-            ? g.studies.map(function(s) { return _railStudyItem(s, { indent: true }); }).join('')
+            ? g.studies.map(function(s) { return _railStudyItem(s, { indent: true, orderable: !g._ungrouped, groupTitle: g.title }); }).join('')
             : '<div class="viv-rail-empty" style="font-size:0.82em;color:#94a3b8;'
               + 'padding:4px 14px 4px 28px;font-style:italic">No studies</div>')
         + '</div>'
@@ -12373,79 +18041,76 @@
     // title), so e.g. "basal simulation" finds the `basal` study in the
     // v2ecoli-vEcoli comparison investigation. While searching, non-matching
     // groups are hidden and matching groups are force-expanded so hits show.
+    // Render the FULL list once (all groups, all studies) with default collapse
+    // states. The live search then shows/hides rows in place (_applyRailStudyFilter),
+    // so typing never rebuilds this DOM — the expensive part on large workspaces.
+    var groupsHtml = ordered.map(function(g, i) {
+      // With no active investigation, open the first group so the rail isn't
+      // entirely collapsed on load.
+      return _railGroupHtml(g, !hasActive && i === 0);
+    }).join('');
+
+    var ungroupedHtml = ungrouped.length
+      ? _railGroupHtml({ name: '__ungrouped__', title: 'Ungrouped', studies: ungrouped, _ungrouped: true }, false)
+      : '';
+
+    host.innerHTML = (groupsHtml + ungroupedHtml)
+      || '<div class="viv-rail-empty" style="font-size:0.85em;color:#94a3b8;'
+       + 'padding:6px 14px;font-style:italic">No studies yet.</div>';
+    _wireRailDnd();                 // the full list is always present → always sortable
+    _applyRailStudyFilter();        // re-apply any active query via show/hide
+  }
+
+  // Apply the current study-search query by showing/hiding already-rendered rows —
+  // NO DOM rebuild. Groups with no visible row are hidden; matching groups are
+  // force-opened; clearing the query restores each group's default collapse state.
+  function _applyRailStudyFilter() {
+    var host = document.getElementById('viv-rail-investigations');
+    if (!host) return;
     var q = (window._railStudyQuery || '').trim().toLowerCase();
     var tokens = q ? q.split(/\s+/) : [];
     var searching = tokens.length > 0;
+    var rail = document.getElementById('viv-rail');
+    if (rail) rail.classList.toggle('viv-rail-searching', searching);
 
-    // AND-first, OR-fallback. Prefer studies matching EVERY token (precise); but
-    // if nothing matches all tokens, fall back to matching ANY token so a natural
-    // phrase like "basal simulation" still surfaces the `basal` study even when
-    // "simulation" appears in none of its fields. Consider grouped + ungrouped.
-    var requireAll = searching && (
-      ordered.some(function(g) {
-        return g.studies.some(function(s) { return _studyMatchesQuery(s, g.title, tokens, true); });
-      }) ||
-      ungrouped.some(function(s) { return _studyMatchesQuery(s, 'Ungrouped', tokens, true); })
-    );
+    var items = Array.prototype.slice.call(host.querySelectorAll('.viv-rail-sublink[data-rail-hay]'));
+    // AND-first, OR-fallback (mirrors the previous render-time semantics): prefer
+    // rows matching EVERY token, but if none do, fall back to matching ANY.
+    var requireAll = searching && items.some(function(el) {
+      return _tokensMatch(el.getAttribute('data-rail-hay') || '', tokens, true);
+    });
+    items.forEach(function(el) {
+      var show = !searching || _tokensMatch(el.getAttribute('data-rail-hay') || '', tokens, requireAll);
+      el.classList.toggle('viv-rail-hidden', !show);
+    });
 
-    // Pinned strip (top): duplicates of pinned studies for quick access. Hidden
-    // while searching so results stay clean. A pinned study still shows in its
-    // own group/ungrouped list below.
-    var pinnedHtml = '';
-    if (!searching && (window._pinnedStudies || []).length) {
-      var pinnedStudies = window._pinnedStudies
-        .map(function(name) {
-          return window._investigations.find(function(s) { return s.name === name; });
-        })
-        .filter(Boolean);
-      if (pinnedStudies.length) {
-        pinnedHtml = '<div class="viv-rail-pinned-section">'
-          + '<div class="viv-rail-section-subheader">Pinned</div>'
-          + pinnedStudies.map(function(s) { return _railStudyItem(s, {}); }).join('')
-          + '</div>';
-      }
-    }
-
-    // Investigation groups (middle).
-    var groupsHtml = ordered.map(function(g, i) {
-      var studies = g.studies;
+    var anyVisible = false;
+    Array.prototype.forEach.call(host.querySelectorAll('.viv-rail-investigations-group'), function(group) {
       if (searching) {
-        studies = g.studies.filter(function(s) {
-          return _studyMatchesQuery(s, g.title, tokens, requireAll);
-        });
-        if (!studies.length) return '';   // hide groups with no match
-        g = { name: g.name, title: g.title, studies: studies };
+        var vis = group.querySelector('.viv-rail-sublink[data-rail-hay]:not(.viv-rail-hidden)');
+        group.classList.toggle('viv-rail-hidden', !vis);
+        if (vis) { group.classList.remove('collapsed'); anyVisible = true; }   // force-open matches
+      } else {
+        group.classList.remove('viv-rail-hidden');
+        group.classList.toggle('collapsed', group.hasAttribute('data-default-collapsed'));
       }
-      // While searching, force groups open so matches are visible. Otherwise:
-      // with no active investigation, open the first group so the rail isn't
-      // entirely collapsed on load.
-      return _railGroupHtml(g, searching || (!hasActive && i === 0));
-    }).join('');
+    });
 
-    // Ungrouped studies (bottom): a collapsible "Ungrouped" folder, like the
-    // investigation groups (collapsed by default; force-open while searching).
-    var ungroupedList = searching
-      ? ungrouped.filter(function(s) { return _studyMatchesQuery(s, 'Ungrouped', tokens, requireAll); })
-      : ungrouped;
-    var ungroupedHtml = '';
-    if (ungroupedList.length) {
-      ungroupedHtml = _railGroupHtml(
-        { name: '__ungrouped__', title: 'Ungrouped', studies: ungroupedList, _ungrouped: true },
-        searching
-      );
+    var note = document.getElementById('viv-rail-nomatch');
+    if (searching && !anyVisible) {
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'viv-rail-nomatch';
+        note.className = 'viv-rail-empty';
+        note.setAttribute('style', 'font-size:0.85em;color:#94a3b8;padding:6px 14px;font-style:italic');
+        host.appendChild(note);
+      }
+      note.textContent = 'No studies match “' + q + '”.';
+    } else if (note) {
+      note.remove();
     }
-
-    var html = pinnedHtml + groupsHtml + ungroupedHtml;
-
-    if (!html && searching) {
-      html = '<div class="viv-rail-empty" style="font-size:0.85em;color:#94a3b8;'
-           + 'padding:6px 14px;font-style:italic">No studies match “' + _esc(q) + '”.</div>';
-    }
-
-    host.innerHTML = html
-      || '<div class="viv-rail-empty" style="font-size:0.85em;color:#94a3b8;'
-       + 'padding:6px 14px;font-style:italic">No studies yet.</div>';
   }
+  window._applyRailStudyFilter = _applyRailStudyFilter;
 
   // A study matches the rail search when EVERY whitespace-delimited token of the
   // query is a substring of its combined searchable text (study fields + the
@@ -12479,10 +18144,12 @@
     return _tokensMatch(_studyHay(s, groupTitle), tokens, requireAll);
   }
 
-  // Study-search input handler: store the query and re-render the rail groups.
+  // Study-search input handler: record the query and filter in place by showing/
+  // hiding already-rendered rows. No rebuild → cheap enough to run per keystroke
+  // (so no debounce needed), and instant feedback even on large workspaces.
   window._filterRailStudies = function(value) {
     window._railStudyQuery = String(value || '');
-    _renderRailInvestigationGroups();
+    _applyRailStudyFilter();
   };
 
   // Per-workspace localStorage key for the remembered investigation. The URL
@@ -12544,6 +18211,14 @@
   // ── DAG helpers ─────────────────────────────────────────────────────
   // Build a children map (reverse of parent_studies) and a depth map
   // (BFS from roots) for the topological sort + Depends-on/Blocks chips.
+  // Memoized DAG: _renderInvestigations runs on every search keystroke, but the
+  // dependency graph only changes when the investigation list is replaced. Cache it
+  // by array identity so keystroke re-renders don't rebuild the BFS each time.
+  var _dagCache = null, _dagSrc;
+  function _memoInvestigationDag(all) {
+    if (all !== _dagSrc) { _dagSrc = all; _dagCache = _buildInvestigationDag(all); }
+    return _dagCache;
+  }
   function _buildInvestigationDag(all) {
     var childrenMap = {};
     all.forEach(function(inv) { childrenMap[inv.name] = []; });
@@ -12589,7 +18264,7 @@
     var grid = document.getElementById('investigations-grid');
     if (!grid) return;
     var f = window._investigationsFilter;
-    var dag = _buildInvestigationDag(window._investigations);
+    var dag = _memoInvestigationDag(window._investigations);
     window._investigationsChildren = dag.children;
     window._investigationsDepth = dag.depth;
     // Same shared engine + AND-first/OR-fallback as the rail / Investigations tab.
@@ -12771,18 +18446,21 @@
   }
   window._setInvestigationsView = _setInvestigationsView;
 
-  // Search input live-filter
+  // Search input live-filter (debounced: _renderInvestigations rebuilds the whole
+  // grid, so coalesce fast typing into one render).
+  var _invSearchTimer = 0;
   document.addEventListener('input', function(e) {
     if (e.target && e.target.id === 'investigations-search') {
       window._investigationsFilter.search = e.target.value;
-      _renderInvestigations();
+      if (_invSearchTimer) clearTimeout(_invSearchTimer);
+      _invSearchTimer = setTimeout(function() { _invSearchTimer = 0; _renderInvestigations(); }, 130);
     }
   });
 
   function _createInvestigation() {
     var srcSel = document.getElementById('create-inv-source');
     if (srcSel) srcSel.innerHTML = '<option value="">— blank composites list, add later —</option>';
-    fetch('/api/composites').then(function(r) { return r.json(); }).then(function(data) {
+    apiFetch('GET', '/api/composites').then(function(r) { return r.json(); }).then(function(data) {
       (data.composites || []).forEach(function(c) {
         if (srcSel) {
           var sopt = document.createElement('option');
@@ -12801,10 +18479,7 @@
   function _submitInvestigationCreate(form) {
     var data = new FormData(form);
     var payload = { name: data.get('name'), composite: data.get('composite'), source: data.get('source') || '' };
-    fetch('/api/study-create', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/study-create', payload).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -12825,12 +18500,12 @@
     var detail = document.getElementById('investigation-detail');
     if (detail) {
       detail.style.display = '';
-      detail.innerHTML = '<p class="empty-state">Loading…</p>';
+      detail.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml() : '<p class="empty-state">Loading…</p>';
     }
     // Switch the Investigations page into single-study focus mode: hide the
     // grid + toolbar + chips and let the detail panel take the full width.
     _setInvestigationsFocusMode(true);
-    fetch('/api/investigation/' + encodeURIComponent(name))
+    apiFetch('GET', '/api/investigation/' + encodeURIComponent(name))
       .then(function(r) { return r.json(); })
       .then(function(data) { _renderInvestigationDetail(name, data); })
       .catch(function(err) {
@@ -13081,7 +18756,7 @@
       '</div>' +
       '<div class="investigation-detail-panel" data-tab="interventions">' +
         '<div id="inv-interventions-host">' +
-          '<p class="empty-state">Loading interventions…</p>' +
+          (window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading interventions…') : '<p class="empty-state">Loading interventions…</p>') +
         '</div>' +
       '</div>' +
       '<div class="investigation-detail-panel" data-tab="runs">' +
@@ -13097,12 +18772,13 @@
         '<button class="action-btn js-authoring" onclick="_saveObservables()">Save observables</button>' +
         '<div id="inv-observables-status" style="margin-top:8px;font-size:0.9em;color:#555"></div>' +
         '<hr style="margin:20px 0;border:none;border-top:1px solid #eee">' +
-        '<p class="panel-lead">Analyses to run at dispatch time — one <code>v2ecoli.workflow.analysis.' +
-          'ANALYSIS_REGISTRY</code> name per line (e.g. <code>doubling_time_distribution</code>). Translated ' +
-          'into <code>analysis_options</code> for remote (sms-api) dispatch and the local post-run pipeline ' +
+        '<p class="panel-lead">Analyses to run at dispatch time — which of the workspace\'s <code>v2ecoli.' +
+          'workflow.analysis.ANALYSIS_REGISTRY</code> entries to compute. Translated ' +
+          'into <code>analysis_options</code> for remote dispatch and the local post-run pipeline ' +
           'alike.</p>' +
-        '<textarea id="inv-analyses-list" rows="3" style="width:100%;font-family:monospace;font-size:0.9em" ' +
-          'placeholder="doubling_time_distribution"></textarea>' +
+        '<div id="inv-analyses-list">' +
+          (window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading analyses…') : '<p class="empty-state">Loading analyses…</p>') +
+        '</div>' +
         '<button class="action-btn js-authoring" onclick="_saveAnalyses()">Save analyses</button>' +
         '<div id="inv-analyses-status" style="margin-top:8px;font-size:0.9em;color:#555"></div>' +
       '</div>' +
@@ -13116,7 +18792,7 @@
           '<button class="btn-mini js-authoring" style="margin-bottom:8px" onclick="_openAddVizModal(\'' + _esc(name) + '\')">+ Add visualization</button>' +
           vizFiles.map(function(v) {
             return '<h4 style="margin-bottom:4px">' + _esc(v.name) + '</h4>' +
-                   '<iframe class="viz-frame" src="/' + _esc(v.path) + '?ts=' + Date.now() + '"></iframe>';
+                   '<iframe class="viz-frame" src="' + (window.__BASE_PATH__ || '') + '/' + _esc(v.path) + '?ts=' + Date.now() + '"></iframe>';
           }).join('') :
           '<p class="empty-state">No visualizations declared in <code>spec.yaml</code> yet. ' +
             'Click <em>Add visualization</em> to scaffold one, or edit ' +
@@ -13191,13 +18867,9 @@
   }
 
   function _saveOverviewField(invName, key, value) {
-    var body = { investigation: invName, fields: {} };
-    body.fields[key] = value;
-    fetch('/api/investigation-set-overview', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    })
+    var overview = {};
+    overview[key] = value;
+    apiFetch('PATCH', '/api/investigation/' + encodeURIComponent(invName), {overview: overview})
       .then(function(r) {
         if (!r.ok) {
           return r.json().then(function(j) { alert(j.error || 'save failed'); });
@@ -13250,11 +18922,7 @@
     var invName = window._currentInvestigation;
     if (!invName) return;
     var blob = _emitConclusionsBlob();
-    fetch('/api/investigation-set-conclusions', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, markdown: blob}),
-    })
+    apiFetch('PATCH', '/api/investigation/' + encodeURIComponent(invName), {conclusions: blob})
       .then(function(r) {
         if (!r.ok) return r.json().then(function(j) { alert(j.error || 'save failed'); });
         if (typeof _showToast === 'function') _showToast('Saved conclusions');
@@ -13483,11 +19151,7 @@
         observables: fields.observables,
       };
     }
-    fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    })
+    apiFetch('POST', url, body)
       .then(function(r) {
         return r.json().then(function(j) { return {ok: r.ok, body: j}; });
       })
@@ -13514,11 +19178,7 @@
     var invName = window._currentInvestigation;
     if (!invName) return;
     if (!confirm('Remove comparison "' + cmpName + '"?')) return;
-    fetch('/api/investigation-comparison', {
-      method: 'DELETE',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, name: cmpName}),
-    })
+    apiFetch('DELETE', '/api/investigation-comparison', {investigation: invName, name: cmpName})
       .then(function(r) {
         return r.json().then(function(j) { return {ok: r.ok, status: r.status, body: j}; });
       })
@@ -13728,11 +19388,7 @@
         variants: fields.variants,
       };
     }
-    fetch(url, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    })
+    apiFetch('POST', url, body)
       .then(function(r) {
         return r.json().then(function(j) { return {ok: r.ok, body: j}; });
       })
@@ -13759,11 +19415,7 @@
     var invName = window._currentInvestigation;
     if (!invName) return;
     if (!confirm('Remove group "' + grpName + '"?')) return;
-    fetch('/api/investigation-group', {
-      method: 'DELETE',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, name: grpName}),
-    })
+    apiFetch('DELETE', '/api/investigation-group', {investigation: invName, name: grpName})
       .then(function(r) {
         return r.json().then(function(j) { return {ok: r.ok, status: r.status, body: j}; });
       })
@@ -13809,7 +19461,7 @@
   // ── Investigation Composites tab handlers ─────────────────────────────────
 
   function _loadInvComposites(invName) {
-    fetch('/api/investigation-composites?investigation=' + encodeURIComponent(invName))
+    apiFetch('GET', '/api/investigation-composites?investigation=' + encodeURIComponent(invName))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var sidebar = document.getElementById('inv-composites-sidebar');
@@ -13859,7 +19511,7 @@
 
   function _loadInvCompositeDetail(invName, compName) {
     _renderInvCompositeIntervention(compName);
-    fetch('/api/investigation-composite-doc?investigation=' + encodeURIComponent(invName) +
+    apiFetch('GET', '/api/investigation-composite-doc?investigation=' + encodeURIComponent(invName) +
           '&composite=' + encodeURIComponent(compName))
       .then(function(r) { return r.json(); })
       .then(function(data) {
@@ -13958,7 +19610,7 @@
       return;
     }
     // Cache miss — fetch and then render.
-    fetch('/api/investigation-composites?investigation=' + encodeURIComponent(invName))
+    apiFetch('GET', '/api/investigation-composites?investigation=' + encodeURIComponent(invName))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var list = (data && data.composites) || [];
@@ -14154,11 +19806,7 @@
       parameter_overrides: paramObj,
       process_overrides: procObj,
     };
-    fetch('/api/investigation-composite-perturb', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(body),
-    })
+    apiFetch('POST', '/api/investigation-composite-perturb', body)
       .then(function(r) {
         return r.json().then(function(j) { return {ok: r.ok, body: j}; });
       })
@@ -14169,7 +19817,7 @@
         }
         if (typeof _showToast === 'function') _showToast('Saved intervention "' + name + '"');
         // Re-fetch composites so the cache and table reflect the new state.
-        fetch('/api/investigation-composites?investigation=' + encodeURIComponent(invName))
+        apiFetch('GET', '/api/investigation-composites?investigation=' + encodeURIComponent(invName))
           .then(function(r) { return r.json(); })
           .then(function(data) {
             var list = (data && data.composites) || [];
@@ -14188,7 +19836,7 @@
   function _loadInvObservables(invName) {
     // 1. Get composites list, 2. fetch each one's state tree, 3. union store paths,
     // 4. pre-check based on spec.observables.
-    fetch('/api/investigation-composites?investigation=' + encodeURIComponent(invName))
+    apiFetch('GET', '/api/investigation-composites?investigation=' + encodeURIComponent(invName))
       .then(function(r) { return r.json(); })
       .then(function(data) {
         var composites = data.composites || [];
@@ -14198,7 +19846,7 @@
           return;
         }
         Promise.all(composites.map(function(c) {
-          return fetch('/api/investigation-state-tree?investigation=' + encodeURIComponent(invName) +
+          return apiFetch('GET', '/api/investigation-state-tree?investigation=' + encodeURIComponent(invName) +
                        '&composite=' + encodeURIComponent(c.name))
             .then(function(r) { return r.json(); })
             .then(function(tree) { return {composite: c.name, nodes: tree.nodes || []}; });
@@ -14285,10 +19933,7 @@
       document.querySelectorAll('#inv-observables-tree input[type=checkbox][data-path]:checked')
         .forEach(function(cb) { paths.push(cb.dataset.path.split('.')); });
     }
-    fetch('/api/investigation-set-observables', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, paths: paths, emit_all: emitAll}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('PATCH', '/api/investigation/' + encodeURIComponent(invName), {observables: paths, emit_all: emitAll}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var status = document.getElementById('inv-observables-status');
         if (!status) return;
@@ -14308,8 +19953,10 @@
   function _loadInvAnalyses(invName) {
     // Pre-fill from the current spec.yaml.analyses[].name — same naive-scrape
     // approach _loadInvObservables already uses for observables, so this
-    // doesn't need a new read endpoint.
-    fetch('/investigations/' + encodeURIComponent(invName) + '/spec.yaml').then(function(r) {
+    // doesn't need a new read endpoint. Selectable options themselves come
+    // from the live /api/visualization-classes registry (item 69) rather
+    // than free text typed from memory.
+    var specNames = fetch('/investigations/' + encodeURIComponent(invName) + '/spec.yaml').then(function(r) {
       return r.ok ? r.text() : '';
     }).then(function(specText) {
       var names = [];
@@ -14320,22 +19967,43 @@
           if (p) names.push(p[1]);
         });
       }
-      var el = document.getElementById('inv-analyses-list');
-      if (el) el.value = names.join('\n');
+      return names;
+    });
+    var analysisClasses = fetch('/api/visualization-classes').then(function(r) { return r.json(); })
+      .then(function(data) { return (data && data.classes || []).filter(function(c) { return c.kind === 'analysis'; }); })
+      .catch(function() { return []; });
+
+    Promise.all([specNames, analysisClasses]).then(function(parts) {
+      var names = parts[0], classes = parts[1];
+      var mount = document.getElementById('inv-analyses-list');
+      if (!mount || !window.ChecklistSelect) return;
+      var known = {};
+      var items = classes.map(function(c) {
+        known[c.name] = true;
+        return { value: c.name, label: c.name, selected: names.indexOf(c.name) >= 0, title: c.doc };
+      });
+      // Never silently drop a name already declared in spec.yaml just
+      // because it's missing from the currently-loaded registry (e.g. a
+      // workspace/branch mismatch) — same honest-degrade convention as the
+      // baseline-composite select (item 69 phase 1).
+      names.forEach(function(n) {
+        if (!known[n]) items.push({ value: n, label: n, selected: true, flagged: true });
+      });
+      window.ChecklistSelect.render(mount, {
+        items: items,
+        filterPlaceholder: 'Filter analyses…',
+        emptyText: 'No analyses registered — install a workspace that provides ANALYSIS_REGISTRY entries.',
+      });
     });
   }
   window._loadInvAnalyses = _loadInvAnalyses;
 
   function _saveAnalyses() {
     var invName = window._currentInvestigation || '';
-    var el = document.getElementById('inv-analyses-list');
-    var names = ((el && el.value) || '').split(/[\n,]/)
-      .map(function(s) { return s.trim(); }).filter(Boolean);
+    var mount = document.getElementById('inv-analyses-list');
+    var names = (mount && window.ChecklistSelect) ? window.ChecklistSelect.selected(mount) : [];
     var analyses = names.map(function(n) { return {name: n, params: {}}; });
-    fetch('/api/study-set-analyses', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, analyses: analyses}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/study-set-analyses', {investigation: invName, analyses: analyses}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var status = document.getElementById('inv-analyses-status');
         if (!status) return;
@@ -14350,7 +20018,7 @@
     var sel = document.getElementById('inv-add-composite-source');
     if (!sel) return;
     sel.innerHTML = '<option value="">— pick a workspace composite —</option>';
-    fetch('/api/composites').then(function(r) { return r.json(); })
+    apiFetch('GET', '/api/composites').then(function(r) { return r.json(); })
       .then(function(data) {
         (data.composites || []).forEach(function(c) {
           var opt = document.createElement('option');
@@ -14377,10 +20045,7 @@
       name: data.get('name'),
       source: data.get('source'),
     };
-    fetch('/api/investigation-composite-add', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/investigation-composite-add', payload).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -14431,10 +20096,7 @@
     };
     if (po) payload.parameter_overrides = po;
     if (procO) payload.process_overrides = procO;
-    fetch('/api/investigation-composite-perturb', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/investigation-composite-perturb', payload).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -14448,10 +20110,7 @@
   window._submitPerturb = _submitPerturb;
 
   function _rebuildComposite(invName, compName) {
-    fetch('/api/investigation-composite-rebuild', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, name: compName}),
-    }).then(function() {
+    apiFetch('POST', '/api/investigation-composite-rebuild', {investigation: invName, name: compName}).then(function() {
       _loadInvComposites(invName);
       _loadInvCompositeDetail(invName, compName);
     });
@@ -14460,10 +20119,7 @@
 
   function _removeComposite(invName, compName) {
     if (!confirm('Remove composite ' + compName + '?')) return;
-    fetch('/api/investigation-composite', {
-      method: 'DELETE', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: invName, name: compName}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('DELETE', '/api/investigation-composite', {investigation: invName, name: compName}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -14544,16 +20200,12 @@
       if (errEl) errEl.textContent = 'Target name must match [a-z0-9_-]+';
       return;
     }
-    fetch('/api/composite-promote-to-catalog', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
+    apiFetch('POST', '/api/composite-promote-to-catalog', {
         investigation: invName,
         variant: variant,
         target_name: target,
         description: desc,
-      }),
-    })
+      })
       .then(function(r) {
         return r.json().then(function(j) { return {status: r.status, body: j}; });
       })
@@ -14608,10 +20260,7 @@
     var detail = document.getElementById('investigation-detail');
     var btn = detail.querySelector('button.action-btn');
     if (btn) { btn.disabled = true; btn.textContent = 'Running…'; }
-    fetch('/api/investigation-run', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j, r.status]; }); })
+    apiFetch('POST', '/api/investigation-run', {name: name}).then(function(r) { return r.json().then(function(j) { return [r.ok, j, r.status]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1], code = parts[2];
         // §A5: a v3 investigation is now delegated server-side to the SAME
@@ -14642,11 +20291,8 @@
   window._runInvestigation = _runInvestigation;
 
   function _deleteInvestigation(name) {
-    if (!confirm('Delete investigation "' + name + '"? This removes its runs.db, visualizations, and spec.yaml.')) return;
-    fetch('/api/investigation-delete', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    }).then(function(r) { return r.json(); }).then(function(j) {
+    if (!confirm('Delete investigation "' + name + '"? This removes the investigations/' + name + '/ folder (its investigation.yaml and any member studies stored under it). A same-named top-level study is not affected.')) return;
+    apiFetch('POST', '/api/investigation-delete', {name: name}).then(function(r) { return r.json(); }).then(function(j) {
       if (!j.ok) { alert('Delete failed: ' + (j.error || 'unknown')); return; }
       var detail = document.getElementById('investigation-detail');
       if (detail) { detail.style.display = 'none'; detail.innerHTML = ''; }
@@ -14660,10 +20306,7 @@
 
   function _deleteRun(investigationName, runId) {
     if (!confirm('Delete run ' + runId.slice(-12) + '?')) return;
-    fetch('/api/investigation-run-delete', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: investigationName, run_id: runId}),
-    }).then(function(r) { return r.json(); }).then(function(j) {
+    apiFetch('POST', '/api/investigation-run-delete', {investigation: investigationName, run_id: runId}).then(function(r) { return r.json(); }).then(function(j) {
       if (!j.ok) { alert('Delete failed: ' + (j.error || 'unknown')); return; }
       _openInvestigation(investigationName);
     });
@@ -14672,10 +20315,7 @@
 
   function _clearRuns(investigationName) {
     if (!confirm('Clear ALL runs from ' + investigationName + '? (visualizations will be empty until you re-run)')) return;
-    fetch('/api/investigation-runs-clear', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({investigation: investigationName}),
-    }).then(function(r) { return r.json(); }).then(function(j) {
+    apiFetch('POST', '/api/investigation-runs-clear', {investigation: investigationName}).then(function(r) { return r.json(); }).then(function(j) {
       if (!j.ok) { alert('Clear failed: ' + (j.error || 'unknown')); return; }
       _openInvestigation(investigationName);
     });
@@ -14690,15 +20330,12 @@
     var overrides;
     try { overrides = JSON.parse(edited); }
     catch (e) { alert('Invalid JSON: ' + e); return; }
-    fetch('/api/investigation-run-one', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
+    apiFetch('POST', '/api/investigation-run-one', {
         investigation: investigationName,
         sim_name: simName + '-copy',
         overrides: overrides,
         steps: steps,
-      }),
-    }).then(function(r) { return r.json(); }).then(function(j) {
+      }).then(function(r) { return r.json(); }).then(function(j) {
       if (!j.ok) { alert('Duplicate-run failed: ' + (j.error || 'unknown')); return; }
       // Re-render the investigation; the new run's viz HTML lives at
       // /investigations/<inv>/viz/<run_id>/<name>.html and is discoverable
@@ -14740,9 +20377,9 @@
           return '<figure style="margin:0 0 14px 0">' +
             '<figcaption style="font-size:0.85em;color:#555;margin-bottom:4px">' +
               _esc(f.name) +
-              ' <small><a href="/' + _esc(f.html_path) + '" target="_blank">open ↗</a></small>' +
+              ' <small><a href="' + (window.__BASE_PATH__ || '') + '/' + _esc(f.html_path) + '" target="_blank">open ↗</a></small>' +
             '</figcaption>' +
-            '<iframe src="/' + _esc(f.html_path) + '" sandbox="allow-scripts" ' +
+            '<iframe src="' + (window.__BASE_PATH__ || '') + '/' + _esc(f.html_path) + '" sandbox="allow-scripts" ' +
               'style="width:100%;height:380px;border:1px solid #eee;background:#fff"></iframe>' +
           '</figure>';
         }).join('');
@@ -14760,8 +20397,8 @@
     if (classSel) classSel.innerHTML = '<option value="">— none (description-only) —</option>';
     if (alreadyEl) alreadyEl.textContent = '';
     Promise.all([
-      fetch('/api/visualization-classes').then(function(r) { return r.json(); }),
-      fetch('/api/visualization-instances').then(function(r) { return r.json(); }),
+      apiFetch('GET', '/api/visualization-classes').then(function(r) { return r.json(); }),
+      apiFetch('GET', '/api/visualization-instances').then(function(r) { return r.json(); }),
       fetch('/workspace.yaml').then(function(r) { return r.ok ? r.text() : ''; }),
     ]).then(function(parts) {
       // Filter out Analysis classes — the workspace viz picker only shows Visualization classes.
@@ -14818,8 +20455,8 @@
     // is created once and re-populated each open from the cached spec.
     _ensureAddVizComparisonDropdown();
     Promise.all([
-      fetch('/api/visualization-instances').then(function(r) { return r.json(); }),
-      fetch('/api/visualization-classes').then(function(r) { return r.json(); }),
+      apiFetch('GET', '/api/visualization-instances').then(function(r) { return r.json(); }),
+      apiFetch('GET', '/api/visualization-classes').then(function(r) { return r.json(); }),
     ]).then(function(parts) {
       var instances = (parts[0] && parts[0].instances) || [];
       // Filter out Analysis classes — the add-viz picker only offers Visualization classes.
@@ -14947,10 +20584,7 @@
       address: data.get('address'),
       config: config,
     };
-    fetch('/api/investigation-add-viz', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/investigation-add-viz', payload).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -14958,10 +20592,7 @@
           return;
         }
         closeModal('modal-investigation-add-viz');
-        fetch('/api/investigation-render-viz', {
-          method: 'POST', headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({name: payload.investigation}),
-        }).then(function() {
+        apiFetch('POST', '/api/investigation-render-viz', {name: payload.investigation}).then(function() {
           _openInvestigation(payload.investigation);  // refresh detail panel
         });
       });
@@ -14981,10 +20612,7 @@
       name: data.get('name'),
       description: data.get('description'),
     };
-    fetch('/api/visualization-generate', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/visualization-generate', payload).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         if (!ok) {
@@ -15024,10 +20652,7 @@
   }
 
   function _acceptGeneratedClass(name) {
-    fetch('/api/visualization-accept', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({name: name}),
-    }).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
+    apiFetch('POST', '/api/visualization-accept', {name: name}).then(function(r) { return r.json().then(function(j) { return [r.ok, j]; }); })
       .then(function(parts) {
         var ok = parts[0], j = parts[1];
         var statusEl = document.getElementById('viz-generate-status');
@@ -15153,6 +20778,9 @@
   // instead of the old standalone bigraph-loom composite-explore page.
   function _openCompositeCardView(spec_id) {
     if (!spec_id) return;
+    // Unified: open the composite as a single full card in the Process view
+    // (same destination as every "Explore" action), not the removed full zoom.
+    if (typeof window._showRegistryCard === 'function') { window._showRegistryCard(spec_id, 'composite'); return; }
     if (typeof _openCompositesTab === 'function') _openCompositesTab();
     window._registryZoom = 'full';
     try { localStorage.setItem('viv.registryZoom', 'full'); } catch (e) { /* private mode */ }
@@ -15305,15 +20933,45 @@
     return '';
   }
 
+  // Statuses that mean "not finished" — a run the user just launched and is
+  // actively watching. These ALWAYS pin to the top of the Runs list, regardless
+  // of the column sort: remote list timestamps come from an unreliable bulk
+  // `last_updated` (every remote run shows the same frozen time), so a live
+  // cloud run can't otherwise rise above the wall of old completed runs.
+  var _ACTIVE_RUN_STATUSES = { queued: 1, running: 1, pending: 1, submitted: 1,
+                               in_progress: 1, started: 1, dispatching: 1 };
+  function _isActiveRun(row) {
+    return !!_ACTIVE_RUN_STATUSES[String((row && row.status) || '').toLowerCase()];
+  }
+  function _sortActiveRuns(list) {
+    // Newest dispatch first among the active runs — the remote simulation_id is
+    // monotonic and trustworthy (unlike the frozen timestamp), else fall to time.
+    // Opaque run ids: only an integer id is ordered by value; any other id (a /viva/v1 or
+    // compose-api string) counts as 0 here and falls through to the time order.
+    function _simIdNum(r) {
+      var v = (r.remote_origin || {}).simulation_id;
+      return /^\d+$/.test(String(v == null ? '' : v).trim()) ? Number(v) : 0;
+    }
+    return list.slice().sort(function (a, b) {
+      var ai = _simIdNum(a);
+      var bi = _simIdNum(b);
+      if (ai !== bi) return bi - ai;
+      return (b.completed_at || b.started_at || 0) - (a.completed_at || a.started_at || 0);
+    });
+  }
+
   function _sortSimRows(rows, key, dir) {
-    if (!key) return rows;
-    const s = rows.slice().sort(function (a, b) {
+    var active = rows.filter(_isActiveRun);
+    var rest = rows.filter(function (r) { return !_isActiveRun(r); });
+    if (!key) return _sortActiveRuns(active).concat(rest);  // backend order for the rest
+    var s = rest.slice().sort(function (a, b) {
       var va = _simSortValue(a, key), vb = _simSortValue(b, key);
       if (va < vb) return -1;
       if (va > vb) return 1;
       return 0;
     });
-    return dir === 'desc' ? s.reverse() : s;
+    var sortedRest = dir === 'desc' ? s.reverse() : s;
+    return _sortActiveRuns(active).concat(sortedRest);
   }
 
   function _onSimHeaderClick(th) {
@@ -15378,10 +21036,18 @@
 
     visible = _sortSimRows(visible, _simSortState.key, _simSortState.dir);
 
+    // Chunked display: render only the first _simShown rows (page-size selector
+    // + "Show more"), so a large index (hundreds of runs) paints a small slice
+    // fast instead of the whole table. Count reflects the full filtered set.
+    var pageSize = window._simPageSize || 50;
+    if (!window._simShown || window._simShown < pageSize) window._simShown = pageSize;
+    var shown = visible.slice(0, window._simShown);
+
     var tbody = document.getElementById('sim-tbody');
     var table = document.getElementById('sim-table');
     var empty = document.getElementById('sim-empty');
-    if (tbody) tbody.innerHTML = visible.map(_renderSimRow).join('');
+    if (tbody) tbody.innerHTML = shown.map(_renderSimRow).join('');
+    _updateSimCount(shown.length, visible.length, (window._simRows || []).length);
     // Row click opens the run (delegated once, survives re-renders); the
     // download links/buttons keep their own behaviour.
     if (tbody && !tbody._simClickWired) {
@@ -15419,7 +21085,7 @@
     // the grips a single time; stored widths persist across filters/reloads.
     if (table && window.ColResize && !table._colResizeWired) {
       table._colResizeWired = true;
-      window.ColResize.apply(table, 'sim-global');
+      window.ColResize.apply(table, 'sim-global-v2');
     }
 
     var note = document.getElementById('sim-scope-note');
@@ -15496,7 +21162,12 @@
       if (table)   table.style.display = 'none';
     }
 
-    window.DataSource.loadSimulations()
+    // Phase 1 — local-first: fetch the fast local index (include_remote=false)
+    // so the table + count paint in ~seconds instead of blocking on the slow
+    // (~tens-of-seconds) remote-backend fetch. Snapshot mode has no live
+    // backend, so its baked list is already complete — load it in one call.
+    var snapshot = (window.__DASH_CONFIG__ || {}).mode === 'snapshot';
+    window.DataSource.loadSimulations(snapshot ? undefined : { includeRemote: false })
       .then(function (data) {
         if (data.error) {
           if (quiet) return;
@@ -15506,7 +21177,14 @@
             'onclick="_initSimulations()">Retry</button></span>';
           return;
         }
-        window._simRows = data.simulations || [];
+        // Never shrink back to the local-only set once the remote-enriched rows
+        // have loaded: a quiet auto-refresh's fast local-only fetch must not clobber
+        // the (slow) remote rows while they're still valid — that collapse-to-local
+        // then re-fetch was the visible flap.
+        var _incoming = data.simulations || [];
+        if (!window._simRemoteLoaded || _incoming.length >= (window._simRows || []).length) {
+          window._simRows = _incoming;
+        }
         // Scope target, most-specific first: the investigation currently open
         // in the detail view (_currentIsetSlug, set by _openInvestigationDetail),
         // else the git-branch investigation slug, else whatever investigation the
@@ -15517,6 +21195,11 @@
         _populateSimFilters();
         _applySimFilter();
         _pollNonTerminalRemoteRuns();
+        // Phase 2 — merge in the remote runs (slow ~100s) in the background.
+        // On a quiet auto-refresh this only re-fires after a backoff and never
+        // while one is in flight, so the 15s poll can't restart the slow fetch.
+        // Only when a backend lists its runs (the `listing` feature).
+        if (!snapshot) _whenListingOffered(function () { _maybeLoadRemoteSims(quiet); });
       })
       .catch(function (err) {
         if (quiet) return;
@@ -15526,6 +21209,96 @@
       });
   }
   window._initSimulations = _initSimulations;
+
+  // Phase 2 of the Runs load: fetch local+remote (the second call includes the
+  // remote backend's runs, deduped server-side) and merge into the table.
+  // Best-effort: an unreachable backend leaves the local-only view in place.
+  // Don't re-pull the slow remote list more than ~every 3 min on the quiet
+  // auto-refresh; the deployed /simulations endpoint can take ~100s, so a 15s
+  // poll firing it repeatedly never settles.
+  var REMOTE_REFRESH_MS = 180000;
+
+  // Phase 2 is an optional request: run `fn` only when the declared features
+  // include `listing` (static/backend-features.js, docs/backend-adapters.md
+  // §2.2). Known features without it skip phase 2 — the server would list no
+  // remote runs. UNKNOWN features (no BackendFeatures, or its request failed)
+  // behave as before: phase 2 runs.
+  function _whenListingOffered(fn) {
+    var bf = window.BackendFeatures;
+    if (!bf || typeof bf.ready !== 'function') { fn(); return; }
+    bf.ready().then(function (r) {
+      if (!r || !r.known || (r.features || []).indexOf('listing') !== -1) fn();
+    }, function () { fn(); });
+  }
+
+  function _maybeLoadRemoteSims(quiet) {
+    // First load / explicit refresh: always. Quiet auto-refresh: only after the
+    // backoff, and never while a fetch is already in flight (guard below).
+    if (!quiet || !window._simRemoteLoaded ||
+        (Date.now() - (window._simLastRemoteLoad || 0)) > REMOTE_REFRESH_MS) {
+      _loadRemoteSimsAsync();
+    }
+  }
+
+  function _loadRemoteSimsAsync() {
+    // Dedupe: the remote fetch is slow (~100s). Never start a second one while
+    // one is in flight — overlapping fetches are what made the page flap.
+    if (window._simRemoteInFlight) return;
+    window._simRemoteInFlight = true;
+    _setSimRemoteStatus('loading');
+    window.DataSource.loadSimulations({ includeRemote: true })
+      .then(function (data) {
+        window._simRemoteInFlight = false;
+        if (!data || data.error) { _setSimRemoteStatus('error'); return; }
+        var all = data.simulations || [];
+        if (all.length >= (window._simRows || []).length) window._simRows = all;
+        window._simRemoteLoaded = true;
+        window._simLastRemoteLoad = Date.now();
+        _setSimRemoteStatus('done');
+        _populateSimFilters();
+        _applySimFilter();
+        _pollNonTerminalRemoteRuns();
+      })
+      .catch(function () { window._simRemoteInFlight = false; _setSimRemoteStatus('error'); });
+  }
+
+  function _setSimRemoteStatus(state) {
+    var el = document.getElementById('sim-remote-status');
+    if (!el) return;
+    el.textContent = state === 'loading' ? '· loading remote runs…'
+      : state === 'error' ? '· remote runs unavailable'
+      : '';
+  }
+
+  // Count line + "Show more" visibility. shown = rows rendered; visible = rows
+  // matching the current filters; total = all loaded runs.
+  function _updateSimCount(shown, visible, total) {
+    var countEl = document.getElementById('sim-count');
+    var ctrls = document.getElementById('sim-controls');
+    var more = document.getElementById('sim-more');
+    if (ctrls) ctrls.style.display = total ? 'flex' : 'none';
+    if (countEl) {
+      countEl.textContent = (visible === total)
+        ? (total + ' run' + (total === 1 ? '' : 's'))
+        : (visible + ' of ' + total + ' runs');
+    }
+    if (more) more.style.display = (shown < visible) ? '' : 'none';
+  }
+
+  function _onSimPageSizeChange() {
+    var sel = document.getElementById('sim-page-size');
+    window._simPageSize = sel ? (parseInt(sel.value, 10) || 50) : 50;
+    window._simShown = window._simPageSize;  // reset to first page
+    _applySimFilter();
+  }
+  window._onSimPageSizeChange = _onSimPageSizeChange;
+
+  function _simShowMore() {
+    window._simShown = (window._simShown || (window._simPageSize || 50))
+      + (window._simPageSize || 50);
+    _applySimFilter();
+  }
+  window._simShowMore = _simShowMore;
 
   // Backlog item 84: a UI-dispatched remote run's row shows "running" from
   // the moment PR #922's pending-dispatch placeholder lands until someone
@@ -15567,37 +21340,54 @@
       if (!chipHost) continue;
       var simId = tr.getAttribute('data-remote-sim-id');
       if (!simId) continue;
+      // The run's deployment and study, so the server finds its record (docs/backend-adapters.md step 1c); the
+      // cache is keyed by both, since two deployments can each have a run with the same integer id.
+      var where = {deployment: tr.getAttribute('data-remote-deployment') || '',
+                   study: tr.getAttribute('data-study') || ''};
+      var cacheKey = where.deployment + '|' + simId;
 
       // Already known terminal from an earlier poll this page session --
       // reapply immediately (no request, no visible flicker) instead of
       // leaving this tick's fresh-from-DB "running" render stand until the
       // next poll gets around to it.
-      var cachedPhase = window._remoteTerminalCache[simId];
+      var cachedPhase = window._remoteTerminalCache[cacheKey];
       if (cachedPhase) {
         chipHost.innerHTML = window.SimTable.statusChip(cachedPhase);
+        if (window._remoteRefusalReason && window._remoteRefusalReason[cacheKey]) {
+          chipHost.title = window._remoteRefusalReason[cacheKey];  // the refusal's reason survives a re-render
+        }
         continue;
       }
 
       if (!/running/i.test(chipHost.textContent)) continue;
       if (checked >= 20) continue;  // defensive cap, not expected to bind in practice
       checked++;
-      (function (host, id) {
-        fetch('/api/remote-run-poll?simulation_id=' + encodeURIComponent(id))
+      (function (host, id, key, where) {
+        apiFetch('GET', '/api/remote-run-poll?simulation_id=' + encodeURIComponent(id) +
+                 (where.deployment ? '&deployment=' + encodeURIComponent(where.deployment) : '') +
+                 (where.study ? '&study=' + encodeURIComponent(where.study) : ''))
           .then(function (r) { return r.json(); })
           .then(function (body) {
             var phase = body && body.phase;
             if (phase === 'done') {
-              window._remoteTerminalCache[id] = 'completed';
+              window._remoteTerminalCache[key] = 'completed';
               host.innerHTML = window.SimTable.statusChip('completed');
             } else if (phase === 'failed') {
-              window._remoteTerminalCache[id] = 'failed';
+              window._remoteTerminalCache[key] = 'failed';
               host.innerHTML = window.SimTable.statusChip('failed');
+            } else if (body && body.terminal) {
+              // Refused: the run belongs to another backend. Never re-polled; the reason is the chip's tooltip.
+              window._remoteTerminalCache[key] = 'other backend';
+              window._remoteRefusalReason = window._remoteRefusalReason || {};
+              window._remoteRefusalReason[key] = body.error || '';
+              host.innerHTML = window.SimTable.statusChip('other backend');
+              host.title = body.error || '';
             }
             // running / queued / unreachable: leave the chip as-is, the next
             // 15s auto-refresh tick will check again.
           })
           .catch(function () { /* transient -- next tick retries */ });
-      })(chipHost, simId);
+      })(chipHost, simId, cacheKey, where);
     }
   }
 
@@ -15694,11 +21484,7 @@
     // Replace the confirm handler each time to bind the current run_id.
     confirm.onclick = function () {
       confirm.disabled = true;
-      fetch('/api/simulation-run', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ run_id: run_id }),
-      }).then(function (r) { return r.json().then(function (d) {
+      apiFetch('DELETE', '/api/simulation-run', { run_id: run_id }).then(function (r) { return r.json().then(function (d) {
         return { ok: r.ok, status: r.status, body: d };
       }); }).then(function (res) {
         confirm.disabled = false;
@@ -15897,16 +21683,16 @@
     _ceStopRunPoll();  // clear any prior interval
     var myToken = ++window._cePollToken;
     var el = document.getElementById('ce-test-results');
-    if (el) el.innerHTML = '<p class="empty-state">Loading run&hellip;</p>';
+    if (el) el.innerHTML = window.ProgressTrack ? window.ProgressTrack.loadingHtml('Loading run…') : '<p class="empty-state">Loading run&hellip;</p>';
 
     function tick() {
       Promise.all([
-        fetch(_api('/api/composite-run/' + encodeURIComponent(run_id) + '/status'))
+        apiFetch('GET', '/api/composite-run/' + encodeURIComponent(run_id) + '/status')
           .then(function(r) {
             if (r.status === 404) return { _gone: true };
             return r.json();
           }),
-        fetch(_api('/api/composite-run/' + encodeURIComponent(run_id)))
+        apiFetch('GET', '/api/composite-run/' + encodeURIComponent(run_id))
           .then(function(r) { return r.ok ? r.json() : { trajectory: [] }; })
           .catch(function() { return { trajectory: [] }; }),
       ]).then(function(parts) {
@@ -15950,7 +21736,7 @@
   // -------------------------------------------------------------------------
 
   function _openPRDialog() {
-    fetch('/api/state').then(function (r) { return r.json(); }).then(function (state) {
+    apiFetch('GET', '/api/state').then(function (r) { return r.json(); }).then(function (state) {
       var branch = (state && state.active_branch) || '';
       var base = (state && state.base) || 'main';
       var titleField = document.querySelector('#form-open-pr input[name=title]');
@@ -16041,7 +21827,7 @@
       // Fetch composite diff in parallel so the "Model changes" section can
       // include actual file paths + line counts. Best-effort; renders without
       // the section if the fetch fails or returns no model-code changes.
-      fetch('/api/work-composite-diff').then(function (r) { return r.ok ? r.json() : {changes: []}; })
+      apiFetch('GET', '/api/work-composite-diff').then(function (r) { return r.ok ? r.json() : {changes: []}; })
         .catch(function () { return {changes: []}; })
         .then(function (diff) {
           var modelChanges = (diff && diff.changes) || [];
@@ -16172,14 +21958,11 @@
           if (!html) return null;
           var filename = 'investigation-' + iset.name + '.html';
           setStatus('Committing report…');
-          return fetch('/api/work-attach-report', {
-            method: 'POST', headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({
+          return apiFetch('POST', '/api/work-attach-report', {
               filename: filename,
               html: html,
               commit_message: 'docs(report): refresh investigation report for PR',
-            }),
-          }).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); });
+            }).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); });
         });
     } else {
       attachPromise = Promise.resolve(null);
@@ -16194,10 +21977,7 @@
         }
       }
       setStatus('Creating PR…');
-      return fetch('/api/work-create-pr', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(prBody),
-      }).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); });
+      return apiFetch('POST', '/api/work-create-pr', prBody).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); });
     })
     .then(function (pair) {
       var ok = pair[0], j = pair[1];
@@ -16251,51 +22031,76 @@
     val.innerHTML = html + (hint ? '<div class="gh-value-hint">' + hint + '</div>' : '');
   }
 
-  function _renderGitStatusRows(s) {
-    if (!document.getElementById('viv-gh-row-repo')) return;  // page not present
-    if (s == null) {
-      _setRow('repo', '<span class="muted">not a git workspace</span>');
-      ['branch', 'push-state', 'ahead', 'dirty', 'pr'].forEach(function (id) { _setRow(id, ''); });
+  // Commit + Push — commit all changes on the workspace's branch and push it.
+  // Moved here from the Source card (this card owns git sync). Wired to
+  // #btn-commit-push in index.html.j2.
+  function _commitAndPush() {
+    if ((window.__DASH_CONFIG__ || {}).mode === 'snapshot') {
+      alert('Commit + Push needs the live workbench — a read-only snapshot has no git backend.');
       return;
     }
-    // Repository
-    _setRow('repo', s.upstream_repo
-      ? '<a href="' + s.repo_url + '" target="_blank" rel="noopener">' + _esc(s.upstream_repo) + '</a> ↗'
-      : '<span class="muted">no upstream remote configured</span>');
-    // Branch
-    _setRow('branch', s.branch
+    var msg = window.prompt('Commit message for push:', 'dashboard commit');
+    if (msg == null) return;
+    var btn = document.getElementById('btn-commit-push');
+    if (btn) { btn.disabled = true; btn.textContent = 'Pushing…'; }
+    function _reset() { if (btn) { btn.disabled = false; btn.textContent = 'Commit & Push'; } }
+    apiFetch('POST', '/api/branch/push', { message: msg }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        _reset();
+        if (res.ok) {
+          var m = 'Pushed ' + (res.d.branch || '') + ' @ ' + (res.d.commit || '').slice(0, 7);
+          if (typeof _showToast === 'function') _showToast(m); else alert(m);
+          _refreshGitStatus();
+        } else {
+          alert('Push failed: ' + (res.d.error || 'error'));
+        }
+      })
+      .catch(function () { _reset(); alert('Push failed: network error'); });
+  }
+  window._commitAndPush = _commitAndPush;
+
+  function _renderGitStatusRows(s) {
+    if (!document.getElementById('viv-gh-row-branch')) return;  // page not present
+    if (s == null) {
+      ['branch', 'dirty', 'pr'].forEach(function (id) { _setRow(id, ''); });
+      _setRow('branch', '<span class="muted">not a git workspace</span>');
+      return;
+    }
+    // Branch → base: the branch name, then how far ahead of its base it is (the
+    // PR-relevant comparison). Repo is NOT shown here — it's chosen in the Source
+    // card above; duplicating it was the confusing overlap this layout removes.
+    var branchName = s.branch
       ? (s.branch_url
-          ? '<a href="' + s.branch_url + '" target="_blank" rel="noopener"><code>' + _esc(s.branch) + '</code></a> ↗'
+          ? '<a href="' + s.branch_url + '" target="_blank" rel="noopener"><code>' + _esc(s.branch) + '</code></a>'
           : '<code>' + _esc(s.branch) + '</code>')
-      : '<span class="muted">no branch</span>');
-    // Push state
-    var stateMap = {
+      : '<span class="muted">no branch</span>';
+    var vsBase = '';
+    if (s.base) {
+      if (s.ahead_of_base > 0) {
+        var n = s.ahead_of_base + ' commit' + (s.ahead_of_base === 1 ? '' : 's')
+          + ' ahead of <code>' + _esc(s.base) + '</code>';
+        vsBase = ' → ' + (s.compare_url
+          ? '<a href="' + s.compare_url + '" target="_blank" rel="noopener">' + n + ' ↗</a>'
+          : n);
+      } else {
+        vsBase = ' → <span class="muted">up to date with <code>' + _esc(s.base) + '</code></span>';
+      }
+    }
+    _setRow('branch', branchName + vsBase);
+    // Changes: how the branch sits vs its REMOTE (push state) + the working tree.
+    var pushMap = {
       pushed:   '<span class="git-badge git-badge-ok">✓ pushed</span>',
-      ahead:    '<span class="git-badge git-badge-ahead">↑ ' + s.ahead + ' ahead of remote</span>',
+      ahead:    '<span class="git-badge git-badge-ahead">↑ ' + s.ahead + ' to push</span>',
       behind:   '<span class="git-badge git-badge-behind">↓ ' + s.behind + ' behind remote</span>',
       diverged: '<span class="git-badge git-badge-warn">! diverged from remote</span>',
     };
-    _setRow('push-state', stateMap[s.push_state] || '<span class="git-badge git-badge-warn">⊘ no origin</span>');
-    // Ahead of base
-    if (s.ahead_of_base > 0) {
-      var aheadHtml = s.compare_url
-        ? '<a href="' + s.compare_url + '" target="_blank" rel="noopener">' + s.ahead_of_base + ' commits ahead of <code>' + _esc(s.base) + '</code></a> ↗'
-        : s.ahead_of_base + ' commits ahead of <code>' + _esc(s.base) + '</code>';
-      _setRow('ahead', aheadHtml);
-    } else {
-      _setRow('ahead', s.base
-        ? '<span class="muted">up to date with <code>' + _esc(s.base) + '</code></span>'
-        : '');
-    }
-    // Working tree
-    if (s.dirty_count > 0) {
-      _setRow('dirty',
-        '<a href="#" onclick="event.preventDefault();_toggleDirtyPanel();return false">'
-        + s.dirty_count + ' uncommitted file' + (s.dirty_count === 1 ? '' : 's') + '</a>',
-        'Click to view + stage');
-    } else {
-      _setRow('dirty', '<span class="muted">clean</span>');
-    }
+    var pushBadge = pushMap[s.push_state] || '<span class="git-badge git-badge-warn">⊘ no remote</span>';
+    var treePart = (s.dirty_count > 0)
+      ? '<a href="#" onclick="event.preventDefault();_toggleDirtyPanel();return false">'
+        + s.dirty_count + ' uncommitted file' + (s.dirty_count === 1 ? '' : 's') + '</a>'
+      : '<span class="muted">clean</span>';
+    _setRow('dirty', pushBadge + ' &nbsp;·&nbsp; ' + treePart,
+      s.dirty_count > 0 ? 'Click the count to view + stage' : '');
     // Pull request
     if (s.pr_url) {
       var prState = (s.pr_state || 'open').toLowerCase();
@@ -16308,7 +22113,11 @@
   }
 
   function _refreshGitStatus() {
-    fetch('/api/git-status').then(function (r) { return r.json(); }).then(function (s) {
+    // Guard the body parse: /api/git-status is a LIVE-server endpoint not baked into
+    // the static snapshot (404s with an HTML page there). Without the r.ok check a
+    // `.json()` on that HTML throws an UNCAUGHT SyntaxError rejection (no .catch) —
+    // the cascade that leaves panels half-wired in published bundles. Degrade to null.
+    apiFetch('GET', '/api/git-status').then(function (r) { return r && r.ok ? r.json() : null; }).then(function (s) {
       // Legacy single-string box (still populated for any consumer that
       // reads it). The GitHub-tab settings page renders the same data into
       // individual rows via _renderGitStatusRows below.
@@ -16317,7 +22126,7 @@
       // so it doesn't duplicate that section.
       var box = document.getElementById('viv-git-status');
       if (box) { box.hidden = true; }
-      if (!s.branch) {
+      if (!s || !s.branch) {
         _renderGitStatusRows(null);
         return;
       }
@@ -16365,6 +22174,10 @@
       // Goal 5: hide "Open PR" button when a PR already exists
       var openPrBtn = document.getElementById('btn-open-pr');
       if (openPrBtn) openPrBtn.hidden = !!s.pr_url;
+      // Hide the whole descriptive row (not just the button) so no orphaned
+      // "Open a pull request" label lingers once a PR exists.
+      var prRow = document.getElementById('viv-act-pr');
+      if (prRow) prRow.hidden = !!s.pr_url;
 
       // Action buttons (Link branch / Push / End workstream). When the
       // dedicated #viv-git-actions container exists (GitHub tab layout) we
@@ -16372,6 +22185,12 @@
       // the existing Open-PR button. Otherwise fall back to inline append
       // for layouts that still embed everything inside #viv-git-status.
       var actions = [];
+      // Start workstream — the primary CTA when no investigation branch is
+      // active yet (blocker C / #1618: _startWork existed but nothing called it,
+      // so a new user could not begin an investigation branch from the GUI).
+      if (!s.has_active_workstream) {
+        actions.push('<button class="ws-btn ws-primary" onclick="_startWork()" title="Create an investigation branch off ' + _esc(s.base) + ' to group your authoring work">Start workstream</button>');
+      }
       if (!s.upstream_repo) {
         actions.push(s.gh_available
           ? '<button class="ws-btn ws-primary" onclick="_linkBranch()">Link branch to upstream</button>'
@@ -16383,9 +22202,25 @@
         actions.push('<button class="ws-btn ws-end" onclick="_endWork()" title="Switch back to ' + _esc(s.base) + ' (workstream branch is preserved)">End</button>');
       }
       var actionsHost = document.getElementById('viv-git-actions');
-      if (actionsHost) {
-        // Replace any previously-injected actions (preserve the static
-        // Open-PR button that lives in the markup with id="btn-open-pr").
+      if (actionsHost && actionsHost.classList.contains('viv-act-list')) {
+        // Descriptive-row layout (GitHub tab): inject the workstream buttons as
+        // one self-describing row, so they read like the Commit/PR/Publish rows.
+        actionsHost.querySelectorAll('[data-injected-action]').forEach(function (n) { n.remove(); });
+        if (actions.length) {
+          var wsName = s.has_active_workstream ? 'Workstream' : 'Start a workstream';
+          var wsDesc = s.has_active_workstream
+            ? 'You’re on a workstream branch off ' + _esc(s.base) + ' — end it to switch back.'
+            : 'Create a branch off ' + _esc(s.base) + ' to group your authoring work before you push.';
+          var row = document.createElement('div');
+          row.className = 'viv-act';
+          row.dataset.injectedAction = '1';
+          row.innerHTML = '<div class="viv-act-text"><div class="viv-act-name">' + wsName
+            + '</div><div class="viv-act-desc">' + wsDesc + '</div></div>'
+            + '<span class="viv-act-go">' + actions.join(' ') + '</span>';
+          actionsHost.appendChild(row);
+        }
+      } else if (actionsHost) {
+        // Legacy flat container: preserve the static buttons, swap injected ones.
         actionsHost.querySelectorAll('[data-injected-action]').forEach(function (n) { n.remove(); });
         if (actions.length) {
           var tmp = document.createElement('span');
@@ -16419,7 +22254,7 @@
       var a = document.getElementById('viv-gh-org-retry');
       if (a) a.onclick = function (e) { e.preventDefault(); _loadGithubOrgs(); };
     }
-    fetch('/api/auth/github/orgs').then(function (r) {
+    apiFetch('GET', '/api/auth/github/orgs').then(function (r) {
       if (r.status === 401) {
         sel.innerHTML = '<option value="">Sign in to load orgs…</option>';
         if (hint) hint.textContent = 'Sign in above to pick a default org.';
@@ -16512,10 +22347,10 @@
     });
     var gaps = sev.error + sev.warning;
     var head, bg, bd, col;
-    if (!findings.length) { head = '✓ Ready'; bg = '#f0fdf4'; bd = '#16a34a'; col = '#166534'; }
-    else if (gaps) { head = '⚠ ' + gaps + ' gap' + (gaps === 1 ? '' : 's'); bg = '#fffbeb'; bd = '#f59e0b'; col = '#92400e'; }
-    else { head = 'ℹ ' + sev.info + ' note' + (sev.info === 1 ? '' : 's'); bg = '#eff6ff'; bd = '#3b82f6'; col = '#1e40af'; }
-    var lbl = '<span class="small" style="color:#64748b">code-computed by the report linter (deterministic)</span>';
+    if (!findings.length) { head = '✓ Ready'; bg = 'var(--ok-bg, #f0fdf4)'; bd = '#16a34a'; col = 'var(--ok-fg, #166534)'; }
+    else if (gaps) { head = '⚠ ' + gaps + ' gap' + (gaps === 1 ? '' : 's'); bg = 'var(--warn-bg, #fffbeb)'; bd = '#f59e0b'; col = 'var(--warn-fg, #92400e)'; }
+    else { head = 'ℹ ' + sev.info + ' note' + (sev.info === 1 ? '' : 's'); bg = 'var(--info-bg, #eff6ff)'; bd = '#3b82f6'; col = 'var(--info-fg, #1e40af)'; }
+    var lbl = '<span class="small" style="color:var(--text-muted, #64748b)">code-computed by the report linter (deterministic)</span>';
     // Ready → no dropdown needed.
     if (!findings.length) {
       return '<div class="readiness-banner" style="margin:12px 0;padding:12px 16px;background:' + bg
@@ -16533,14 +22368,14 @@
         return '<li style="margin-top:3px"><span style="color:' + dot + ';font-weight:700">●</span> ' + _h(f.message || '') + '</li>';
       }).join('');
       return '<div style="margin-top:9px"><code>' + _h(c) + '</code> '
-        + '<span class="small" style="color:#94a3b8">(' + byCheck[c].length + ')</span>'
+        + '<span class="small" style="color:var(--text-muted, #94a3b8)">(' + byCheck[c].length + ')</span>'
         + '<ul class="small" style="margin:3px 0 0 18px;padding:0">' + items + '</ul></div>';
     }).join('');
     return '<details class="readiness-banner" style="margin:12px 0;background:' + bg
       + ';border:1px solid ' + bd + ';border-left-width:5px;border-radius:6px;color:' + col + '">'
       + '<summary style="padding:12px 16px;cursor:pointer;list-style:none;outline:none">'
       + '<strong>Readiness: ' + head + '</strong> ' + lbl
-      + '<div class="small" style="color:#64748b;margin-top:5px">' + breakdown
+      + '<div class="small" style="color:var(--text-muted, #64748b);margin-top:5px">' + breakdown
       + ' &nbsp;·&nbsp; <span style="opacity:.7;font-style:italic">click to expand</span></div>'
       + '</summary>'
       + '<div style="padding:2px 16px 12px 16px">' + groups + '</div>'
@@ -16566,7 +22401,7 @@
     if (_populateReadinessPanels._cache) { _apply(_populateReadinessPanels._cache); return; }
     if (_populateReadinessPanels._pending) return;
     _populateReadinessPanels._pending = true;
-    fetch('/api/report-lint')
+    apiFetch('GET', '/api/report-lint')
       .then(function (r) { return r.ok ? r.json() : { findings: [] }; })
       .then(function (j) {
         var byStudy = {};

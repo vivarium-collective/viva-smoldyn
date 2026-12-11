@@ -1,1 +1,1 @@
-{"study": "smoldyn-dimerization", "schema_version": null, "charts": [], "db_exists": true, "data_store": "sqlite", "static_count": 0, "live_count": 0}
+{"study": "smoldyn-dimerization", "schema_version": null, "charts": [], "gate_results": [], "db_exists": true, "data_store": "sqlite", "static_count": 0, "live_count": 0, "gate_result_count": 0}

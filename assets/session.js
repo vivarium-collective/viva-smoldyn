@@ -107,7 +107,7 @@
 
   // Spawn bootstrap (session-per-tab slice 3). Opening a workspace in a new tab is
   // window.open('/?workspace=<catalog-name>') for a LOCAL workspace, or
-  // window.open('/?build=<simulator_id>') for an sms-api REMOTE build. When THIS
+  // window.open('/?build=<simulator_id>') for a REMOTE build. When THIS
   // tab loads with either param it must (a) take its OWN session — never the id a
   // sibling tab's sessionStorage was copied into when the browser cloned it — so
   // we force-mint fresh; (b) bind that session to the source (by name → switch, or
@@ -124,41 +124,111 @@
     var build = params.get("build");
     if (!ws && !build) return null;
 
-    clearId();          // discard any inherited (copied) id
-    ensureId();         // mint this tab's own fresh id — race-free, before the bind
-
-    var endpoint, payload, key;
-    if (ws) {
-      endpoint = "/api/source/switch"; payload = { name: ws }; key = "workspace";
-    } else {
-      endpoint = "/api/source/switch-build";
-      payload = { simulator_id: Number(build) }; key = "build";
+    // item 41: a path that does NOT end in a reload must explicitly dismiss the
+    // boot overlay + surface a real error — else the user is stranded on a spinner.
+    function bindFailed(message) {
+      try { document.documentElement.removeAttribute("data-ws-boot"); } catch (e) { /* no-op */ }
+      try {
+        if (window.vivSessionStatus && typeof window.vivSessionStatus.renderFailure === "function") {
+          window.vivSessionStatus.renderFailure({ error: message });
+        }
+      } catch (e) { /* renderFailure unavailable — overlay is still dismissed above */ }
     }
 
-    function stripParam() {
+    // --- `?workspace=<name>` : URL-addressable workspace -----------------------
+    // KEEP the param in the URL (the link is self-describing + reload-proof; the
+    // server honors it with precedence). Bind this tab's session to the workspace
+    // on EVERY load (idempotent — survives a server restart that dropped the
+    // registry). Reload only on the FIRST bind in this tab, so API fetches route
+    // to the now-bound session without a race; subsequent reloads just load (the
+    // server already paints the right workspace via the param), avoiding a loop.
+    if (ws) {
+      var BOUND_KEY = "viv-ws-bound";
+      var firstBind = true;
+      try { var _s0 = _store(); firstBind = !_s0 || _s0.getItem(BOUND_KEY) !== ws; } catch (e) { /* private mode */ }
+      if (firstBind) clearId();   // fresh tab (or new workspace): discard any inherited/old id
+      ensureId();                 // ensure this tab has its own id before the bind
+      return window.fetch("/api/source/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: ws }),
+      }).then(function (r) {
+        if (r && r.ok) {
+          try { var _s1 = _store(); if (_s1) _s1.setItem(BOUND_KEY, ws); } catch (e) { /* private mode */ }
+          if (firstBind && window.location && typeof window.location.reload === "function") {
+            window.location.reload();   // one-time: re-request so fetches use the bound session
+          } else {
+            // reload path: the server already painted this workspace via ?workspace=;
+            // the bind above just re-established routing. Dismiss the boot overlay.
+            try { document.documentElement.removeAttribute("data-ws-boot"); } catch (e) { /* no-op */ }
+          }
+        } else {
+          bindFailed("Failed to open workspace '" + ws + "' — /api/source/switch returned " + (r ? r.status : "no response"));
+        }
+        return r;
+      }).catch(function () {
+        bindFailed("Failed to open workspace '" + ws + "' — network error");
+      });
+    }
+
+    // --- `?build=<simulator_id>` : remote build (unchanged) --------------------
+    // A remote build materializes a transient workspace; strip the param so a
+    // reload is a plain load of the now-bound session (not a re-materialize).
+    clearId();
+    ensureId();
+    function stripBuildParam() {
       try {
-        params.delete(key);
+        params.delete("build");
         var qs = params.toString();
         var clean = (loc.pathname || "/") + (qs ? "?" + qs : "") + (loc.hash || "");
         window.history.replaceState(null, "", clean);
       } catch (e) { /* history unavailable — harmless */ }
     }
-
-    return window.fetch(endpoint, {
+    return window.fetch("/api/source/switch-build", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ simulator_id: Number(build) }),
     }).then(function (r) {
-      stripParam();
-      // Reload the (now clean) URL so GET / re-renders for the bound workspace.
+      stripBuildParam();
       if (r && r.ok && window.location && typeof window.location.reload === "function") {
         window.location.reload();
+        return r;
+      }
+      var noBackend = function () {
+        // No build backend on this workbench (step P3 F3): the builds routes are
+        // a provider's, so without one switch-build does not exist. Say so,
+        // rather than a bare status code. (Deliberately not read from the
+        // declared features: the route's own answer is the authority.)
+        bindFailed("Can't open build " + build + " — this workbench has no build backend.");
+      };
+      var generic = function () {
+        bindFailed("Failed to open build — /api/source/switch-build returned " + (r ? r.status : "no response"));
+      };
+      if (r && r.status === 405) {
+        noBackend();
+      } else if (r && r.status === 404) {
+        // A 404 is ambiguous: FastAPI's bare {"detail": "Not Found"} means the
+        // route is absent (no build backend), but with a provider on, the route
+        // itself answers 404 {"error": "build <id> not found"} for an unknown
+        // build (e.g. a stale ?build= link). Only the former is "no backend".
+        var readBody = (typeof r.json === "function")
+          ? Promise.resolve().then(function () { return r.json(); }).catch(function () { return null; })
+          : Promise.resolve(null);
+        return readBody.then(function (body) {
+          if (body && typeof body === "object" && body.error) {
+            bindFailed("Can't open build " + build + " — " + body.error);
+          } else {
+            noBackend();
+          }
+          return r;
+        });
+      } else if (!r || !r.ok) {
+        generic();
       }
       return r;
     }).catch(function () {
-      // Bind failed — leave the app on its default workspace. A later slice adds
-      // spawn-error UI; for now just clean the URL.
-      stripParam();
+      stripBuildParam();
+      bindFailed("Failed to open build — network error");
     });
   }
 

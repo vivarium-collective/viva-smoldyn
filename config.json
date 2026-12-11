@@ -1,7 +1,6 @@
 {
   "mode": "snapshot",
-  "smsApiBase": "",
   "repo": "https://github.com/vivarium-collective/viva-smoldyn.git",
-  "commit": "ae3ab27a0a049478442cab4eb602e39d196a6254",
-  "generated_from_ref": "smoldyn-studies"
+  "commit": "e030a001a4bee94622b245ba8bdac19696a9c693",
+  "generated_from_ref": "refresh/rerun-studies"
 }
