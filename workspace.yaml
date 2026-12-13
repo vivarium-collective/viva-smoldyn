@@ -1,5 +1,6 @@
 schema_version: 2
 name: smoldyn
+avatar: assets/avatar.svg  # rail icon in the workbench
 created: "2026-09-01"
 package_path: viva_smoldyn
 
