@@ -1,0 +1,58 @@
+# >>> viva-template-provenance >>>
+# This GitHub Actions workflow is GENERATED from viva-template. Do not edit
+# it by hand: your changes are lost the next time it is regenerated, and a
+# hand-edit is invisible to the drift guard.
+#
+# If viva-template's copy of this workflow changes, this file becomes STALE
+# and workspace CI flags it (scripts/check-workflow-freshness.py). Refresh by
+# re-scaffolding, or by copying the current source from
+#   vivarium-collective/viva-template/template/.github/workflows/<template>
+# template: publish-dashboard.yml
+# sha256: e1fa7f9cedffc4359bbbad54f4446691db8875264619ca7edcb851620554f277
+# <<< viva-template-provenance <<<
+
+name: Publish read-only workbench
+
+# Thin CALLER stub. The shared publish logic lives in viva-template's reusable
+# workflow (.github/workflows/publish-dashboard-reusable.yml); this file only
+# wires the triggers and calls it pinned to @v1. A change to the publish logic
+# lands upstream and reaches every workspace on the next `v1` tag move — WITHOUT
+# editing, re-stamping, or opening a sync PR in this repo.
+#
+# `secrets: inherit` is LOAD-BEARING: it passes VIVAWORKBENCH_DISPATCH_TOKEN
+# through to the reusable workflow's "Notify the hub" step so the vivaworkbench.org
+# directory refreshes instantly after a publish (absent -> the 3h cron still
+# refreshes, so this is degraded-not-broken). `permissions: contents: write` is
+# required so the reusable workflow can push to gh-pages.
+#
+# PUBLISH MODE is chosen by the repo variable VIVAWORKBENCH_PUBLIC (subpath /
+# custom-domain / hub) — resolved inside the reusable workflow at run time, so
+# there is nothing to edit per workspace.
+#
+# DEPLOY (post-merge to main), NOT a PR gate — a failure here never blocks a merge.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'workspace/**'
+      - 'scripts/publish_dashboard.sh'
+      - '.github/workflows/publish-dashboard.yml'
+      # Dependency / config changes alter the published bundle too (enabled
+      # plugins, the pinned workbench that bakes them, locked versions), so
+      # republish on these as well.
+      - 'workspace.yaml'
+      - 'pyproject.toml'
+      - 'uv.lock'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-dashboard
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # the reusable workflow pushes to the gh-pages branch
+
+jobs:
+  publish:
+    uses: vivarium-collective/viva-template/.github/workflows/publish-dashboard-reusable.yml@v1
+    secrets: inherit
