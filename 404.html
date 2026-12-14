@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Vivarium Workbench — viva-smoldyn</title>
+<script>
+(function () {
+  try {
+    var p = (location.pathname || "/").replace(/^\/+|\/+$/g, "");
+    var h = "https://vivaworkbench.org/viva-smoldyn" + (p ? "/" + p : "") + (location.search || "") + (location.hash || "");
+    location.replace(h);
+  } catch (e) { location.replace("https://vivaworkbench.org/?ws=viva-smoldyn"); }
+})();
+</script></head><body style="font:16px/1.5 -apple-system,sans-serif;margin:3rem;color:#5b6472">
+Opening in the Vivarium Workbench… <a href="https://vivaworkbench.org/viva-smoldyn">continue</a>.
+</body></html>

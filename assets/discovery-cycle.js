@@ -21,7 +21,36 @@
 
   var ctl = null, popoutWin = null, initDone = false, built = false;
   // panel state (persists while the panel is mounted)
-  var S = { slug: "", title: "", steps: [], byId: {}, open: {}, busy: false, current: "", summary: null, applyReport: null, delta: null, gatesOpen: true, decideFor: null, detailsOpen: false, genOpen: {}, statusOpen: false, bucketOpen: { you: true, engine: true } };
+  var S = { slug: "", title: "", steps: [], byId: {}, open: {}, busy: false, current: "", summary: null, applyReport: null, delta: null, gatesOpen: true, decideFor: null, detailsOpen: false, genOpen: {}, statusOpen: false, bucketOpen: { you: true, engine: true }, cyclic: lsGet("dcyc-cyclic", "1") !== "0" };
+  // Frontier-item kind -> discovery-cycle stage. AUTHORITATIVE source is the engine: each
+  // frontier item + next_action carries `stage` (discovery-engine #330, derived from its op via
+  // _STAGE_BY_OP), so frontierByStage reads `it.stage` first. This map is the fallback for
+  // payloads from an engine build that predates #330 — composed from the engine's op->stage
+  // (33 kinds), NOT hand-guessed. One spine: keep in sync with discovery-engine, not the dashboard.
+  var KIND_STAGE = {
+    // Hypothesize (the generation seam)
+    hypotheses_without_predictions: "Hypothesize", question_only: "Hypothesize",
+    // Model
+    anomaly: "Model", capability_gap: "Model", model_acquisition: "Model",
+    model_disagreement: "Model", revision_proposed: "Model",
+    // Experiment
+    arms_need_author: "Experiment", coverage_gap: "Experiment", discriminable_without_study: "Experiment",
+    narrative_gap: "Experiment", open_question: "Experiment", pending_gate: "Experiment",
+    proposed_study: "Experiment", readiness_missing_declarations: "Experiment", unaddressed_criterion: "Experiment",
+    // Evaluate
+    divergence: "Evaluate", graded_run_without_finding: "Evaluate", open_challenge: "Evaluate",
+    reproducibility_gap: "Evaluate", stale_validation: "Evaluate", validation_finding: "Evaluate",
+    verdict_overreach: "Evaluate",
+    // Synthesize
+    open_decision: "Synthesize", pending_feedback: "Synthesize", study_edge_proposed: "Synthesize",
+    viz_broken: "Synthesize", viz_duplicated: "Synthesize", viz_misplaced: "Synthesize",
+    viz_missing: "Synthesize", viz_proposed: "Synthesize", viz_stale: "Synthesize", viz_untied: "Synthesize"
+  };
+  function frontierByStage() {
+    var out = {}, fr = (S.summary && S.summary.frontier) || [];
+    fr.forEach(function (it) { var st = it.stage || KIND_STAGE[it.kind]; if (st) out[st] = (out[st] || 0) + 1; });
+    return out;
+  }
 
   function el(id) { return document.getElementById(id); }
   // The rail launcher's own icon markup, reused as the dock panel's icon so the
@@ -95,6 +124,23 @@
       ".st-running .dcyc-dot{background:#2563eb;animation:dcycpulse 1s infinite}",
       "@keyframes dcycpulse{0%,100%{opacity:1}50%{opacity:.3}}",
       ".dcyc-nt{flex:1;min-width:0}",
+      // cyclic (ring) view of the 6 stages — the clockwise cycle, replacing the linear strip.
+      ".dcyc-ring{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin:2px 0 7px}",
+      ".dcyc-rc{position:relative;border:1px solid var(--viv-border,#e1e3ea);border-radius:9px;padding:7px 22px 8px 8px;background:var(--viv-bg,#fff);cursor:pointer;min-width:0;overflow:hidden}",
+      ".dcyc-rc:hover{border-color:#2563eb}",
+      ".dcyc-rc.sel{border-color:#2563eb;box-shadow:0 0 0 1px #2563eb}",
+      ".dcyc-rc .rci{font-size:9px;color:var(--viv-fg-muted,#9aa3af);font-weight:700}",
+      ".dcyc-rc .rcn{font-size:12px;font-weight:650;color:var(--viv-fg,#223);line-height:1.12;margin-top:1px}",
+      ".dcyc-rc .rcd{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:#cbd1da}",
+      ".dcyc-rc.now .rcd{background:#2563eb;animation:dcycpulse 1s infinite}",
+      ".dcyc-rc.att .rcd{background:#dc2626}",
+      ".dcyc-rc.done .rcd{background:#16a34a}",
+      ".dcyc-rc .rcm{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:700;color:#2563eb;background:rgba(37,99,235,.1);border-radius:999px;padding:0 6px}",
+      ".dcyc-rc.idle{opacity:.68}",
+      ".dcyc-ring-head{display:flex;align-items:center;gap:6px;margin-bottom:4px}",
+      ".dcyc-ring-cap{font-size:11.5px;color:var(--viv-fg-muted,#778);flex:1}",
+      ".dcyc-viewtoggle{font:inherit;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid var(--viv-border,#ccd);background:var(--viv-bg,#fff);color:inherit;cursor:pointer}",
+      ".dcyc-viewtoggle:hover{border-color:#2563eb}",
       ".dcyc-nt .t{font-weight:600;font-size:12.5px}",
       ".dcyc-nt .fn{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--viv-fg-muted,#9aa3af)}",
       ".dcyc-nt .sum{font-size:11.5px;color:var(--viv-fg,#445);margin-top:2px}",
@@ -1184,13 +1230,22 @@
   // A compact progress track of the cycle's phases, derived from the step trace:
   // done (ran) green, needs-attention (errored/blocked) red, not-yet-run grey.
   // Click a phase to see what ran in it. The "high-level point" of the panel.
+  // The 6 public discovery-cycle stages, in cycle order. cycle_trace.py tags each
+  // step with its stage via `phase`; the operational steps become sub-items under
+  // the stage (one spine — see discovery-engine cycle-spec.json). Hypothesize has no
+  // projection step (it is the emit/fill/apply generation seam = the NEXT moves).
+  var STAGE_ORDER = ["Question", "Hypothesize", "Model", "Experiment", "Evaluate", "Synthesize"];
   function stripPhases() {
-    var order = [], seen = {};
+    var seen = {};
     S.steps.forEach(function (s) {
       var p = s.phase || s.label || s.id;
-      if (!seen[p]) { seen[p] = { name: p, steps: [] }; order.push(seen[p]); }
+      if (!seen[p]) { seen[p] = { name: p, steps: [] }; }
       seen[p].steps.push(s);
     });
+    // order by the canonical stage order; any phase not in the list keeps document order after.
+    var order = [];
+    STAGE_ORDER.forEach(function (name) { if (seen[name]) { order.push(seen[name]); delete seen[name]; } });
+    Object.keys(seen).forEach(function (name) { order.push(seen[name]); });
     return order;
   }
   function phaseClass(ph) {
@@ -1220,26 +1275,52 @@
     var analyzed = phases.some(function (ph) {
       return ph.steps.some(function (s) { return s.status !== "pending"; });
     });
-    var firstAtt = -1;
-    var segs = phases.map(function (ph, i) {
-      var c = phaseClass(ph);
-      if (c === "att" && firstAtt < 0) firstAtt = i;
-      var sel = (S.stageSel === ph.name) ? " sel" : "";
-      return '<div class="dcyc-stage ' + c + sel + '" data-stage="' + esc(ph.name) + '" title="' +
-        esc(ph.name) + '"><span class="dcyc-seg"></span><span class="dcyc-pt"></span></div>';
-    }).join("");
-    var cap;
-    if (!analyzed) {
-      cap = "Not analyzed yet — run <b>Analyze</b> to project the cycle.";
-    } else {
-      var m = S.summary || {};
-      cap = "Status: " + (m.closed ? "<b>Closed</b>" : "<b>Open</b>") +
+    var m = S.summary || {};
+    function capHtml(attName) {
+      if (!analyzed) return "Not analyzed yet — run <b>Analyze</b> to project the cycle.";
+      return "Status: " + (m.closed ? "<b>Closed</b>" : "<b>Open</b>") +
         (m.frontier_size != null ? '<span class="dcyc-strip-sep">·</span>' + m.frontier_size + " on the frontier" : "") +
-        (firstAtt >= 0 ? '<span class="dcyc-strip-sep">·</span><span style="color:#dc2626">attention at ' + esc(phases[firstAtt].name) + "</span>" : "");
+        (attName ? '<span class="dcyc-strip-sep">·</span><span style="color:#dc2626">attention at ' + esc(attName) + "</span>" : "");
     }
-    box.innerHTML = '<div class="dcyc-strip">' + segs + "</div>" +
-      '<div class="dcyc-strip-now">' + cap + "</div>" +
-      (S.stageSel ? stagePopHtml(S.stageSel, phases) : "");
+    var toggle = '<button class="dcyc-viewtoggle" id="dcyc-viewtoggle" title="Switch view">' + (S.cyclic ? "list" : "cycle") + "</button>";
+    // the stage drill-in ("what runs here") is reused in BOTH views; Hypothesize has no
+    // projection step, so note it runs as the generation seam (the NEXT moves below).
+    var popover = S.stageSel ? (stagePopHtml(S.stageSel, phases) ||
+      '<div class="dcyc-stage-pop"><div class="dcyc-stage-pop-h">' + esc(S.stageSel) +
+      ' — generation seam</div><div class="dcyc-node" style="padding:8px 10px;color:var(--viv-fg-muted,#778);font-size:12px">No projection step — this stage runs as emit → fill → apply (the NEXT moves below).</div></div>') : "";
+
+    if (S.cyclic) {
+      var byName = {}; phases.forEach(function (p) { byName[p.name] = p; });
+      var moves = frontierByStage();
+      // 3 top / 3 bottom, read clockwise: Q→H→M (top) ↓ Ex (bottom-right) ←Ev←Sy (bottom) ↑ Q
+      var VIS = ["Question", "Hypothesize", "Model", "Synthesize", "Evaluate", "Experiment"];
+      var attName = null;
+      var cards = VIS.map(function (name) {
+        var ph = byName[name];
+        var cls = ph ? phaseClass(ph) : (moves[name] ? "now" : "idle");
+        if (cls === "att") attName = name;
+        var mv = moves[name] || 0, sel = (S.stageSel === name) ? " sel" : "";
+        var idx = STAGE_ORDER.indexOf(name) + 1;
+        return '<div class="dcyc-rc ' + cls + sel + '" data-stage="' + esc(name) + '" title="' + esc(name) + '">' +
+          '<span class="rcd"></span><div class="rci">' + idx + '</div><div class="rcn">' + esc(name) + '</div>' +
+          (mv ? '<span class="rcm">' + mv + ' next</span>' : '') + '</div>';
+      }).join("");
+      box.innerHTML = '<div class="dcyc-ring-head"><span class="dcyc-ring-cap">' + capHtml(attName) + '</span>' + toggle + '</div>' +
+        '<div class="dcyc-ring">' + cards + '</div>' + popover;
+    } else {
+      var firstAtt = -1;
+      var segs = phases.map(function (ph, i) {
+        var c = phaseClass(ph);
+        if (c === "att" && firstAtt < 0) firstAtt = i;
+        var sel = (S.stageSel === ph.name) ? " sel" : "";
+        return '<div class="dcyc-stage ' + c + sel + '" data-stage="' + esc(ph.name) + '" title="' +
+          esc(ph.name) + '"><span class="dcyc-seg"></span><span class="dcyc-pt"></span></div>';
+      }).join("");
+      box.innerHTML = '<div class="dcyc-ring-head"><span class="dcyc-ring-cap">' + capHtml(firstAtt >= 0 ? phases[firstAtt].name : null) + '</span>' + toggle + '</div>' +
+        '<div class="dcyc-strip">' + segs + "</div>" + popover;
+    }
+    var tg = el("dcyc-viewtoggle");
+    if (tg) tg.addEventListener("click", function () { S.cyclic = !S.cyclic; lsSet("dcyc-cyclic", S.cyclic ? "1" : "0"); renderStrip(); });
     Array.prototype.forEach.call(box.querySelectorAll("[data-stage]"), function (b) {
       b.addEventListener("click", function () {
         var n = b.getAttribute("data-stage");

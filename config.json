@@ -1,6 +1,6 @@
 {
   "mode": "snapshot",
-  "repo": "https://github.com/vivarium-collective/viva-smoldyn.git",
-  "commit": "fef4f7107db059e889abfb18c25fb769d3388a99",
-  "generated_from_ref": "HEAD"
+  "repo": "https://github.com/vivarium-collective/viva-smoldyn",
+  "commit": "6e4bcb8d6eeccb326853828ed98f8456969899eb",
+  "generated_from_ref": "main"
 }
