@@ -8,6 +8,10 @@ simulations:
   steps: 10
 observables: []
 visualizations:
+- name: particle trajectory
+  chart: ../../figures/smoldyn-dimerization-spatial.gif
+  config:
+    caption: "3-D particle trajectory (x-y projection): fast red monomers A diffuse and bind pairwise into slower blue dimers B (A + A <-> B)."
 - name: species counts
   chart: ../../figures/smoldyn-dimerization-species-counts.png
   config:
