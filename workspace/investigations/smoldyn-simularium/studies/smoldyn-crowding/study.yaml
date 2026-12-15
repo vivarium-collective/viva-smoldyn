@@ -8,6 +8,10 @@ simulations:
   steps: 60
 observables: []
 visualizations:
+- name: particle trajectory
+  chart: ../../figures/smoldyn-crowding-spatial.gif
+  config:
+    caption: "3-D particle trajectory (x-y projection): three species diffusing in a crowded reflecting box. Counts stay fixed, so the spatial crowding and mixing are the real result."
 - name: species counts
   chart: ../../figures/smoldyn-crowding-species-counts.png
   config:

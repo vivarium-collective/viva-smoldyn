@@ -8,6 +8,10 @@ simulations:
   steps: 80
 observables: []
 visualizations:
+- name: particle trajectory
+  chart: ../../figures/smoldyn-enzyme-kinetics-spatial.gif
+  config:
+    caption: "3-D particle trajectory (x-y projection): substrate S, enzyme E, the transient ES complex, and product P as the reaction proceeds."
 - name: species counts
   chart: ../../figures/smoldyn-enzyme-kinetics-species-counts.png
   config:
