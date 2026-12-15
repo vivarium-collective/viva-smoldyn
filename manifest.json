@@ -1,1 +1,1 @@
-{"repo": "https://github.com/vivarium-collective/viva-smoldyn", "commit": "6e4bcb8d6eeccb326853828ed98f8456969899eb", "branch": "main", "workspace": "smoldyn", "lockfile": "uv.lock@05a0e3824351", "results": {"runs": []}, "simulator_id": null}
+{"repo": "https://github.com/vivarium-collective/viva-smoldyn", "commit": "c5759bc0204f4dc7eb0c7052f95e53f666db0c6c", "branch": "main", "workspace": "smoldyn", "lockfile": "uv.lock@05a0e3824351", "results": {"runs": []}, "simulator_id": null}
