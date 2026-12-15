@@ -7,7 +7,11 @@ simulations:
   overrides: {}
   steps: 10
 observables: []
-visualizations: []
+visualizations:
+- name: species counts
+  chart: ../../figures/smoldyn-dimerization-species-counts.png
+  config:
+    caption: "Species counts over time, reconstructed from the Simularium trajectory: fast monomer A binds pairwise into slower dimer B (A + A <-> B). Modest net dimer at these rates; A + 2B is conserved."
 analyses:
 - name: simularium
   params:

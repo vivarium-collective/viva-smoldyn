@@ -7,7 +7,11 @@ simulations:
   overrides: {}
   steps: 80
 observables: []
-visualizations: []
+visualizations:
+- name: species counts
+  chart: ../../figures/smoldyn-enzyme-kinetics-species-counts.png
+  config:
+    caption: "Michaelis-Menten kinetics over time: substrate S is consumed into product P while enzyme E is conserved and the ES complex stays transient."
 analyses:
 - name: simularium
   params:

@@ -7,7 +7,11 @@ simulations:
   overrides: {}
   steps: 60
 observables: []
-visualizations: []
+visualizations:
+- name: species counts
+  chart: ../../figures/smoldyn-crowding-species-counts.png
+  config:
+    caption: "Species counts over time: three species diffusing in a crowded reflecting box. No reaction, so each count is conserved (the study probes crowded diffusion, not kinetics)."
 analyses:
 - name: simularium
   params:
