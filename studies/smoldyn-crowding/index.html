@@ -15,6 +15,8 @@
 <script>window.addEventListener('storage',function(e){if(e.key==='viv.theme'&&(e.newValue==='dark'||e.newValue==='light'))document.documentElement.setAttribute('data-theme',e.newValue);});</script>
 </head>
 <body>
+
+<script>try{ if(window.frameElement && window.frameElement.id==='viv-study-frame'){ document.documentElement.classList.add('dock-embedded'); } }catch(_e){}</script>
 <main class="study-page">
 
 
@@ -27,6 +29,9 @@
             aria-label="Back to all studies"
             style="display:none; margin-right:auto; align-items:center; gap:4px">&larr; Back</button>
     <span id="study-axis-markers" data-slug="smoldyn-crowding" style="display:inline-flex; gap:8px; align-items:center; flex-wrap:wrap"></span>
+    
+    <button type="button" id="study-ie-btn" class="btn-mini viva-ie-btn" data-ie-btn=""
+            title="Turn on edit mode, then click any field to change it">✎ Edit</button>
     
     <span class="study-dl study-export-wrap" style="position:relative; display:inline-flex; align-self:center">
       <button type="button" id="study-export-btn" class="btn-mini" aria-haspopup="true" aria-expanded="false" title="Shortcuts — open in the browser or download (report, notebook, figures)">Shortcuts ▾</button>
@@ -43,6 +48,9 @@
       </div>
     </span>
     
+    <button type="button" id="study-run-header" class="btn-mini" title="Run this study's current baseline spec"
+            onclick="var _b=document.getElementById('study-run-current-spec'); if(_b){ _b.click(); }">&#9654; Run</button>
+    
     <span id="study-nav" class="study-nav" data-investigation="smoldyn-simularium" style="display:none">
       <button type="button" id="study-prev" class="btn-mini study-nav-btn" title="Previous study" aria-label="Previous study">←</button>
       <span class="study-jump-wrap" style="position:relative;display:inline-flex">
@@ -57,18 +65,6 @@
   </h1>
   
 </header>
-<script>
-// Collapsible research question: toggle the one-line clamp on the Q headline.
-// stopPropagation so clicking the Q glyph never opens the inline-edit on the <p>.
-window._toggleStudyQuestion = function (ev) {
-  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
-  var p = document.getElementById('study-question-headline');
-  if (!p) return;
-  var collapsed = p.classList.toggle('q-collapsed');
-  var btn = p.querySelector('.q-toggle');
-  if (btn) btn.setAttribute('aria-expanded', String(!collapsed));
-};
-</script>
 
 
 
@@ -103,6 +99,10 @@ window._toggleStudyQuestion = function (ev) {
     <svg class="pillar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M6 8.2v7.6"/><path d="M6 12h6a4 4 0 0 0 4-4V11"/></svg>
     <span class="pillar-label">Decide</span>
   </button>
+  <button class="study-pillar" data-kind="history" onclick="_setStudyTab('history')">
+    <svg class="pillar-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>
+    <span class="pillar-label">History</span>
+  </button>
 </nav>
 </div>
 
@@ -111,16 +111,55 @@ window._toggleStudyQuestion = function (ev) {
 
 <script>
 // Collapse the sticky header to a single-line (cut-off) title when scrolled — the
-// badges + question hide and the tabs stay pinned at top. Classic position:sticky
-// "stuck" detector: top:-1px makes the header clip 1px once pinned, so its
-// IntersectionObserver ratio drops below 1 exactly when it becomes stuck. Works
-// regardless of which ancestor is the scroll container.
+// badges + question hide and the tabs stay pinned at top.
+//
+// Drive this off SCROLL POSITION, not the header's own on-screen intersection. The
+// earlier IntersectionObserver watched the header itself (top:-1px, threshold 1):
+// when the panel is squeezed so the EXPANDED header is taller than the iframe
+// viewport, the header reads "stuck" (ratio < 1) even at the very top, so we
+// collapse it → it now fits → ratio returns to 1 → we expand → it overflows again
+// → ~60fps flicker (sustained while idle, any dock side, when the Study panel is
+// dragged to land at that height). Scroll position doesn't depend on the header's
+// height, so collapsing can't flip the signal. Hysteresis: engage only with real
+// scroll surplus past the header's own shrink, release only genuinely back at the
+// top — the gap exceeds `savings` (how much shorter the header gets), so the
+// collapse's own reflow can never bounce the scroll back across the release line.
 (function () {
   var head = document.getElementById('study-head');
-  if (!head || !('IntersectionObserver' in window)) return;
-  new IntersectionObserver(function (es) {
-    head.classList.toggle('scrolled', es[0].intersectionRatio < 1);
-  }, { threshold: [1] }).observe(head);
+  if (!head) return;
+  function scroller() {
+    for (var n = head.parentElement; n; n = n.parentElement) {
+      var oy = getComputedStyle(n).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+    }
+    return document.scrollingElement || document.documentElement;
+  }
+  var sc = scroller();
+  var savings = -1;
+  function collapseSavings() {
+    if (savings < 0) {
+      var h0 = head.offsetHeight;
+      head.classList.add('scrolled'); var h1 = head.offsetHeight; head.classList.remove('scrolled');
+      savings = Math.max(0, h0 - h1);   // net-zero toggle, read before paint
+    }
+    return savings;
+  }
+  var raf = 0;
+  function update() {
+    raf = 0;
+    var top = sc.scrollTop || 0;
+    if (head.classList.contains('scrolled')) {
+      if (top <= 2) head.classList.remove('scrolled');                 // genuinely back at the top
+    } else {
+      var pad = collapseSavings() + 8;
+      if (top > pad && (sc.scrollHeight - sc.clientHeight) > pad) head.classList.add('scrolled');
+    }
+  }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(update); }
+  var evtTarget = (sc === (document.scrollingElement || document.documentElement)) ? window : sc;
+  evtTarget.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
 })();
 </script>
 <style>
@@ -149,6 +188,38 @@ h1.study-title .study-name>.ie-pencil{right:4px;top:6px}
 /* Compact + cleaner header: one-line title, right-aligned action bar, pinned tabs. */
 .study-head-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px}
 .study-header{padding-bottom:2px}
+/* Study DOCK window: the action row is the window's MENU BAR — a flush, full-width,
+   left-aligned toolbar directly under the dock tab strip (its own chrome: surface
+   tint + bottom divider), clearly separated from the title below. In a multi-tab
+   dock it shows under the tabs for the FRONT (active) Study tab. */
+.dock-embedded main.study-page{padding-top:0!important}
+.dock-embedded body{margin:0}
+.dock-embedded .study-sticky-head{box-shadow:none}
+.dock-embedded .study-head-bar{
+  justify-content:flex-start; gap:8px; margin:0 0 10px 0; padding:7px 12px;
+  background:var(--vw-surface-2,#f8fafc); border-bottom:1px solid var(--vw-border,#e5e7eb);
+}
+.dock-embedded .study-head-bar #study-back-embed{margin-right:8px!important}
+/* Single-panel dock: the study's actions are promoted UP into the dock title bar,
+   so the in-page bar drops its duplicate buttons and keeps only the status pills
+   (no chrome, right-aligned under the title bar). Tab-group docks keep the menu-bar
+   row above (the shared tab strip has no room for per-panel buttons). */
+.dock-embedded.dock-titlebar-up .study-head-bar{
+  justify-content:flex-end; gap:10px; margin:0 0 6px 0; padding:0;
+  background:transparent; border-bottom:0;
+}
+.dock-embedded.dock-titlebar-up #study-back-embed,
+.dock-embedded.dock-titlebar-up #study-ie-btn,
+.dock-embedded.dock-titlebar-up #study-export-btn,
+.dock-embedded.dock-titlebar-up #study-run-header{ display:none!important; }
+/* Promoted (titlebar-up): the real Shortcuts ▾ button lives in the host menu bar and
+   proxy-clicks the hidden #study-export-btn here, whose menu is anchored to the now-
+   collapsed .study-export-wrap — so it opened detached, floating in the content ~50px
+   below the button. Pin it to the top-right of the embed instead (just under the menu
+   bar, right where the promoted button sits), so it reads as that button's dropdown. */
+.dock-embedded.dock-titlebar-up #study-export-menu{
+  position:fixed!important; top:8px!important; right:10px!important; margin-top:0!important;
+}
 /* Title shows IN FULL at rest (wraps), a bit tighter than the old huge block. */
 h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
 .study-question-headline{margin:3px 0 0 0;padding-right:40px}
@@ -615,12 +686,16 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
       .study-overview .ov-src .ov-src-t{color:#334155}
     </style>
 
+    
+    
+
     <div class="ctr-block">
       <h2 class="overview-label ctr-h">Claim</h2>
       <p class="ctr-text" data-edit-kind="study" data-edit-field="claim" data-edit-value="" data-edit-multiline data-edit-label="Claim"></p>
       
     </div>
 
+    
     
 
     <div class="ctr-block">
@@ -895,7 +970,10 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
   <div class="sim-subpanel active" data-subpanel="runs" id="sim-subpanel-runs">
 
 
-<div id="sim-run-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px 0">
+
+
+
+<div id="sim-run-actions" data-composite="viva_smoldyn.composites.three-species-crowding" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px 0">
   <button type="button" id="study-run-current-spec" class="action-btn" title="Run this study's CURRENT baseline spec (POST /api/study-run-baseline) as a brand-new run">▶ Run current spec</button>
   
   
@@ -1440,9 +1518,22 @@ h1.study-title{font-size:1.35em;line-height:1.26;font-weight:700}
 
 </section>
 
+<section class="study-tab-panel" data-kind="history" id="panel-history" hidden>
+  
+  <div class="study-history-wrap" style="display:flex;gap:16px;align-items:flex-start;">
+    <div id="study-history-timeline" class="study-history-timeline"
+         style="flex:0 0 300px;max-height:70vh;overflow:auto;border-right:1px solid var(--border,#e2e2e2);padding-right:12px;">
+      <div class="study-history-loading muted">Loading history…</div>
+    </div>
+    <div id="study-history-detail" class="study-history-detail" style="flex:1 1 auto;min-width:0;">
+      <div class="muted">Select a commit or run on the left to see details.</div>
+    </div>
+  </div>
+</section>
+
 </main>
-<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-smoldyn", inputsDownloadBase: "https://github.com/vivarium-collective/viva-smoldyn/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-smoldyn", "repo_url": "https://github.com/vivarium-collective/viva-smoldyn", "commit": "cfa0731fce24dccb578ec42925c8de18b54ebf6e", "commit_url": "https://github.com/vivarium-collective/viva-smoldyn/commit/cfa0731fce24dccb578ec42925c8de18b54ebf6e", "branch": "main", "lockfile": "uv.lock@05a0e3824351", "generated_at": "2026-12-15 02:17 UTC"} };</script>
-<script>(function(){var SHELL="https://vivaworkbench.org/app/assets/",BAKED="/assets/";var F=["data-source.js", "backend-features.js", "rerun-link.js", "toast.js", "configure-run.js", "perfetto-open.js", "sim-table.js", "loom-embed.js", "composite-card.js", "checklist-select.js", "progress-track.js", "comparison-view.js", "sms-launch.js", "study-detail.js", "study-feedback.js", "inline-edit.js", "capability-dock.js"],base=SHELL;try{var x=new XMLHttpRequest();x.open('HEAD',SHELL+F[0],false);x.send();if(!(x.status>=200&&x.status<400))base=BAKED;}catch(e){base=BAKED;}(function nx(i){if(i>=F.length)return;var s=document.createElement('script');s.src=base+F[i];s.onload=function(){nx(i+1);};s.onerror=function(){if(base!==BAKED){var b=document.createElement('script');b.src=BAKED+F[i];b.onload=function(){nx(i+1);};b.onerror=function(){nx(i+1);};document.head.appendChild(b);}else{nx(i+1);}};document.head.appendChild(s);})(0);})();</script>
+<script>window.__DASH_CONFIG__ = { mode: "snapshot", interactiveUrl: "https://github.com/vivarium-collective/viva-smoldyn", inputsDownloadBase: "https://github.com/vivarium-collective/viva-smoldyn/raw/main/workspace", provenance: {"repo_slug": "vivarium-collective/viva-smoldyn", "repo_url": "https://github.com/vivarium-collective/viva-smoldyn", "commit": "9046e507b405ded3b4b50f31128627a356671f48", "commit_url": "https://github.com/vivarium-collective/viva-smoldyn/commit/9046e507b405ded3b4b50f31128627a356671f48", "branch": "main", "lockfile": "uv.lock@05a0e3824351", "generated_at": "2026-12-23 22:17 UTC"} };</script>
+<script>(function(){var SHELL="https://vivaworkbench.org/app/assets/",BAKED="/assets/";var F=["data-source.js", "backend-features.js", "rerun-link.js", "toast.js", "configure-run.js", "perfetto-open.js", "sim-table.js", "cloud-run-progress.js", "loom-embed.js", "composite-card.js", "confirm-modal.js", "checklist-select.js", "progress-track.js", "comparison-view.js", "sms-launch.js", "study-detail.js", "study-feedback.js", "inline-edit.js", "capability-dock.js"],base=SHELL;try{var x=new XMLHttpRequest();x.open('HEAD',SHELL+F[0],false);x.send();if(!(x.status>=200&&x.status<400))base=BAKED;}catch(e){base=BAKED;}(function nx(i){if(i>=F.length)return;var s=document.createElement('script');s.src=base+F[i];s.onload=function(){nx(i+1);};s.onerror=function(){if(base!==BAKED){var b=document.createElement('script');b.src=BAKED+F[i];b.onload=function(){nx(i+1);};b.onerror=function(){nx(i+1);};document.head.appendChild(b);}else{nx(i+1);}};document.head.appendChild(s);})(0);})();</script>
 <script>
 window._studyName = "smoldyn-crowding";
 window.__STUDY_INVESTIGATION__ = "smoldyn-simularium";  // owning investigation (feedback save routing)
@@ -1565,6 +1656,7 @@ window._seedFollowupProposal = _seedFollowupProposal;
      which this iframe does NOT load). composite-card.js's _pcardToggleSec needs
      it to MOUNT a composite's loom — without it, opening a composite from a
      Model card stays stuck on "Resolving composite…". -->
+<script src="/assets/compose-build.js" onerror="/* commit and build unavailable */"></script>
 <!-- The backend launch plugin's script (remote-pinned dispatch + the
      "Dispatch composite" panel), quarantined out of study-detail.js. Loaded
      BEFORE it: study-detail.js calls window.SmsLaunch.mount() while it loads,
@@ -1605,6 +1697,8 @@ window._seedFollowupProposal = _seedFollowupProposal;
     if (reproduceBtn) reproduceBtn.style.display = "none";
     var runCurrentBtn = document.getElementById("study-run-current-spec");
     if (runCurrentBtn) runCurrentBtn.style.display = "none";
+    var runHeaderBtn = document.getElementById("study-run-header");
+    if (runHeaderBtn) runHeaderBtn.style.display = "none";
     // What a reader may re-run goes to compose-api's own run page (static/rerun-link.js).
     if (window.RerunLink) window.RerunLink.mount(document.getElementById("study-published-rerun"), window._studyName);
   }

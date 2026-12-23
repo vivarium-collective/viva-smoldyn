@@ -18,6 +18,12 @@
 //   ▶ Run remotely      → disabled and greyed out, its reason as its tooltip, until compose-api's version of HEAD is
 //                         ready; then it asks the card's loom to run (postMessage `explore:run`, as its ▶ Run does),
 //                         and the run names that version, pinned at launch.
+// A workspace of a registry entry compose-api builds from source (the readiness check's `build.route` is "source") needs no
+// image workflow: Commit and build commits, asks compose-api whether it would build that commit, and only then pushes it
+// and asks for a version of it (it locks, builds and checks the packages, a builder's on GitHub's runners: the stages
+// and their labels are the server's). The caller must be signed in to compose-api, the confirmation warns of Git LFS
+// files (the build has no LFS), compose-api's refusals are shown in its words, and one its check already gave for HEAD
+// greys the button out before anything is committed.
 // Hidden in read-only mode. No blocking dialogs: _promptModal (confirm-modal.js), _showToast.
 (function (root) {
   'use strict';
@@ -38,6 +44,14 @@
     });
   }
   function _short(sha) { return String(sha || '').slice(0, 7); }
+  function _isSource(pf) { return !!(pf && pf.build && pf.build.route === 'source'); }
+  // Whether "Commit" alone (no build) is the right control: the source route, uncommitted changes, none of them a file a
+  // build installs (the readiness check's `build.needs_build`, lib/compose_build.py availability), and a version that
+  // already runs HEAD's code, or HEAD's code being the registry's pin (`build.at_pin`: runs go to the entry's own code). The server decides again at the click (409 build-needed).
+  function _commitOnly(pf, dirty) {
+    return _isSource(pf) && !!dirty && pf.build.needs_build === false
+      && (pf.environment_version != null || pf.build.at_pin === true);
+  }
 
   // ---- pure (node-testable) ------------------------------------------------------------------------------------
 
@@ -52,17 +66,27 @@
   function view(pf, st, opts) {
     var v = _view(pf, st, opts || {});
     if (v.kind === 'hidden') return v;
-    var env = pf.environment;
+    var env = pf.environment || (st && st.environment) || null;
     var off = function (why) { return { enabled: false, title: why }; };
-    if (v.kind === 'ready') {
+    if (v.kind === 'ready' && v.pinned) {
+      v.start = off('Nothing to commit or build: this checkout\'s code is the registry\'s pin');
+      v.run = off('Runs from the card (▶ Run) go to the registry\'s pinned code; there is no version of yours to name');
+    } else if (v.kind === 'ready') {
       v.run = { enabled: true, version: v.version, title: v.title };
       v.start = off('This commit is built: ' + env + '@' + v.version + ' runs it. Change the model to build again.');
     } else if (v.kind === 'build') {
-      v.start = { enabled: true, title: v.title };
-      v.run = off(v.dirty ? 'Uncommitted changes are in no build yet: Commit and build them first'
+      // Only studies and investigations changed, and a version already runs the code: a plain Commit (no build) serves.
+      v.commitOnly = _commitOnly(pf, v.dirty);
+      v.start = { enabled: true, title: v.commitOnly ? 'Commit and push these studies and investigations. Nothing a build '
+        + 'installs changed, so no build is made: ' + (pf.environment_version != null
+          ? env + '@' + pf.environment_version + ' runs your code.' : 'your code is the registry\'s pinned commit.')
+        : v.title };
+      v.run = off(v.dirty ? 'Uncommitted changes are in no build yet: '
+        + (v.commitOnly ? 'Commit them first' : 'Commit and build them first')
         : 'No version of this commit (' + _short(pf.head) + ') yet: Commit and build makes one');
     } else if (v.kind === 'blocked') {
-      v.start = { enabled: true, title: v.title };
+      // compose-api already said it would not build this caller's commit: a click would only commit it here, unpushed
+      v.start = v.refused ? off(v.title) : { enabled: true, title: v.title };
       v.run = off('Nothing is built for this commit: ' + v.title);
     } else if (v.kind === 'failed') {
       v.start = v.retry === 'start' ? { enabled: true, title: 'Build this commit again' } : off(v.label);
@@ -81,7 +105,9 @@
   function _view(pf, st, opts) {
     opts = opts || {};
     if (opts.readonly || !pf || pf.target !== 'deployment' || !pf.build || !pf.build.available) return { kind: 'hidden' };
-    var env = pf.environment;
+    // An entry compose-api builds from source has no environment of its own in the readiness check until a version of
+    // HEAD is ready (the run then names none): a status that is ready names the one it made.
+    var env = pf.environment || (st && st.environment) || null;
     if (st && !_phaseOf(st)) st = (st.reason || st.error) ? { reason: st.reason || 'error', error: st.error, branch: st.branch } : null;
     var started = !!(st && st.commit && opts.started && opts.started[st.commit]);
     // This page's own commit is trusted before the readiness check catches up with it, and only while that check still
@@ -101,11 +127,31 @@
         : String(st.error || st.reason);
       return { kind: 'blocked', label: '⬆ Commit and build', title: why };
     }
+    // The source route builds for a signed-in caller only: a version that already runs HEAD still does.
+    if (_isSource(pf) && pf.signed_in === false && !(pf.environment_version != null && !dirty)) {
+      return { kind: 'blocked', label: '⬆ Commit and build',
+               title: 'Sign in to compose-api to build a commit: it makes the version only for a signed-in account' };
+    }
+    // compose-api's check, asked before anything is committed (`st.check`): what it refuses, it says why, in its words.
+    if (_isSource(pf) && st && st.check && st.check.would_build === false && st.commit === pf.head
+        && !(pf.environment_version != null && !dirty)) {
+      return { kind: 'blocked', label: '⬆ Commit and build', refused: true,
+               title: 'compose-api would not build a commit of yours: ' + String(st.check.error || st.check.reason) };
+    }
+    // The checkout's code is the registry's pin and no version of the workspace runs it: runs go to the entry's own code,
+    // so there is no build to wait for or to offer (a status of "nothing built" here is not a build in flight).
+    if (_isSource(pf) && pf.build.at_pin === true && pf.environment_version == null && !dirty) {
+      return { kind: 'ready', pinned: true, label: 'Runs the registry\'s pinned code', ci: ci,
+               title: 'This checkout\'s code is the commit the registry pins, so runs go to the entry\'s own code: no build of '
+                 + 'yours is needed. Commit and build only if you change what a build installs.' };
+    }
     if (st && st.phase && current && !dirty) {
       if (st.phase === 'ready') {
         return { kind: 'ready', label: '▶ Run remotely', ci: ci, track: true,
-                 title: 'Runs ' + env + '@' + st.environment_version + ', built from this checkout\'s commit '
-                   + _short(st.commit) + '. The card\'s ▶ Run uses it too.', version: st.environment_version };
+                 title: 'Runs ' + env + '@' + st.environment_version + ', which runs this checkout\'s commit '
+                   + _short(st.commit) + (st.message && st.message.indexOf('only studies') >= 0
+                     ? ' (only studies and investigations changed since its build)' : '')
+                   + '. The card\'s ▶ Run uses it too.', version: st.environment_version };
       }
       var regErr = opts.registerError && opts.registerError.commit === st.commit && st.phase === 'register'
         ? opts.registerError : null;
@@ -137,14 +183,52 @@
     }
     if (pf.environment_version != null && !dirty) {
       return { kind: 'ready', label: '▶ Run remotely',
-               title: 'Runs the version built from this checkout\'s commit ' + _short(pf.head) + '.',
+               title: 'Runs the version that runs this checkout\'s commit ' + _short(pf.head) + '.',
                version: pf.environment_version, ci: ci };
     }
     return { kind: 'build', label: '⬆ Commit and build', dirty: dirty,
              title: dirty ? 'Uncommitted changes are in no build yet; ▶ Run uses '
                + (pf.environment_version != null ? env + '@' + pf.environment_version + ' (HEAD, without them)'
-                 : env + '\'s default version') + '. This commits, pushes and builds them for compose-api.'
+                 : pf.environment ? pf.environment + '\'s default version' : 'the environment compose-api chooses '
+                   + '(not these changes)') + '. This commits, pushes and builds them for compose-api.'
+               : _isSource(pf) ? 'Build this commit (' + _short(pf.head) + ') on compose-api: it locks, builds and checks '
+                 + 'the packages as a version of your own.'
                : 'Build this commit (' + _short(pf.head) + ') for compose-api: CI, image, version.' };
+  }
+
+  // The confirmation the person reads before a commit (a pure function of GET /api/compose-build/changes and the route):
+  // what is committed and, on the source route, each Git LFS warning (the build has no LFS: a pointer stays a pointer).
+  function confirmText(changes, route, commitOnly) {
+    var files = changes.changed || [];
+    var listed = files.length ? files.slice(0, 15).join('\n') + (files.length > 15 ? '\n… and ' + (files.length - 15) + ' more' : '')
+      : '(no uncommitted changes: this commit is built as it is)';
+    var branch = changes.branch || 'the workstream branch';
+    var warnings = route === 'source' && changes.lfs && Array.isArray(changes.lfs.warnings) ? changes.lfs.warnings : [];
+    if (commitOnly) {
+      return 'Commit these changes to ' + branch + ' and push? Only studies and investigations changed, which a build '
+        + 'never installs: nothing is built, and the version that already runs your code runs them.\n\n' + listed
+        + '\n\nCommit message:';
+    }
+    return (route === 'source'
+      ? 'Commit these changes to ' + branch + ', push, and have compose-api build that commit? (compose-api is asked '
+        + 'first: if it would not build it, the commit stays here, unpushed.)'
+      : 'Commit these changes to ' + branch + ', push, and build them for compose-api?')
+      + '\n\n' + listed + (warnings.length ? '\n\n' + warnings.map(function (w) { return '⚠ ' + w; }).join('\n') : '')
+      + '\n\nCommit message:';
+  }
+
+  // The toast after Start answered 202 (a pure function of its body and the route).
+  function startedText(body, route) {
+    var where = 'Committed ' + _short(body.commit) + ' to ' + body.branch;
+    if (route === 'source' && body.build === false) {
+      return where + '; nothing was built: ' + (body.number != null ? body.environment + '@' + body.number
+        + ' runs it' : 'runs use the registry\'s pinned code') + ' (only studies and investigations changed)';
+    }
+    if (route === 'source') {
+      return where + (body.dispatched ? '; compose-api is building ' + body.environment + '@' + body.number
+        : '; ' + body.environment + '@' + body.number + ' already builds this commit (' + (body.state || '') + ')');
+    }
+    return where + (body.dispatched ? '; the image build started' : '; its build was already going');
   }
 
   // ProgressTrack's stages model for a status: the server's stages, the soft fill of the stage it names `timed`
@@ -195,7 +279,7 @@
   }
 
   // The card's markup for a view (every server string escaped): Commit and build, where the build is, Run remotely.
-  function markup(v, busy) {
+  function markup(v, busy, noRun) {
     if (v.kind === 'hidden') return '';
     var pill = 'display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;'
       + 'border:1px solid;cursor:pointer;';
@@ -223,10 +307,12 @@
         ? 'Changes not in any build yet' : v.kind === 'build' ? 'Not built yet' : _esc(v.title)) + '</span>';
     }
     return '<div class="pcard-build-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px">'
-      + _button('compose-build-start', '⬆ Commit and build', v.start,
+      + _button('compose-build-start', v.commitOnly ? '⬆ Commit' : '⬆ Commit and build', v.start,
                 'background:#e6f0fb;color:#1e5fa4;border-color:#9fc2e8;', busy ? 'Committing…' : null)
       + '<div style="flex:1 1 240px;min-width:0">' + middle + '</div>'
-      + _button('compose-build-run', '▶ Run remotely', v.run, 'background:#e7f6ec;color:#1a7f4b;border-color:#a7dcbc;')
+      // the study page has its own run bar: its slot (data-no-run) carries the commit and build state only
+      + (noRun ? '' : _button('compose-build-run', '▶ Run remotely', v.run,
+                              'background:#e7f6ec;color:#1a7f4b;border-color:#a7dcbc;'))
       + '</div>' + _ciLine(v.ci);
   }
 
@@ -327,16 +413,19 @@
       return;
     }
     var files = changes.changed || [];
-    var listed = files.length ? files.slice(0, 15).join('\n') + (files.length > 15 ? '\n… and ' + (files.length - 15) + ' more' : '')
-      : '(no uncommitted changes: this commit is built as it is)';
-    ask('Commit these changes to ' + (changes.branch || 'the workstream branch') + ', push, and build them for '
-        + 'compose-api?\n\n' + listed + '\n\nCommit message:',
-        { value: 'workbench: commit changes and build', okLabel: 'Commit and build' })
+    var route = _isSource(state.pf) ? 'source' : 'image';
+    var commitOnly = route === 'source' && (changes.build_inputs || []).length === 0 && !!files.length
+      && !!state.pf && (state.pf.environment_version != null || !!(state.pf.build && state.pf.build.at_pin));
+    ask(confirmText(changes, route, commitOnly), commitOnly
+      ? { value: 'workbench: update studies and investigations', okLabel: 'Commit' }
+      : { value: 'workbench: commit changes and build', okLabel: 'Commit and build' })
       .then(function (message) {
         if (message == null) return;
         state.busy = true;
         render();
-        return _post('/api/compose-build/start', { message: message, paths: files }).then(function (res) {
+        var body = { message: message, paths: files };
+        if (commitOnly) body.build = false;
+        return _post('/api/compose-build/start', body).then(function (res) {
           state.busy = false;
           if (res.status === 409 && res.body.reason === 'changes-moved') {
             _toast('The workspace changed since you looked: confirm the new list', true);
@@ -345,14 +434,17 @@
           }
           if (!res.ok) {
             _toast(res.body.error || ('could not start the build (HTTP ' + res.status + ')'), true);
+            // a refusal can come after the commit was made (compose-api's check, a push that failed): HEAD moved, so
+            // the card reads its state again whatever the reason
+            _refreshBadges();
+            _refresh();
             render();
             return;
           }
           state.started[res.body.commit] = true;
           state.from[res.body.commit] = state.pf && state.pf.head;
           state.startedAt[res.body.commit] = Date.now();
-          _toast('Committed ' + _short(res.body.commit) + ' to ' + res.body.branch
-                 + (res.body.dispatched ? '; the image build started' : '; its build was already going'));
+          _toast(startedText(res.body, route));
           _refreshBadges();   // the readiness check catches up with the new HEAD (and its clean tree)
           return _refresh();
         });
@@ -401,9 +493,9 @@
   function render() {
     var slots = root.document ? root.document.querySelectorAll('[data-role="compose-build"]') : [];
     var v = view(state.pf, state.st, _opts());
-    var html = markup(v, state.busy);
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
+      var html = markup(v, state.busy, slot.getAttribute('data-no-run') === '1');
       slot.style.display = v.kind === 'hidden' ? 'none' : '';
       if (slot.getAttribute('data-html') !== html) { slot.innerHTML = html; slot.setAttribute('data-html', html); }
       var track = slot.querySelector('[data-role="compose-build-track"]');
@@ -444,7 +536,8 @@
     });
   }
 
-  var api = { apply: apply, render: render, view: view, progressModel: progressModel, markup: markup };
+  var api = { apply: apply, render: render, view: view, progressModel: progressModel, markup: markup,
+              confirmText: confirmText, startedText: startedText };
   root.ComposeBuild = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

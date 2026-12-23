@@ -69,6 +69,12 @@
     if (!el.getAttribute("data-edit-field")) return;
     el.__ieDecorated = true;
     el.classList.add("ie-editable");
+    // An EMPTY editable field (no authored value yet) collapses to a zero-size box,
+    // so in edit mode there is nothing to click to START adding content. Mark it
+    // (measured BEFORE the ✎ is appended, which would add "✎" text) so the
+    // stylesheet can give it a clickable "click to add" placeholder box. General:
+    // applies to every editable surface (investigation brief, study page, …).
+    if (!((el.textContent || "").trim())) el.classList.add("ie-empty");
     // A corner button needs a real box: an inline element's absolute child
     // anchors to its first line box (→ the ✎ lands mid-text on wrapped spans).
     // Promote truly-inline fields to inline-block so top:4px/right lands at the
@@ -201,6 +207,21 @@
         ? { background: "#2d6cdf", border: "1px solid #2d6cdf", color: "#fff", "box-shadow": "0 4px 18px rgba(45,108,223,.45)" }
         : { background: "#fff", border: "1px solid #d6d9e0", color: "#111", "box-shadow": "0 2px 10px rgba(0,0,0,.14)" });
     }
+    // Header Edit toggle(s) [data-ie-btn] (investigation + study headers). When one
+    // exists the floating pill is retired (body.ie-has-header-btn, CSS). Idempotent
+    // writes so the header's own re-render observer can't ping-pong off them.
+    try {
+      var hb = document.querySelectorAll("[data-ie-btn]");
+      if (document.body.classList.contains("ie-has-header-btn") !== (hb.length > 0))
+        document.body.classList.toggle("ie-has-header-btn", hb.length > 0);
+      var want = EDIT_ON ? "✎ Editing" : "✎ Edit";
+      var pressed = EDIT_ON ? "true" : "false";
+      for (var i = 0; i < hb.length; i++) {
+        if (hb[i].classList.contains("on") !== EDIT_ON) hb[i].classList.toggle("on", EDIT_ON);
+        if (hb[i].getAttribute("aria-pressed") !== pressed) hb[i].setAttribute("aria-pressed", pressed);
+        if (hb[i].innerHTML !== want) hb[i].innerHTML = want;
+      }
+    } catch (e) {}
   }
   function setEditMode(on) {
     EDIT_ON = !!on;
@@ -269,6 +290,26 @@
       // cursor) and clicking anywhere in it opens the editor (see the handler).
       "body.ie-edit-on main.study-page .ie-editable{outline:1px dashed rgba(45,108,223,.35);outline-offset:3px;border-radius:5px;cursor:text;}",
       "body.ie-edit-on main.study-page .ie-editable:hover{outline-color:rgba(45,108,223,.75);background:rgba(45,108,223,.05);}",
+      // INVESTIGATION BRIEF: same model as the study page — edit is gated behind the
+      // header "✎ Edit" toggle (no always-on pencils), and in edit mode the field
+      // itself is the direct click target.
+      ".inv-brief .ie-pencil{display:none !important;}",
+      "body.ie-edit-on .inv-brief .ie-editable{outline:1px dashed rgba(45,108,223,.35);outline-offset:3px;border-radius:5px;cursor:text;}",
+      "body.ie-edit-on .inv-brief .ie-editable:hover{outline-color:rgba(45,108,223,.75);background:rgba(45,108,223,.05);}",
+      // EMPTY editable field in edit mode: without a value it collapses to nothing,
+      // so give it a real click target — a dashed box with a muted "Click to add
+      // <label>" placeholder — on EVERY editable surface, so a never-filled field
+      // (e.g. an investigation's background intro) can still be opened to add content.
+      "body.ie-edit-on .ie-editable.ie-empty{display:block;min-height:1.5em;outline:1px dashed rgba(45,108,223,.35);outline-offset:3px;border-radius:5px;cursor:text;}",
+      "body.ie-edit-on .ie-editable.ie-empty:hover{outline-color:rgba(45,108,223,.75);background:rgba(45,108,223,.05);}",
+      "body.ie-edit-on .ie-editable.ie-empty::after{content:'Click to add ' attr(data-edit-label);color:#94a3b8;font-style:italic;pointer-events:none;}",
+      // While the editor is open the textarea fills the box — drop the placeholder.
+      "body.ie-edit-on .ie-editable.ie-empty.ie-editing::after{content:none;}",
+      // When a header hosts the Edit toggle (investigation + study), retire the
+      // floating pill — edit lives in the header now, like Feedback stays the pill.
+      "body.ie-has-header-btn #ie-mode-toggle{display:none !important;}",
+      // Active state for the header Edit button (filled blue, matching the pill).
+      ".viva-ie-btn.on{background:#2d6cdf !important;border-color:#2d6cdf !important;color:#fff !important;}",
       // The capability toggle — mirrors #fb-review-toggle, stacked above it.
       "#ie-mode-toggle{position:fixed;right:160px;bottom:19px;z-index:99998;padding:10px 15px;border:1px solid var(--line,#d6d9e0);",
       "  border-radius:22px;background:var(--card,#fff);color:var(--ink,#111);box-shadow:0 2px 10px rgba(0,0,0,.12);cursor:pointer;",
@@ -307,6 +348,13 @@
     buildToggle();  // the study page may arrive later → schedule() retries it too
     var root = document.querySelector("main.study-page") || document.querySelector("#viv-content") || document.body;
     new MutationObserver(schedule).observe(root, { childList: true, subtree: true });
+    // Drive the header "✎ Edit" toggle(s) from a real capture-phase listener here —
+    // one handler, robust where a CSP / privacy extension strips inline onclick, and
+    // stopPropagation keeps the click out of the direct-edit handler below.
+    document.addEventListener("click", function (ev) {
+      var hb = ev.target.closest && ev.target.closest("[data-ie-btn]");
+      if (hb) { ev.preventDefault(); ev.stopPropagation(); setEditMode(!EDIT_ON); }
+    }, true);
     document.addEventListener("click", function (ev) {
       // 1) An explicit ✎ click always opens the editor (brief + other surfaces).
       var pen = ev.target.closest(".ie-pencil");
@@ -315,14 +363,15 @@
         if (pel && !pel.classList.contains("ie-editing")) { ev.preventDefault(); ev.stopPropagation(); openEditor(pel); }
         return;
       }
-      // 2) On the study page in EDIT MODE the field itself is the target — click
-      // the text to edit it directly (no pencil). Off edit mode the field text
-      // stays plain + selectable. Real controls inside a field (links, the Q
-      // toggle, the open editor) are never hijacked.
+      // 2) In EDIT MODE the field itself is the target — click the text to edit it
+      // directly (no pencil), on the study page AND the investigation brief. Off
+      // edit mode the field text stays plain + selectable. Real controls inside a
+      // field (links, the Q toggle, the open editor) are never hijacked.
       if (!document.body.classList.contains("ie-edit-on")) return;
-      if (ev.target.closest("a,button,input,select,textarea,.ie-editor")) return;
+      if (ev.target.closest("a,button,input,select,textarea,.ie-editor,[data-ie-btn]")) return;
       var el = ev.target.closest(".ie-editable");
-      if (!el || el.classList.contains("ie-editing") || !el.closest("main.study-page")) return;
+      if (!el || el.classList.contains("ie-editing") ||
+          !(el.closest("main.study-page") || el.closest(".inv-brief"))) return;
       ev.preventDefault();
       openEditor(el);
     });

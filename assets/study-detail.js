@@ -143,6 +143,9 @@
       // the same readiness gaps as Audit, surfaced here at the top.
       if (window._renderAuditReadiness) window._renderAuditReadiness(window._study);
     }
+    if (kind === 'history') {
+      _loadStudyHistory(studyName());
+    }
     // Textareas measured 0 while their tab was hidden; re-fit the now-visible
     // panel's auto-grow boxes so they show all content without a scrollbar.
     if (window._autoGrowTextareas) window._autoGrowTextareas();
@@ -2419,6 +2422,7 @@
       var d = {}; try { d = t ? JSON.parse(t) : {}; } catch (e) { d = {}; }
       var rows = (DS && DS.simulationsFilter) ? DS.simulationsFilter(d.simulations || [], slug) : (d.simulations || []);
       window.SimTable.renderTable(mount, rows, { scope: 'study', onRowClick: _showRunDetail });
+      _resumePendingPolls(rows);
     }).catch(function () {
       window.SimTable.renderTable(mount, [], { scope: 'study' });
     });
@@ -2799,6 +2803,249 @@
     });
   }
 
+  // ── Read-only study history (Project A) ───────────────────────────────────
+  // A git-commit-record view: the commits that touched this study's study.yaml +
+  // declared model, merged with its runs. Select a commit → its text + unified
+  // diff vs the previous commit; select a run → its outcome + a compare-to picker.
+  // No restore. Live reads the three /api/study/<slug>/{history,version,diff}
+  // routes; snapshot reads the baked payload (versions/diffs maps inline).
+  var _studyHistoryState = null;  // {payload, slug, commits:[entry...]}
+
+  function _shEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function _shRelTime(iso) {
+    try {
+      var then = new Date(iso).getTime();
+      var secs = Math.max(0, (Date.now() - then) / 1000);
+      var units = [[31536000, 'y'], [2592000, 'mo'], [86400, 'd'],
+                   [3600, 'h'], [60, 'm']];
+      for (var i = 0; i < units.length; i++) {
+        if (secs >= units[i][0]) return Math.floor(secs / units[i][0]) + units[i][1] + ' ago';
+      }
+      return 'just now';
+    } catch (e) { return iso || ''; }
+  }
+
+  // Minimal unified-diff renderer (no library): color added/removed/hunk lines.
+  function _shRenderDiff(diff) {
+    if (!diff) return '<div class="muted">No changes between these versions.</div>';
+    var lines = String(diff).split('\n').map(function (ln) {
+      var cls = '';
+      if (ln[0] === '+' && ln.slice(0, 3) !== '+++') cls = 'color:#1a7f37;background:#e6ffec;';
+      else if (ln[0] === '-' && ln.slice(0, 3) !== '---') cls = 'color:#cf222e;background:#ffebe9;';
+      else if (ln[0] === '@') cls = 'color:#8250df;';
+      else if (ln.slice(0, 4) === 'diff' || ln.slice(0, 3) === '+++' || ln.slice(0, 3) === '---') cls = 'color:#57606a;';
+      return '<div style="' + cls + 'white-space:pre;">' + _shEsc(ln) + '</div>';
+    });
+    return '<div class="study-history-diff" style="font-family:ui-monospace,monospace;font-size:12px;'
+      + 'border:1px solid var(--border,#e2e2e2);border-radius:6px;overflow:auto;max-height:50vh;">'
+      + lines.join('') + '</div>';
+  }
+
+  function _shPrevCommitSha(sha) {
+    var commits = (_studyHistoryState && _studyHistoryState.commits) || [];
+    for (var i = 0; i < commits.length; i++) {
+      if (commits[i].sha === sha) return (commits[i + 1] || {}).sha || null;  // newest-first
+    }
+    return null;
+  }
+
+  async function _shShowCommit(sha, path) {
+    var host = document.getElementById('study-history-detail');
+    if (!host) return;
+    var st = _studyHistoryState;
+    if (!st) return;
+    host.innerHTML = '<div class="muted">Loading version…</div>';
+    var prev = _shPrevCommitSha(sha);
+    var DS = window.DataSource;
+    var text = null, diff = null, notBaked = false;
+    if (DS.isOffline && DS.isOffline()) {
+      var versions = (st.payload && st.payload.versions) || {};
+      var diffs = (st.payload && st.payload.diffs) || {};
+      // The snapshot bakes study.yaml history only — a model-only change isn't
+      // in the versions map. Distinguish "not in this snapshot" from "absent".
+      notBaked = !Object.prototype.hasOwnProperty.call(versions, sha);
+      text = versions[sha];
+      diff = diffs[sha];
+    } else {
+      var vr = await DS.loadStudyVersion(st.slug, sha, path);
+      text = vr && vr.text;
+      if (prev) {
+        var dr = await DS.loadStudyDiff(st.slug, prev, sha, path);
+        diff = dr && dr.diff;
+      }
+    }
+    var head = '<h3 style="margin:0 0 6px;">' + _shEsc(path) + '</h3>'
+      + '<div class="muted" style="margin-bottom:10px;">commit <code>'
+      + _shEsc(String(sha).slice(0, 10)) + '</code>'
+      + (prev ? ' · diff vs previous commit' : ' · first commit (no previous)') + '</div>';
+    var body;
+    if (notBaked) {
+      body = '<div class="muted">This change isn\u2019t included in the published snapshot '
+        + '(only study.yaml history is baked). Open the interactive version to view it.</div>';
+    } else {
+      var diffHtml = prev ? ('<h4 style="margin:14px 0 6px;">Diff</h4>' + _shRenderDiff(diff)) : '';
+      var textHtml = '<h4 style="margin:14px 0 6px;">File at this version</h4>'
+        + '<pre style="white-space:pre;overflow:auto;max-height:50vh;border:1px solid var(--border,#e2e2e2);'
+        + 'border-radius:6px;padding:10px;font-size:12px;">'
+        + _shEsc(text == null ? '(file absent at this commit)' : text) + '</pre>';
+      body = diffHtml + textHtml;
+    }
+    host.innerHTML = head + body;
+  }
+
+  function _shShowRun(runId) {
+    var host = document.getElementById('study-history-detail');
+    var st = _studyHistoryState;
+    if (!host || !st) return;
+    var runs = (st.payload.entries || []).filter(function (e) { return e.kind === 'run'; });
+    var run = runs.filter(function (r) { return r.run_id === runId; })[0];
+    if (!run) { host.innerHTML = '<div class="muted">Run not found.</div>'; return; }
+    var cfg = run.config || {};
+    var rows = Object.keys(cfg).map(function (k) {
+      return '<tr><td style="padding:2px 10px 2px 0;"><code>' + _shEsc(k) + '</code></td><td>'
+        + _shEsc(typeof cfg[k] === 'object' ? JSON.stringify(cfg[k]) : cfg[k]) + '</td></tr>';
+    }).join('');
+    var others = runs.filter(function (r) { return r.run_id !== runId; });
+    var opts = others.map(function (r) {
+      return '<option value="' + _shEsc(r.run_id) + '">' + _shEsc(r.label || r.run_id)
+        + ' · ' + _shRelTime(r.timestamp) + '</option>';
+    }).join('');
+    var cmp = others.length
+      ? ('<h4 style="margin:14px 0 6px;">Compare parameters to another run</h4>'
+         + '<select id="study-history-cmp" data-run-id="' + _shEsc(runId) + '">'
+         + '<option value="">Choose a run…</option>' + opts + '</select>'
+         + '<div id="study-history-cmp-out" style="margin-top:10px;"></div>')
+      : '';
+    host.innerHTML =
+      '<h3 style="margin:0 0 6px;">Run ' + _shEsc(run.label || run.run_id) + '</h3>'
+      + '<div class="muted" style="margin-bottom:10px;">' + _shEsc(run.status || 'unknown')
+      + ' · ' + _shRelTime(run.timestamp)
+      + (run.orphan_run ? ' · <span title="No recorded commit backs this run">⚠ no matching commit</span>' : '')
+      + '</div>'
+      + (rows ? '<table style="font-size:13px;border-collapse:collapse;">' + rows + '</table>'
+              : '<div class="muted">No recorded parameters.</div>')
+      + cmp;
+    // Delegated change handler (not inline on*, same reason as the timeline).
+    var sel = document.getElementById('study-history-cmp');
+    if (sel) sel.addEventListener('change', function () {
+      _shCompareRuns(sel.dataset.runId, sel.value);
+    });
+  }
+
+  function _shRunById(id) {
+    var st = _studyHistoryState;
+    return ((st && st.payload.entries) || []).filter(
+      function (e) { return e.kind === 'run' && e.run_id === id; })[0];
+  }
+
+  function _shCompareRuns(aId, bId) {
+    var out = document.getElementById('study-history-cmp-out');
+    if (!out) return;
+    if (!bId) { out.innerHTML = ''; return; }
+    var a = _shRunById(aId), b = _shRunById(bId);
+    if (!a || !b) { out.innerHTML = '<div class="muted">Run not found.</div>'; return; }
+    var ca = a.config || {}, cb = b.config || {};
+    var keys = Object.keys(ca).concat(Object.keys(cb)).filter(
+      function (k, i, arr) { return arr.indexOf(k) === i; }).sort();
+    var rows = keys.map(function (k) {
+      var va = typeof ca[k] === 'object' ? JSON.stringify(ca[k]) : ca[k];
+      var vb = typeof cb[k] === 'object' ? JSON.stringify(cb[k]) : cb[k];
+      var same = String(va) === String(vb);
+      return '<tr style="' + (same ? '' : 'background:#fff8c5;') + '">'
+        + '<td style="padding:2px 10px 2px 0;"><code>' + _shEsc(k) + '</code></td>'
+        + '<td style="padding:2px 10px;">' + _shEsc(va == null ? '—' : va) + '</td>'
+        + '<td style="padding:2px 10px;">' + _shEsc(vb == null ? '—' : vb) + '</td></tr>';
+    }).join('');
+    out.innerHTML = '<table style="font-size:13px;border-collapse:collapse;">'
+      + '<tr><th style="text-align:left;">param</th><th style="text-align:left;">'
+      + _shEsc(a.label || aId) + '</th><th style="text-align:left;">'
+      + _shEsc(b.label || bId) + '</th></tr>' + rows + '</table>';
+  }
+  window._shCompareRuns = _shCompareRuns;
+
+  // Prefer study.yaml as the view target (always baked in snapshot); fall back
+  // to the first touched file for a commit that only changed the model.
+  function _shCommitViewPath(e) {
+    var t = (e && e.touched) || [];
+    for (var i = 0; i < t.length; i++) {
+      if (/study\.yaml$/.test(t[i])) return t[i];
+    }
+    return t[0] || '';
+  }
+
+  // Handlers are wired via delegated listeners on data-* attributes, NOT inline
+  // on* strings: an inline handler built from data runs after the browser
+  // entity-decodes the attribute, so escaping cannot protect it (a crafted sha /
+  // filename / run label could execute). data-* values are read as literal
+  // strings, so _shEsc on them is sufficient.
+  function _shTimelineRow(e) {
+    var isCommit = e.kind === 'commit';
+    var icon = isCommit ? '◆' : '▶';
+    var title = isCommit ? (e.subject || e.short)
+      : (e.label || e.run_id) + ' · ' + (e.status || '');
+    var sub = isCommit ? ('commit ' + (e.short || '')) : 'run';
+    var data = isCommit
+      ? ('data-kind="commit" data-sha="' + _shEsc(e.sha)
+         + '" data-path="' + _shEsc(_shCommitViewPath(e)) + '"')
+      : ('data-kind="run" data-run-id="' + _shEsc(e.run_id) + '"');
+    return '<button class="study-history-row" ' + data + ' '
+      + 'style="display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;'
+      + 'padding:8px 6px;border-bottom:1px solid var(--border,#f0f0f0);">'
+      + '<div style="font-weight:600;">' + icon + ' ' + _shEsc(title) + '</div>'
+      + '<div class="muted" style="font-size:12px;">' + _shEsc(sub)
+      + ' · ' + _shRelTime(e.timestamp) + '</div></button>';
+  }
+
+  async function _loadStudyHistory(slug) {
+    var timeline = document.getElementById('study-history-timeline');
+    if (!timeline || !slug) return;
+    timeline.innerHTML = '<div class="study-history-loading muted">Loading history…</div>';
+    var payload;
+    try {
+      payload = await window.DataSource.loadStudyHistory(slug);
+    } catch (e) { payload = null; }
+    if (!payload) {
+      timeline.innerHTML = '<div class="muted">History unavailable.</div>';
+      return;
+    }
+    var entries = payload.entries || [];
+    _studyHistoryState = {
+      payload: payload, slug: slug,
+      commits: entries.filter(function (e) { return e.kind === 'commit'; }),
+    };
+    if (!entries.length) {
+      timeline.innerHTML = '<div class="muted">No history yet'
+        + (payload.git_available ? '' : ' — this workspace is not a git repository')
+        + '.</div>';
+      return;
+    }
+    var note = payload.git_available ? ''
+      : '<div class="muted" style="font-size:12px;padding:6px;">No git history — showing runs only.</div>';
+    timeline.innerHTML = note + entries.map(_shTimelineRow).join('');
+    // Delegated click (bound once) — see _shTimelineRow on why not inline on*.
+    if (!timeline._shBound) {
+      timeline.addEventListener('click', function (ev) {
+        var row = ev.target.closest && ev.target.closest('.study-history-row');
+        if (!row) return;
+        if (row.dataset.kind === 'commit') _shShowCommit(row.dataset.sha, row.dataset.path || '');
+        else _shShowRun(row.dataset.runId);
+      });
+      timeline._shBound = true;
+    }
+    // Open the newest entry by default.
+    var first = entries[0];
+    if (first.kind === 'commit') _shShowCommit(first.sha, _shCommitViewPath(first));
+    else _shShowRun(first.run_id);
+  }
+  window._shShowCommit = _shShowCommit;
+  window._shShowRun = _shShowRun;
+  window._loadStudyHistory = _loadStudyHistory;
+
   function studyName() { return window._studyName; }
 
   // --- Variants & findings authoring (issue #1618, blocker B) ---
@@ -3092,6 +3339,52 @@
     }
   }
 
+  // Where this study's runs go: the composite card's run-target chip (composite-card.js _runTargetChipHtml), the
+  // same control, the same preflight and the same live updates as on every card, at the head of the launch bar,
+  // which a published snapshot hides. Every launch on this page then states that target (_withRunTarget); the
+  // server resolves the target itself and refuses a launch whose target changed since the chip was drawn.
+  // The switch itself (VivEnv: Local/Cloud, branch-source.js) and the sign-in flow (ComposeSignin) live in the
+  // dashboard page this study page is framed in (same origin): the chip here uses THOSE, so a choice made on any chip
+  // is the one choice, and the dashboard's viv:envchange re-applies this page's chip too. Opened on its own, the page
+  // has neither, and its chip shows where the server sends runs.
+  function _shareTheDashboardsSwitch(win) {
+    var parentWin;
+    try { parentWin = win.parent; if (!parentWin || parentWin === win || !parentWin.VivEnv) return false; }
+    catch (e) { return false; }   // a cross-origin frame: nothing to share
+    if (!win.VivEnv) win.VivEnv = parentWin.VivEnv;
+    if (!win.ComposeSignin && parentWin.ComposeSignin) win.ComposeSignin = parentWin.ComposeSignin;
+    parentWin.addEventListener('viv:envchange', function () {
+      try { win.dispatchEvent(new Event('viv:envchange')); } catch (e) { /* older browsers */ }
+    });
+    return true;
+  }
+  (function _mountRunTargetChip() {
+    var host = document.getElementById('sim-run-actions');
+    if (!host || _isSnapshot() || typeof window._runTargetChipHtml !== 'function') return;
+    _shareTheDashboardsSwitch(window);
+    var chip = document.createElement('span');
+    chip.id = 'study-run-target';
+    chip.innerHTML = window._runTargetChipHtml(host.getAttribute('data-composite') || '');
+    host.insertBefore(chip, host.firstChild);
+    // "Commit and build" (compose-build.js), the same component as on the composite card, on a line of its own under
+    // the chip; its Run remotely button is left to this page's own run bar (data-no-run). Hidden until the readiness
+    // check says this workspace can build a commit.
+    if (window.ComposeBuild) {
+      var build = document.createElement('div');
+      build.setAttribute('data-role', 'compose-build');
+      build.setAttribute('data-no-run', '1');
+      build.id = 'study-compose-build';
+      build.style.cssText = 'display:none;flex:1 1 100%;min-width:0';
+      host.insertBefore(build, chip.nextSibling);
+    }
+    if (typeof window._refreshRunTargetBadges === 'function') window._refreshRunTargetBadges();
+  })();
+  function _withRunTarget(body) {
+    var t = typeof window._expectedRunTarget === 'function' ? window._expectedRunTarget() : null;
+    if (t) body.run_target = t;
+    return body;
+  }
+
   function _dispatchCurrentSpecBaseline() {
     // The launch plugin answers first (it may dispatch remotely); null means
     // "not mine" and the study runs on the local engine as before.
@@ -3114,7 +3407,7 @@
           var n = parseInt(sv, 10);
           if (isFinite(n) && n > 0) body.steps = n;
         }
-        return api('POST', '/api/study-run-baseline', body);
+        return api('POST', '/api/study-run-baseline', _withRunTarget(body));
       });
     });
   }
@@ -3225,7 +3518,10 @@
   // Target.Timeout on long-lived connections (viva-api/CLAUDE.md Pitfall 4),
   // and a campaign runs minutes-to-hours, so nobody needs sub-second push.
   var CHAIN_PROGRESS_POLL_MS = 8000;
-  var _chainProgressTimer = null;
+  var _chainProgressTimers = {};   // run id -> the timeout of its next poll (several runs may be pending at once)
+  var _chainProgressOwner = null;  // the run the status line under the run bar speaks for (the other pending runs
+                                   // only update their Runs-table rows)
+  var _lastSimRows = [];           // the rows the Runs table last drew, to find pending Cloud runs after a reload
 
   // Task 4.1: set to the run_id/simulation_id of a Tests-tab-initiated
   // baseline dispatch (runStudyTests' no_run branch) right after that
@@ -3241,6 +3537,7 @@
   // replacing innerHTML wholesale), so CSS transitions actually animate the
   // fill instead of popping between polls.
   var _chainProgressStart = null;
+  var _chainProgressStartRun = null;   // the run `_chainProgressStart` belongs to (the click that launched it)
 
   // Whether THIS workspace has a remote compute backend
   // configured. A local-only workspace (a bench process-bigraph workspace) has
@@ -3258,9 +3555,9 @@
       if (!host) return null;
       el = document.createElement('div');
       el.id = 'study-chain-progress';
-      el.style.cssText = 'margin-top:8px; font:12px/1.5 system-ui,-apple-system,sans-serif';
+      el.style.cssText = 'flex:0 0 100%; min-width:0; margin-top:8px; font:12px/1.5 system-ui,-apple-system,sans-serif';
       el.innerHTML =
-        '<div class="chain-progress-track" style="position:relative;height:8px;border-radius:4px;'
+        '<div class="chain-progress-track" style="position:relative;max-width:640px;height:8px;border-radius:4px;'
           + 'overflow:hidden;background:var(--surface-2,#eef0f3);border:1px solid var(--border,#e2e6eb)">'
           + '<div class="chain-progress-seg-done" style="position:absolute;left:0;top:0;bottom:0;width:0%;'
             + 'background:linear-gradient(90deg,var(--accent,#3a8),var(--accent2,#7c3aed));'
@@ -3276,7 +3573,9 @@
         var kf = document.createElement('style');
         kf.id = 'chain-progress-pulse-kf';
         kf.textContent = '@keyframes chain-progress-pulse {'
-          + '0%,100%{opacity:0.25} 50%{opacity:0.55}}';
+          + '0%,100%{opacity:0.25} 50%{opacity:0.55}}'
+          + '@keyframes cloud-run-step-pulse {0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0.45)} 50%{box-shadow:0 0 0 4px rgba(37,99,235,0)}}'
+          + '.cloud-run-step-live{animation:cloud-run-step-pulse 1.8s ease-in-out infinite}';
         document.head.appendChild(kf);
       }
       host.insertBefore(el, btn.nextSibling);
@@ -3323,9 +3622,135 @@
     return h > 0 ? (h + 'h ' + m + 'm') : (m > 0 ? (m + 'm ' + sec + 's') : (sec + 's'));
   }
 
+  // A Cloud (compose-api) run: one job, no seeds. Its bar counts generations from the run's own events and says so
+  // when it is only an estimate (static/cloud-run-progress.js); the finished line offers Land results.
+  // The status line under the run bar goes once the run's results are landed (the table then shows the landed run).
+  window._clearCloudRunLine = function () {
+    var el = document.getElementById('study-chain-progress');
+    if (el) el.style.display = 'none';
+    _stopCloudTick();
+    _chainProgressOwner = null;
+  };
+
+  function _isCloudRunBody(d) {
+    return !!(window.CloudRunProgress && d && d.backend === 'compose-api' && d.seeds_total == null &&
+              ['queued', 'running', 'done', 'failed'].indexOf(d.phase) >= 0);
+  }
+
+  // When a Cloud run was sent, in this browser's clock: from this page's own click, else from the placeholder row's
+  // started_at (written by the server when it dispatched; the same machine's clock when the workbench runs locally).
+  function _waitingSince(runId) {
+    if (_chainProgressStartRun === runId && _chainProgressStart) return _chainProgressStart;   // this run's own click
+    var id = 'remote-pending-' + runId;
+    for (var i = 0; i < _lastSimRows.length; i++) {
+      var r = _lastSimRows[i];
+      if (r && r.run_id === id && typeof r.started_at === 'number') return r.started_at * 1000;
+    }
+    return null;
+  }
+
+  var _cloudTick = null;   // stops the once-a-second timer that keeps a running Cloud run's elapsed time moving between polls
+
+  function _stopCloudTick() {
+    if (_cloudTick) { _cloudTick(); _cloudTick = null; }
+  }
+
+  var _STEP_STYLE = {
+    done: 'background:#dcfce7;color:#166534;border-color:#86efac',
+    'current-done': 'background:#16a34a;color:#fff;border-color:#16a34a',
+    current: 'background:#dbeafe;color:#1e40af;border-color:#2563eb;font-weight:600',
+    failed: 'background:#fee2e2;color:#991b1b;border-color:#f87171;font-weight:600',
+    todo: 'background:#f3f4f6;color:#6b7280;border-color:#e5e7eb'
+  };
+
+  function _stepsHtml(steps) {
+    var e = escapeHtmlForTests;
+    return steps.map(function (st) {
+      var mark = st.state === 'done' || st.state === 'current-done' ? '✓ ' : st.state === 'current' ? '● ' : st.state === 'failed' ? '✕ ' : '';
+      var dot = st.state === 'current' ? ' class="cloud-run-step-live"' : '';
+      return '<span' + dot + ' style="display:inline-block;padding:3px 10px;border:1px solid;border-radius:12px;font-size:12px;white-space:nowrap;'
+        + (_STEP_STYLE[st.state] || _STEP_STYLE.todo) + '">' + mark + e(st.text) + '</span>';
+    }).join('<span style="color:#9ca3af;margin:0 4px">›</span>');
+  }
+
+  // A Cloud run: labelled steps (one per generation, saving, finished), the elapsed time ticking every second, and a
+  // count of the updates the run has sent. No bar: a percentage cannot be known from what compose-api reports.
+  function _renderCloudRun(d, runId) {
+    var el = _chainProgressEl();
+    if (!el) return;
+    var CRP = window.CloudRunProgress, e = escapeHtmlForTests;
+    var track = el.querySelector('.chain-progress-track');
+    var label = el.querySelector('.chain-progress-label');
+    var m = CRP.model(d);
+    el.style.display = '';
+    track.style.display = 'none';
+    var stepsEl = el.querySelector('.cloud-run-steps');
+    if (!stepsEl) {
+      stepsEl = document.createElement('div');
+      stepsEl.className = 'cloud-run-steps';
+      stepsEl.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:2px';
+      el.insertBefore(stepsEl, label);
+    }
+    stepsEl.style.display = '';
+    stepsEl.innerHTML = _stepsHtml(m.steps);
+    var actions = '';
+    if (m.finished) {
+      actions = ' <button type="button" class="btn-mini study-land-run-btn">⬇ Land results</button>';
+    } else if (!m.failed && !d.terminal) {
+      actions = ' <button type="button" class="btn-mini study-stop-campaign-btn">■ Stop</button>';
+    }
+    _stopCloudTick();
+    var waitStart = m.waiting ? _waitingSince(runId) : null;
+    if (waitStart != null) {
+      // accepted by compose-api, no event from the job yet: the time since the click is the one thing that moves
+      label.innerHTML = e(m.label) + ' · waiting <b class="cloud-run-elapsed"></b>' + actions;
+      _cloudTick = CRP.tickElapsed(label.querySelector('.cloud-run-elapsed'), Math.max(0, (Date.now() - waitStart) / 1000));
+    } else if (m.elapsedS != null) {
+      label.innerHTML = e(m.statusText) + ' · elapsed <b class="cloud-run-elapsed"></b>'
+        + (m.updates ? ' · ' + m.updates + ' update' + (m.updates === 1 ? '' : 's') + ' received from the run' : '') + actions;
+      _cloudTick = CRP.tickElapsed(label.querySelector('.cloud-run-elapsed'), m.elapsedS);
+    } else {
+      label.innerHTML = e(m.label) + actions;
+    }
+    var sb = el.querySelector('.study-stop-campaign-btn');
+    if (sb) sb.onclick = function () { _stopCampaign(d.simulation_id || runId, sb); };
+    var lb = el.querySelector('.study-land-run-btn');
+    if (lb) lb.onclick = function () {
+      if (typeof window._landVivaRun === 'function') window._landVivaRun(studyName() || '', runId, lb);
+    };
+  }
+
+  // Keep a pending Cloud run's Runs-table row in step with the run: the row is a placeholder the server cannot
+  // refresh without a network call per listing, so the page's poll sets its chip.
+  function _followRunInTable(d) {
+    if (!_isCloudRunBody(d) || !window.SimTable) return;
+    window.CloudRunProgress.patchRow(document, d.run_id || d.simulation_id, window.CloudRunProgress.model(d),
+                                     window.SimTable.statusMeta);
+  }
+
+  // After the table is (re)drawn: every pending Cloud run it shows gets polled, so a reload (or another tab's run)
+  // still says what each run is doing, not "running" for ever.
+  function _resumePendingPolls(rows) {
+    _lastSimRows = rows || [];
+    if (!_remoteConfigured || !window.CloudRunProgress) return;
+    window.CloudRunProgress.pendingRunIds(_lastSimRows).forEach(function (id) {
+      if (_chainProgressPolling[id]) return;
+      var last = _chainProgressLast[id];
+      if (last && last.terminal && !(last.detail && last.detail.settled === false)) _followRunInTable(last);  // known: no call
+      else _pollChainProgress(id);
+    });
+  }
+  var _chainProgressPolling = {};
+  var _chainProgressLast = {};     // run id -> its last progress body: a redrawn table re-takes its chips from these
+  var _chainUnsettled = {};        // run id -> polls spent waiting for a finished run's last events
+  var CHAIN_UNSETTLED_POLLS = 6;
+
   function _renderChainProgress(d) {
     var el = _chainProgressEl();
     if (!el) return;
+    _stopCloudTick();
+    var stepsEl = el.querySelector('.cloud-run-steps');
+    if (stepsEl) stepsEl.style.display = 'none';
     var track = el.querySelector('.chain-progress-track');
     var label = el.querySelector('.chain-progress-label');
     if (!d || d.phase === 'not_a_campaign' || d.phase === 'not_found') {
@@ -3384,7 +3809,11 @@
     // so never poll /api/remote-run-chain-progress (it would surface a spurious
     // "remote backend unreachable"). Local runs track progress via the Runs tab refresh.
     if (!_remoteConfigured) return;
-    if (_chainProgressTimer) { clearTimeout(_chainProgressTimer); _chainProgressTimer = null; }
+    if (_chainProgressTimers[runId]) { clearTimeout(_chainProgressTimers[runId]); delete _chainProgressTimers[runId]; }
+    _chainProgressPolling[runId] = true;
+    var again = function () {
+      _chainProgressTimers[runId] = setTimeout(function () { _pollChainProgress(runId); }, CHAIN_PROGRESS_POLL_MS);
+    };
     // Opaque run ids: every run is asked for by run_id, whatever its form (an SMS integer, a
     // /viva/v1 or compose-api string). The server reads run_id and simulation_id alike and the
     // run's record picks the backend -- the id's form decides nothing here.
@@ -3392,11 +3821,25 @@
         '&study=' + encodeURIComponent(studyName() || ''))
       .then(function (res) {
         var d = res.body || {};
-        _renderChainProgress(d);
-        if (!d.terminal && d.phase !== 'not_a_campaign' && d.phase !== 'not_found') {
-          _chainProgressTimer = setTimeout(function () { _pollChainProgress(runId); }, CHAIN_PROGRESS_POLL_MS);
+        // The status line speaks for the run this page launched, else for the first run seen still going or finished
+        // and waiting to be landed (a reload must still offer Land results). Never for an old failed placeholder.
+        if (_chainProgressOwner == null && _isCloudRunBody(d) && (!d.terminal || d.phase === 'done')) _chainProgressOwner = runId;
+        if (_chainProgressOwner === runId) {
+          if (_isCloudRunBody(d)) _renderCloudRun(d, runId); else _renderChainProgress(d);
+        }
+        _chainProgressLast[runId] = d;
+        _followRunInTable(d);
+        var live = !d.terminal && d.phase !== 'not_a_campaign' && d.phase !== 'not_found';
+        // A finished run whose last events have not been ingested yet (detail.settled === false) is asked again a few
+        // times, so its generation count and elapsed are not frozen from a half-written record.
+        var unsettled = d.terminal && d.detail && d.detail.settled === false &&
+                        (_chainUnsettled[runId] = (_chainUnsettled[runId] || 0) + 1) <= CHAIN_UNSETTLED_POLLS;
+        if (live || unsettled) {
+          again();
           return;
         }
+        delete _chainProgressPolling[runId];
+        if (_chainProgressOwner === runId) _chainProgressOwner = null;
         // Polling has stopped (real completion, or nothing trackable e.g. a
         // local-engine run with no AWS chain). Only a genuine terminal
         // completion (d.terminal) of THIS SAME run (matched by id) warrants
@@ -3412,12 +3855,15 @@
         }
       })
       .catch(function () {
-        // Transient network hiccup -- keep polling, don't give up on one miss.
-        _chainProgressTimer = setTimeout(function () { _pollChainProgress(runId); }, CHAIN_PROGRESS_POLL_MS);
+        // Transient network hiccup -- keep polling, don't give up on one miss. The elapsed clock stops: it would
+        // otherwise tick on as if the run were heard from.
+        if (_chainProgressOwner === runId) _stopCloudTick();
+        again();
       });
   }
 
   bindAll('#study-run-current-spec', function(btn) {
+    var clickedAt = Date.now();
     var orig = btn.textContent;
     btn.disabled = true;
     btn.textContent = '… running';
@@ -3431,7 +3877,7 @@
           var msg = 'Run launched' + (runId ? ' — new run ' + runId : '');
           if (typeof _showToast === 'function') _showToast(msg); else alert(msg);
           if (typeof _loadStudySims === 'function') _loadStudySims(true);
-          if (runId) { _chainProgressStart = Date.now(); _pollChainProgress(runId); }
+          if (runId) { _chainProgressStart = clickedAt; _chainProgressStartRun = String(runId); if (_remoteConfigured) _chainProgressOwner = runId; _pollChainProgress(runId); }
         } else {
           alert('Run failed: ' + (res.body && res.body.error || res.status));
         }
@@ -3455,6 +3901,7 @@
       .then(function (r) {
         _remoteConfigured = !!(r && r.status === 200 && r.body && r.body.configured);
         if (_remoteConfigured && _smsLaunch) _smsLaunch.setRemoteConfigured(true);
+        if (_remoteConfigured) _resumePendingPolls(_lastSimRows);
       })
       .catch(function () { _remoteConfigured = false; });
   })();
@@ -3648,6 +4095,15 @@
     function _place() {
       var r = btn.getBoundingClientRect();
       menu.style.position = 'fixed';
+      // When the in-page Shortcuts button is hidden (single-panel dock: the actions
+      // live UP in the dock title bar, and the parent proxies this button's click),
+      // its rect collapses to 0 — fall back to the top-right of the study viewport.
+      if (r.width === 0 && r.height === 0) {
+        menu.style.top = '8px';
+        menu.style.left = 'auto';
+        menu.style.right = '12px';
+        return;
+      }
       menu.style.top = (r.bottom + 4) + 'px';
       menu.style.left = 'auto';
       menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
@@ -3738,9 +4194,19 @@
     btn.disabled = true;
     var prev = btn.textContent;
     btn.textContent = 'Running…';
-    api('POST', '/api/study-run-variant', {study: studyName(), variant: variant})
+    api('POST', '/api/study-run-variant', _withRunTarget({study: studyName(), variant: variant}))
       .then(function (r) {
         if (r.status === 200) { location.reload(); return; }
+        if (r.status === 202) {
+          // Sent to the remote backend: it is tracked (and landed) from the Runs table, as a baseline's is.
+          btn.disabled = false; btn.textContent = prev;
+          var id = r.body && (r.body.run_id || r.body.simulation_id);
+          var warn = r.body && [r.body.warning, r.body.manifest_warning].filter(Boolean).join(' ');
+          var msg = 'Variant sent to the remote backend' + (id ? ' — run ' + id : '') + (warn ? '. ' + warn : '');
+          if (typeof _showToast === 'function') _showToast(msg);
+          if (typeof _loadStudySims === 'function') _loadStudySims(true);
+          return;
+        }
         btn.disabled = false; btn.textContent = prev;
         alert('Error: ' + (r.body && r.body.error || r.status));
       })
@@ -5159,7 +5625,9 @@
     if (!roll) {
       tests.forEach(function (t) {
         var o = t && t.name ? outcomes[t.name] : null;
-        if (o && o.result === 'PASS') passed++;
+        // Control-aware: a negative control counts as passed when it FAILED as
+        // designed (#2092).
+        if (o && _effectiveResult(t, o.result) === 'PASS') passed++;
       });
     }
 
@@ -5224,6 +5692,44 @@
     SKIP: ['var(--warn-bg, #fef3c7)', 'var(--warn-fg, #92400e)', '⏭ SKIP'],
     PARTIAL: ['var(--warn-border, #fde68a)', 'var(--warn-fg, #92400e)', '◐ PARTIAL']
   };
+
+  // A negative/diagnostic control is DESIGNED to fail: its FAIL is the desired
+  // behaviour. Mirrors discovery_engine.study.verdict.is_expected_fail (and
+  // lib/gate_rigor) — a test with expected_result: fail/failed, classification:
+  // diagnostic, or control: negative. (#2092)
+  function _isExpectedFail(test) {
+    if (!test || typeof test !== 'object') return false;
+    var er = String(test.expected_result || '').trim().toLowerCase();
+    if (er === 'fail' || er === 'failed') return true;
+    if (String(test.classification || '').trim().toLowerCase() === 'diagnostic') return true;
+    if (String(test.control || '').trim().toLowerCase() === 'negative') return true;
+    return false;
+  }
+
+  // The result pill for a test, control-aware. For a control, a FAIL reads amber
+  // "EXPECTED FAIL" (it behaved) and a PASS reads red "UNEXPECTED PASS" (it did
+  // not discriminate) — matching lib/behavior_test_card._result_pill, so the
+  // Tests tab never shows a behaving control as a plain red FAIL.
+  function _testResultPill(test, result) {
+    var res = String(result || '').toUpperCase();
+    if (_isExpectedFail(test)) {
+      if (res === 'FAIL') return ['var(--warn-bg, #fef3c7)', 'var(--warn-fg, #92400e)', '✓ EXPECTED FAIL'];
+      if (res === 'PASS') return ['var(--err-bg, #fee2e2)', 'var(--err-fg, #991b1b)', '✗ UNEXPECTED PASS'];
+      if (_TEST_RESULT_PILL[res]) return [_TEST_RESULT_PILL[res][0], _TEST_RESULT_PILL[res][1], 'EXPECTED FAIL · ' + res];
+    }
+    return _TEST_RESULT_PILL[res] || null;
+  }
+
+  // The result that counts toward pass/fail for a test, control-aware: a
+  // control's FAIL counts as PASS, its PASS counts as FAIL. (#2092)
+  function _effectiveResult(test, result) {
+    var res = String(result || '').toUpperCase();
+    if (_isExpectedFail(test)) {
+      if (res === 'FAIL') return 'PASS';
+      if (res === 'PASS') return 'FAIL';
+    }
+    return res;
+  }
 
   // Classification badge tint — mirrors the four-way border colour the
   // server template already uses for the <li> left border (primary/
@@ -5371,7 +5877,7 @@
     var vKey = (axis && axis.verdict) || 'ungraded';
     var vColor = (_RC_GL[vKey] || _RC_GL.ungraded)[0];
     var vLabel = _TEST_VERDICT_LABEL[vKey] || _TEST_VERDICT_LABEL.ungraded;
-    var resPill = outcome && _TEST_RESULT_PILL[outcome.result];
+    var resPill = outcome && _testResultPill(test, outcome.result);
 
     // 1. Header — name · classification badge · verdict chip · result pill.
     var header = '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
