@@ -16,6 +16,26 @@ import numpy as np
 from process_bigraph import Process
 
 
+def hybrid_available() -> bool:
+    """True iff the installed Smoldyn exposes the hybrid (field-coupled) API.
+
+    ``HybridGrid`` ships only in the vcell/pyhybrid fork of Smoldyn (built from
+    source via pixi/conda), not in the stock PyPI ``smoldyn`` wheel. Consumers
+    gate the hybrid co-simulation path on this predicate so a light install —
+    where ``SmoldynHybridProcess`` can be imported but not run — skips rather
+    than fails. Robust to Smoldyn being absent or unbuildable.
+
+    Uses the same ``import smoldyn._smoldyn`` style ``SmoldynHybridProcess``
+    relies on internally, so the check and the engine agree on what "available"
+    means.
+    """
+    try:
+        import smoldyn._smoldyn as _smoldyn
+        return hasattr(_smoldyn, "HybridGrid")
+    except (ImportError, AttributeError):
+        return False
+
+
 @contextlib.contextmanager
 def _suppress_c_output():
     """Silence Smoldyn's C-level stdout/stderr (its "Simulating" / "setting up"

@@ -7,15 +7,29 @@ exercised end-to-end in viva-pde-particle, which reuses this process.
 """
 import pytest
 
-from viva_smoldyn import SmoldynHybridProcess, build_core
+from viva_smoldyn import SmoldynHybridProcess, build_core, hybrid_available
 
 
-def _hybrid_available():
+def test_hybrid_available_matches_the_installed_engine():
+    # The public predicate agrees with a direct probe of the engine, and never
+    # raises even when smoldyn is absent/unbuildable.
     try:
         import smoldyn._smoldyn as _s
-        return hasattr(_s, "HybridGrid")
+        expected = hasattr(_s, "HybridGrid")
     except Exception:
-        return False
+        expected = False
+    assert hybrid_available() is expected
+    assert isinstance(hybrid_available(), bool)
+
+
+def test_hybrid_grid_reexport_tracks_availability():
+    import viva_smoldyn
+    if hybrid_available():
+        import smoldyn._smoldyn as _s
+        assert viva_smoldyn.HybridGrid is _s.HybridGrid
+    else:
+        with pytest.raises((AttributeError, ImportError)):
+            viva_smoldyn.HybridGrid
 
 
 def test_registers_additively():
@@ -38,7 +52,7 @@ def test_interface():
     assert "particle_totals" in outs and "particle_positions" in outs
 
 
-@pytest.mark.skipif(not _hybrid_available(),
+@pytest.mark.skipif(not hybrid_available(),
                     reason="Smoldyn build lacks the hybrid API (HybridGrid); vcell fork required")
 def test_grid_binned_counts_sum_to_total():
     """A minimal hybrid model: no reactions, a fixed count, advanced one step —
